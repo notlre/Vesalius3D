@@ -1,1 +1,138 @@
+/* Fonts (same families as the prototype). Must stay above the Tailwind import. */
+@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap");
 @import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens (taken from the Vesalius3D.html prototype)
+   Light is the default. Dark applies when:
+   - the visitor's system prefers dark AND no theme was chosen, or
+   - data-theme="dark" is set on <html> (the theme toggle does this).
+   ------------------------------------------------------------------ */
+:root {
+  --bg: #dfe6ec;    /* blueprint paper */
+  --ink: #12283c;   /* main text */
+  --mut: #5a6d7e;   /* muted text */
+  --line: #12283c33;/* grid + borders (has alpha) */
+  --acc: #9c2f2f;   /* oxblood accent */
+  --pan: #eef2f5;   /* panels */
+  --bone: #e2d6b8;  /* bone color for the 3D model */
+  --serif: "EB Garamond", Georgia, serif;
+  --sans: "Inter Tight", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e2440;
+    --ink: #e6eef6;
+    --mut: #8ea6bd;
+    --line: #e6eef633;
+    --acc: #f0c869;
+    --pan: #0a1c33;
+    --bone: #eadfc2;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0e2440;
+  --ink: #e6eef6;
+  --mut: #8ea6bd;
+  --line: #e6eef633;
+  --acc: #f0c869;
+  --pan: #0a1c33;
+  --bone: #eadfc2;
+  color-scheme: dark;
+}
+
+/* ------------------------------------------------------------------
+   Tailwind mapping. "inline" makes utilities read the CSS variables
+   above directly, so switching theme needs no extra classes.
+   Usage: bg-bg, bg-pan, text-ink, text-mut, text-acc, border-line,
+          bg-bone, font-serif, font-sans
+   ------------------------------------------------------------------ */
+@theme {
+  /* Desktop layout starts at 820px, same as the prototype.
+     app:  = 820px and up   |   max-app: = below 820px (mobile) */
+  --breakpoint-app: 820px;
+}
+
+/* Soft fade-up used when the info text changes */
+@theme {
+  --animate-info-in: info-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes info-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-acc: var(--acc);
+  --color-pan: var(--pan);
+  --color-bone: var(--bone);
+  --font-serif: var(--serif);
+  --font-sans: var(--sans);
+}
+
+@layer base {
+  html {
+    height: 100%;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background-color: var(--bg);
+    color: var(--ink);
+    font: 400 17px/1.55 var(--serif);
+    /* blueprint grid */
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Respect reduced motion: no transitions or animations */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
