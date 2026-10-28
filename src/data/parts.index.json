@@ -1,0 +1,4680 @@
+{
+"skeletal": [
+{
+"structure": "Atlas (C1)",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Axis (C2)",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Ethmoid bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Frontal bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Hyoid bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Incus",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Incus",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Inferior nasal concha bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Inferior nasal concha bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Lacrimal bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Lacrimal bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Malleus",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Malleus",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Mandible",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Maxilla",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Maxilla",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Nasal bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Nasal bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Occipital bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Palatine bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Palatine bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Parietal bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Parietal bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Sinus of frontal bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Sinus of sphenoid bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Sphenoid bone",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Stapes",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Stapes",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Temporal bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Temporal bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vertebra C3",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vertebra C4",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vertebra C5",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vertebra C6",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vertebra C7",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Vomer",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Zygomatic bone",
+"side": "left",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Zygomatic bone",
+"side": "right",
+"region": "head-and-neck",
+"kind": "bone"
+},
+{
+"structure": "Body of sternum",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Clavicle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Clavicle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Eighth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Eighth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Eleventh rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Eleventh rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Fifth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Fifth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "First rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "First rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Fourth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Fourth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Manubrium of sternum",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Ninth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Ninth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Scapula",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Scapula",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Second rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Second rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Seventh rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Seventh rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Sixth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Sixth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Tenth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Tenth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Third rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Third rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Twelfth rib",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Twelfth rib",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T1",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T10",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T11",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T12",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T2",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T3",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T4",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T5",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T6",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T7",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T8",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra T9",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Xiphoid process",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "bone"
+},
+{
+"structure": "Coccyx",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Hip bone",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Sacrum",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra L1",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra L2",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra L3",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra L4",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Vertebra L5",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "bone"
+},
+{
+"structure": "Capitate bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Capitate bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fifth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fifth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of first finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of first finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fourth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fourth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of second finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of second finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of third finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of third finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Fifth metacarpal bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Fifth metacarpal bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "First metacarpal bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "First metacarpal bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Fourth metacarpal bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Fourth metacarpal bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Hamate bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Hamate bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Humerus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Humerus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Lunate bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Lunate bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fifth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fifth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fourth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fourth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of second finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of second finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of third finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of third finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Pisiform bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Pisiform bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fifth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fifth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of first finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of first finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fourth finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fourth finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of second finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of second finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of third finger of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of third finger of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Radius",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Radius",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Scaphoid bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Scaphoid bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Second metacarpal bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Second metacarpal bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Third metacarpal bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Third metacarpal bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Trapezium bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Trapezium bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Trapezoid bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Trapezoid bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Triquetrum bone",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Triquetrum bone",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Ulna",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Ulna",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "bone"
+},
+{
+"structure": "Calcaneus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Calcaneus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Cuboid bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Cuboid bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fifth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fifth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of first finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of first finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fourth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of fourth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of second finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of second finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of third finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Distal phalanx of third finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Femur",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Femur",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fibula",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fibula",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fifth metatarsal bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fifth metatarsal bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "First metatarsal bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "First metatarsal bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fourth metatarsal bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Fourth metatarsal bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Intermediate cuneiform bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Intermediate cuneiform bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Lateral cuneiform bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Lateral cuneiform bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Medial cuneiform bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Medial cuneiform bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fifth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fifth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fourth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of fourth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of second finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of second finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of third finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Middle phalanx of third finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Navicular bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Navicular bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Patella",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Patella",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fifth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fifth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of first finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of first finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fourth finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of fourth finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of second finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of second finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of third finger of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Proximal phalanx of third finger of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Second metatarsal bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Second metatarsal bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Sesamoid bones of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Sesamoid bones of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Talus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Talus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Third metatarsal bone",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Third metatarsal bone",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Tibia",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "bone"
+},
+{
+"structure": "Tibia",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "bone"
+}
+],
+"muscular": [
+{
+"structure": "Anterior belly of digastric muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Anterior belly of digastric muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Ary-epiglottic part of oblique arytenoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Ary-epiglottic part of oblique arytenoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Bucinator",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Bucinator",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Common tendinous ring",
+"side": "left",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "Common tendinous ring",
+"side": "right",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "Corrugator supercilii",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Corrugator supercilii",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Deep part of masseter",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Deep part of masseter",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor anguli oris",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor anguli oris",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor labii inferioris",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor labii inferioris",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor septi nasi",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Depressor septi nasi",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Epicranial aponeurosis",
+"side": "left",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "Epicranial aponeurosis",
+"side": "right",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "External part of thyro-arytenoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "External part of thyro-arytenoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Frontalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Frontalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Genioglossus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Genioglossus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Geniohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Geniohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Hyoglossus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Hyoglossus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis colli muscle",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior head of lateral pterygoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior head of lateral pterygoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior oblique muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior oblique muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior pharyngeal constrictor",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior pharyngeal constrictor",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior rectus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Inferior rectus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Intermediate tendon of digastric muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Intermediate tendon of digastric muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Interspinales colli muscles",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Interspinales colli muscles",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Lateral crico-arytenoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Lateral crico-arytenoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Lateral rectus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Lateral rectus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator anguli oris",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator anguli oris",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator labii superioris",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator labii superioris",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator nasolabialis",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator nasolabialis",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator palpebrae superioris",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Levator palpebrae superioris",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longus capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longus capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longus colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Longus colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Masseteric fascia",
+"side": "left",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Masseteric fascia",
+"side": "right",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Medial pterygoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Medial pterygoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Medial rectus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Medial rectus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Mentalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Mentalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Middle pharyngeal constrictor",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Middle pharyngeal constrictor",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Multifidus colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Multifidus colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Mylohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Mylohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Nasalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Nasalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Oblique part of cricothyroid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Oblique part of cricothyroid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Obliquus inferior capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Obliquus inferior capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Obliquus superior capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Obliquus superior capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Occipitalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Occipitalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Omohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Omohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Orbicularis oris muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Orbicularis oris muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Orbital part of orbicularis oculi",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Orbital part of orbicularis oculi",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Palatopharyngeus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Palatopharyngeus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Palpebral part of orbicularis oculi",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Palpebral part of orbicularis oculi",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Platysma",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Platysma",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Posterior belly of digastric muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Posterior belly of digastric muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Posterior crico-arytenoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Posterior crico-arytenoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Procerus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Procerus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus anterior capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus anterior capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus lateralis capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus lateralis capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus posterior major capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus posterior major capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus posterior minor capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Rectus posterior minor capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Risorius muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Risorius muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus anterior muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus anterior muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus medius muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus medius muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus posterior muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Scalenus posterior muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Semispinalis colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Semispinalis colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Splenius capitis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Splenius capitis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Splenius colli muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Splenius colli muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternocleidomastoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternocleidomastoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternothyroid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Sternothyroid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Straight part of cricothyroid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Straight part of cricothyroid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Stylohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Stylohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Stylopharyngeus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Stylopharyngeus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superficial investing cervical fascia",
+"side": "left",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Superficial investing cervical fascia",
+"side": "right",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Superficial layer of temporal fascia",
+"side": "left",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Superficial layer of temporal fascia",
+"side": "right",
+"region": "head-and-neck",
+"kind": "fascia"
+},
+{
+"structure": "Superficial part of masseter",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superficial part of masseter",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior head of lateral pterygoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior head of lateral pterygoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior oblique muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior oblique muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior pharyngeal constrictor",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior pharyngeal constrictor",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior rectus muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Superior rectus muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Temporalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Temporalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Temporoparietalis muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Temporoparietalis muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Thyro-epiglottic part of thyro-arytenoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Thyro-epiglottic part of thyro-arytenoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Thyrohyoid muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Thyrohyoid muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Transverse arytenoid muscle",
+"side": "midline",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Trochlea of superior oblique muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "Trochlea of superior oblique muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "tendon"
+},
+{
+"structure": "Zygomaticus major muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Zygomaticus major muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Zygomaticus minor muscle",
+"side": "left",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Zygomaticus minor muscle",
+"side": "right",
+"region": "head-and-neck",
+"kind": "muscle"
+},
+{
+"structure": "Abdominal part of pectoralis major muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Abdominal part of pectoralis major muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Ascending part of trapezius muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Ascending part of trapezius muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Clavicular head of pectoralis major muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Clavicular head of pectoralis major muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Clavipectoral fascia",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "fascia"
+},
+{
+"structure": "Clavipectoral fascia",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "fascia"
+},
+{
+"structure": "Deep head of pronator teres",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Deep head of pronator teres",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Descending part of trapezius muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Descending part of trapezius muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Diaphragm",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Diaphragmatic fascia",
+"side": "midline",
+"region": "chest-and-upper-back",
+"kind": "fascia"
+},
+{
+"structure": "External intercostal muscles",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "External intercostal muscles",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Infraspinatus muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Infraspinatus muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Innermost intercostal muscles",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Innermost intercostal muscles",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Internal intercostal muscles",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Internal intercostal muscles",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Interspinales thoracis muscles",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Interspinales thoracis muscles",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Latissimus dorsi muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Latissimus dorsi muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levator scapulae",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levator scapulae",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levatores breves costarum",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levatores breves costarum",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levatores longi costarum",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Levatores longi costarum",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Longissimus thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Multifidus thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Multifidus thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Pectoral fascia",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "fascia"
+},
+{
+"structure": "Pectoral fascia",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "fascia"
+},
+{
+"structure": "Pectoralis minor muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Pectoralis minor muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rhomboid major muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rhomboid major muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rhomboid minor muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rhomboid minor muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rotatores",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Rotatores",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Semispinalis thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Semispinalis thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus anterior muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus anterior muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus posterior superior muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus posterior superior muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Spinalis thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Sternocostal head of pectoralis major muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Sternocostal head of pectoralis major muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Subclavius muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Subclavius muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Subscapularis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Subscapularis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Superficial head of pronator teres",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Superficial head of pronator teres",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Supraspinatus muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Supraspinatus muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Teres major muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Teres major muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Teres minor muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Teres minor muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Transverse part of trapezius muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Transverse part of trapezius muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Transversus thoracis muscle",
+"side": "left",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Transversus thoracis muscle",
+"side": "right",
+"region": "chest-and-upper-back",
+"kind": "muscle"
+},
+{
+"structure": "Anterior layer of thoracolumbar fascia",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Anterior layer of thoracolumbar fascia",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Coccygeus muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Coccygeus muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Dorsal parts of lateral intertransversarii lumborum muscles",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Dorsal parts of lateral intertransversarii lumborum muscles",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "External abdominal oblique muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "External abdominal oblique muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "External anal sphincter",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "External anal sphincter",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliococcygeus muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliococcygeus muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis lumborum muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Iliocostalis lumborum muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Inguinal ligament",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Inguinal ligament",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Internal abdominal oblique muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Internal abdominal oblique muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Interspinales lumborum muscles",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Interspinales lumborum muscles",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Investing abdominal fascia",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Investing abdominal fascia",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Linea alba",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Middle layer of thoracolumbar fascia",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Middle layer of thoracolumbar fascia",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Multifidus lumborum muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Multifidus lumborum muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Posterior layer of thoracolumbar fascia",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Posterior layer of thoracolumbar fascia",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Pubo-analis muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Pubo-analis muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Pubococcygeus muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Pubococcygeus muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Pyramidalis muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Pyramidalis muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus lumborum muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus lumborum muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Rectus abdominis muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Rectus abdominis muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus posterior inferior muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Serratus posterior inferior muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Tendinous arch of levator ani",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "tendon"
+},
+{
+"structure": "Tendinous arch of levator ani",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "tendon"
+},
+{
+"structure": "Transversalis fascia",
+"side": "midline",
+"region": "abdomen-and-lower-back",
+"kind": "fascia"
+},
+{
+"structure": "Transversus abdominis muscle",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Transversus abdominis muscle",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Ventral parts of lateral intertransversarii lumborum muscles",
+"side": "left",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Ventral parts of lateral intertransversarii lumborum muscles",
+"side": "right",
+"region": "abdomen-and-lower-back",
+"kind": "muscle"
+},
+{
+"structure": "Abductor digiti minimi of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor digiti minimi of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor pollicis brevis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor pollicis brevis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor pollicis longus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor pollicis longus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Acromial part of deltoid muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Acromial part of deltoid muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Anconeus muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Anconeus muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Antebrachial fascia",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Antebrachial fascia",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Brachial fascia",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Brachial fascia",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Brachialis muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Brachialis muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Brachioradialis muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Brachioradialis muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Clavicular part of deltoid muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Clavicular part of deltoid muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Coracobrachialis muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Coracobrachialis muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Cruciform part of fibrous sheath of digit of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Cruciform part of fibrous sheath of digit of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Deep head of flexor pollicis brevis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Deep head of flexor pollicis brevis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Deltoid fascia",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Deltoid fascia",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Dorsal fascia of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Dorsal fascia of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Dorsal interossei muscles of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Dorsal interossei muscles of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor carpi radialis brevis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor carpi radialis brevis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor carpi radialis longus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor carpi radialis longus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digiti minimi",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digiti minimi",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor indicis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor indicis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor pollicis brevis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor pollicis brevis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor pollicis longus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor pollicis longus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Extensor retinaculum of wrist",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Extensor retinaculum of wrist",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Flexor carpi radialis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor carpi radialis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digiti minimi of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digiti minimi of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum profundus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum profundus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor pollicis longus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor pollicis longus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Flexor retinaculum of wrist",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Flexor retinaculum of wrist",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Humeral head of extensor carpi ulnaris",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Humeral head of extensor carpi ulnaris",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Humeral head of flexor carpi ulnaris",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Humeral head of flexor carpi ulnaris",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Humero-ulnar head of flexor digitorum superficialis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Humero-ulnar head of flexor digitorum superficialis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Lateral head of triceps brachii",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Lateral head of triceps brachii",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Lateral intermuscular septum of arm",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Lateral intermuscular septum of arm",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Long head of biceps brachii",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Long head of biceps brachii",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Long head of triceps brachii",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Long head of triceps brachii",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Lumbrical muscles of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Lumbrical muscles of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Medial head of triceps brachii",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Medial head of triceps brachii",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Medial intermuscular septum of arm",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Medial intermuscular septum of arm",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Oblique head of adductor pollicis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Oblique head of adductor pollicis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Opponens digiti minimi muscle of hand",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Opponens digiti minimi muscle of hand",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Opponens pollicis muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Opponens pollicis muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Palmar aponeurosis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Palmar aponeurosis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Palmar interossei muscles",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Palmar interossei muscles",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Palmaris longus muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Palmaris longus muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Pronator quadratus",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Pronator quadratus",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Radial head of flexor digitorum superficialis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Radial head of flexor digitorum superficialis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Scapular spinal part of deltoid muscle",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Scapular spinal part of deltoid muscle",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Short head of biceps brachii",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Short head of biceps brachii",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Superficial head of flexor pollicis brevis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Superficial head of flexor pollicis brevis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Superficial transverse metacarpal ligament",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Superficial transverse metacarpal ligament",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "fascia"
+},
+{
+"structure": "Supinator",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Supinator",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Transverse head of adductor pollicis",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Transverse head of adductor pollicis",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Ulnar head of extensor carpi ulnaris",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Ulnar head of extensor carpi ulnaris",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Ulnar head of flexor carpi ulnaris",
+"side": "left",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Ulnar head of flexor carpi ulnaris",
+"side": "right",
+"region": "arm-and-hand",
+"kind": "muscle"
+},
+{
+"structure": "Abductor digiti minimi of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Abductor digiti minimi of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Abductor hallucis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Abductor hallucis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor magnus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor magnus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor minimus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Adductor minimus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Anterior intermuscular septum of leg",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Anterior intermuscular septum of leg",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Calcaneal tendon",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Calcaneal tendon",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Crural fascia",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Crural fascia",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Dorsal interossei muscles of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Dorsal interossei muscles of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor digitorum longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor hallucis brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor hallucis brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor hallucis longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Extensor hallucis longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fascia lata",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Fascia lata",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Fibularis brevis muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fibularis brevis muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fibularis longus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fibularis longus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fibularis tertius muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Fibularis tertius muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digiti minimi of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digiti minimi of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor digitorum longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor hallucis longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor hallucis longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Flexor retinaculum of ankle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Flexor retinaculum of ankle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Gluteus maximus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gluteus maximus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gluteus medius muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gluteus medius muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gluteus minimus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gluteus minimus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gracilis muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Gracilis muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Iliacus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Iliacus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Iliopectineal arch",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Iliopectineal arch",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Iliopsoas fascia",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Iliopsoas fascia",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Iliotibial tract",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Iliotibial tract",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Inferior extensor retinaculum of ankle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Inferior extensor retinaculum of ankle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Inferior fibular retinaculum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Inferior fibular retinaculum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Inferior gemellus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Inferior gemellus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lateral femoral intermuscular septum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Lateral femoral intermuscular septum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Lateral head of flexor hallucis brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lateral head of flexor hallucis brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lateral head of gastrocnemius",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lateral head of gastrocnemius",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lateral patellar retinaculum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Lateral patellar retinaculum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Long head of biceps femoris",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Long head of biceps femoris",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lumbrical muscles of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Lumbrical muscles of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Medial femoral intermuscular septum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Medial femoral intermuscular septum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Medial head of flexor hallucis brevis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Medial head of flexor hallucis brevis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Medial head of gastrocnemius",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Medial head of gastrocnemius",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Medial patellar retinaculum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Medial patellar retinaculum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Oblique head of adductor hallucis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Oblique head of adductor hallucis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Obturator externus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Obturator externus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Obturator internus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Obturator internus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Opponens digiti minimi muscle of foot",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Opponens digiti minimi muscle of foot",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Pectineus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Pectineus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Piriformis fascia",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Piriformis fascia",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Piriformis muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Piriformis muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Plantar aponeurosis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Plantar aponeurosis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Plantar interossei muscles",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Plantar interossei muscles",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Plantaris muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Plantaris muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Popliteal fascia",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Popliteal fascia",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Popliteus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Popliteus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Posterior intermuscular septum of leg",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Posterior intermuscular septum of leg",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Psoas major",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Psoas major",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus femoris muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus femoris muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus plantae muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Quadratus plantae muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Rectus femoris muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Rectus femoris muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Sartorius muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Sartorius muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Semimembranosus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Semimembranosus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Semitendinosus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Semitendinosus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Short head of biceps femoris",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Short head of biceps femoris",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Soleus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Soleus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Superficial transverse metatarsal ligament",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superficial transverse metatarsal ligament",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superior extensor retinaculum of ankle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superior extensor retinaculum of ankle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superior fibular retinaculum",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superior fibular retinaculum",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Superior gemellus muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Superior gemellus muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tendon of extensor digitorum longus",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Tendon of extensor digitorum longus",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "tendon"
+},
+{
+"structure": "Tensor fasciae latae",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tensor fasciae latae",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tibialis anterior muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tibialis anterior muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tibialis posterior muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Tibialis posterior muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Transverse head of adductor hallucis",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Transverse head of adductor hallucis",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Transverse intermuscular septum of leg",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Transverse intermuscular septum of leg",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "fascia"
+},
+{
+"structure": "Vastus intermedius muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Vastus intermedius muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Vastus lateralis muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Vastus lateralis muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Vastus medialis muscle",
+"side": "left",
+"region": "leg-and-foot",
+"kind": "muscle"
+},
+{
+"structure": "Vastus medialis muscle",
+"side": "right",
+"region": "leg-and-foot",
+"kind": "muscle"
+}
+]
+}
