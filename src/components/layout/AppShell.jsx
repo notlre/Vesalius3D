@@ -30,7 +30,7 @@ export default function AppShell() {
   }, [clearSelection])
 
   return (
-    <div className="relative h-dvh overflow-hidden">
+    <div className="relative h-full overflow-hidden">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:bg-pan focus:px-3 focus:py-2 focus:font-sans focus:text-sm"

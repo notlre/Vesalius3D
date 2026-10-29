@@ -1,46 +1,53 @@
-/* Fonts (same families as the prototype). Must stay above the Tailwind import. */
-@import url("https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter+Tight:wght@400;500;600&display=swap");
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design tokens (taken from the Vesalius3D.html prototype)
+   Design tokens (from the Figma mockup, see README section 4)
    Light is the default. Dark applies when:
    - the visitor's system prefers dark AND no theme was chosen, or
-   - data-theme="dark" is set on <html> (the theme toggle does this).
+   - data-theme="dark" is set on <html> (the header toggle does this).
+   Only the light theme is designed; the dark values are a temporary
+   mirror until a dark design exists.
    ------------------------------------------------------------------ */
 :root {
-  --bg: #dfe6ec;    /* blueprint paper */
-  --ink: #12283c;   /* main text */
-  --mut: #5a6d7e;   /* muted text */
-  --line: #12283c33;/* grid + borders (has alpha) */
-  --acc: #9c2f2f;   /* oxblood accent */
-  --pan: #eef2f5;   /* panels */
-  --bone: #e2d6b8;  /* bone color for the 3D model */
-  --serif: "EB Garamond", Georgia, serif;
-  --sans: "Inter Tight", system-ui, sans-serif;
+  --bg: #f0f5fa;      /* page background */
+  --ink: #0b1219;     /* text, buttons */
+  --mut: #526075;     /* muted text, nav links, labels */
+  --line: #dfe7f0;    /* borders, dividers */
+  --acc: #e8a33d;     /* small amber accent ("Worth knowing") */
+  --pan: #ffffff;     /* panels */
+  --band: #10151b;    /* Features band (dark in both themes) */
+  --band-ink: #d1dbe5;/* text on the band */
+  --bone: #e2d6b8;    /* bone colour for the 3D model */
+  --serif: Georgia, serif; /* only the old viewer shell still uses this */
+  --sans: "Inter Variable", system-ui, sans-serif;
+  --header-h: 3.5rem;
   color-scheme: light;
+}
+
+@media (min-width: 820px) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e2440;
-    --ink: #e6eef6;
-    --mut: #8ea6bd;
-    --line: #e6eef633;
-    --acc: #f0c869;
-    --pan: #0a1c33;
+    --bg: #0b1219;
+    --ink: #f0f5fa;
+    --mut: #9aa8bb;
+    --line: #ffffff24;
+    --pan: #10151b;
     --bone: #eadfc2;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0e2440;
-  --ink: #e6eef6;
-  --mut: #8ea6bd;
-  --line: #e6eef633;
-  --acc: #f0c869;
-  --pan: #0a1c33;
+  --bg: #0b1219;
+  --ink: #f0f5fa;
+  --mut: #9aa8bb;
+  --line: #ffffff24;
+  --pan: #10151b;
   --bone: #eadfc2;
   color-scheme: dark;
 }
@@ -48,13 +55,18 @@
 /* ------------------------------------------------------------------
    Tailwind mapping. "inline" makes utilities read the CSS variables
    above directly, so switching theme needs no extra classes.
-   Usage: bg-bg, bg-pan, text-ink, text-mut, text-acc, border-line,
-          bg-bone, font-serif, font-sans
+   Usage: bg-bg, bg-pan, bg-band, text-ink, text-mut, text-acc,
+          text-band-ink, border-line, bg-bone, font-sans
    ------------------------------------------------------------------ */
 @theme {
-  /* Desktop layout starts at 820px, same as the prototype.
+  /* Desktop layout starts at 820px.
      app:  = 820px and up   |   max-app: = below 820px (mobile) */
   --breakpoint-app: 820px;
+}
+
+/* Page side padding shared by header, sections and footer */
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4.2vw, 4rem);
 }
 
 /* Soft fade-up used when the info text changes */
@@ -80,6 +92,8 @@
   --color-line: var(--line);
   --color-acc: var(--acc);
   --color-pan: var(--pan);
+  --color-band: var(--band);
+  --color-band-ink: var(--band-ink);
   --color-bone: var(--bone);
   --font-serif: var(--serif);
   --font-sans: var(--sans);
@@ -87,32 +101,25 @@
 
 @layer base {
   html {
-    height: 100%;
-    scroll-padding-top: env(safe-area-inset-top, 0px);
+    scroll-behavior: smooth;
   }
 
   body {
-    height: 100%;
     margin: 0;
-    overflow: hidden;
     background-color: var(--bg);
     color: var(--ink);
-    font: 400 17px/1.55 var(--serif);
-    /* blueprint grid */
-    background-image:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-position: -1px -1px;
+    font: 400 16px/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
   }
 
-  #root {
-    height: 100%;
+  /* Anchors (like /#features) stop below the sticky header */
+  [id] {
+    scroll-margin-top: var(--header-h);
   }
 
   /* Visible keyboard focus everywhere */
   :focus-visible {
-    outline: 2px solid var(--acc);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
   }
 
