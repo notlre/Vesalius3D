@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import Reveal from '../ui/Reveal'
 import { ArrowRightIcon } from '../ui/Icons'
 import { POSES } from '../../config/figures'
 import { LANDING_REGIONS } from '../../data/landingRegions'
@@ -16,7 +17,7 @@ function cropStyle({ cx, cy, zoom }) {
 export default function RegionsSection() {
   return (
     <section aria-labelledby="regions-title" className="gutter border-t border-line py-12">
-      <div className="mb-8 flex flex-col gap-4 app:flex-row app:items-center app:justify-between">
+      <Reveal className="mb-8 flex flex-col gap-4 app:flex-row app:items-center app:justify-between">
         <div>
           <p className="m-0 mb-1 font-sans text-xs uppercase tracking-[0.14em] text-mut app:text-sm">Anatomy regions</p>
           <h2
@@ -37,11 +38,11 @@ export default function RegionsSection() {
           <span className="h-px w-36 bg-ink/50" />
           <ArrowRightIcon size={18} className="-ml-2" />
         </Link>
-      </div>
+      </Reveal>
 
       <ul className="m-0 flex list-none snap-x gap-4 overflow-x-auto p-0 pb-2 md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-5">
-        {LANDING_REGIONS.map((region) => (
-          <li key={region.id} className="w-[58%] shrink-0 snap-start sm:w-[38%] md:w-auto">
+        {LANDING_REGIONS.map((region, i) => (
+          <Reveal as="li" key={region.id} delay={i * 100} className="w-[58%] shrink-0 snap-start sm:w-[38%] md:w-auto">
             <Link
               to={`/explore?region=${region.id}`}
               className="group block overflow-hidden rounded-[1.1rem] border border-line bg-bg transition-shadow hover:shadow-[0_10px_30px_-12px_rgb(11_18_25/0.25)]"
@@ -65,7 +66,7 @@ export default function RegionsSection() {
                 </span>
               </div>
             </Link>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

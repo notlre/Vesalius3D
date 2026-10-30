@@ -1,0 +1,41 @@
+import { useEffect, useRef, useState } from 'react'
+
+/**
+ * Slides and fades its content in when it scrolls into view, and slides and fades it
+ * out again once it has fully left the screen (up if it left through the top, back
+ * down if it left through the bottom). Plays every time. The motion is plain CSS
+ * (.reveal in index.css) and is switched off for people who prefer reduced motion.
+ *
+ * from: 'up' = rises from below, 'right' = slides in from the right
+ * delay: ms before the slide-in starts (use it to stagger siblings)
+ */
+export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, delay = 0, className = '', style, children, ...rest }) {
+  const ref = useRef(null)
+  const [state, setState] = useState('below')
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // In once mostly visible, out only when fully gone, so it never flickers half-way
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) setState('in')
+        else if (!entry.isIntersecting) setState(entry.boundingClientRect.top < 0 ? 'above' : 'below')
+      },
+      { threshold: [0, 0.15], rootMargin: '-72px 0px 0px 0px' }, // the sticky header covers the top
+    )
+    observer.observe(ref.current)
+    return () => observer.disconnect()
+  }, [])
+
+  const vars = {
+    '--reveal-dist': `${distance}px`,
+    '--reveal-x': from === 'right' ? `${distance}px` : '0px',
+    '--reveal-y': from === 'right' ? '0px' : `${distance}px`,
+    '--reveal-delay': `${delay}ms`,
+  }
+
+  return (
+    <Tag ref={ref} data-state={state} className={`reveal ${className}`} style={{ ...vars, ...style }} {...rest}>
+      {children}
+    </Tag>
+  )
+}

@@ -1,4 +1,5 @@
-import FigureSlot from './FigureSlot'
+import Reveal from '../ui/Reveal'
+import { POSES } from '../../config/figures'
 
 const iconProps = {
   viewBox: '0 0 24 24',
@@ -46,7 +47,7 @@ const TOOLS = [
   },
 ]
 
-export default function FeaturesBand({ travel }) {
+export default function FeaturesBand() {
   return (
     <section
       id="features"
@@ -54,21 +55,29 @@ export default function FeaturesBand({ travel }) {
       className="relative flex flex-col overflow-clip bg-band text-band-ink app:h-[clamp(34rem,50vw,46rem)]"
     >
       <div className="gutter py-12 app:my-auto app:max-w-[52%] app:py-0">
-        <p className="m-0 mb-1 font-sans text-xs uppercase tracking-[0.14em] text-band-ink app:text-sm">Features</p>
-        <h2
-          id="features-title"
-          className="m-0 font-sans text-[clamp(2rem,3.6vw,3.25rem)] font-bold uppercase leading-[0.94] tracking-tight text-white"
+        <Reveal as="p" className="m-0 mb-1 font-sans text-xs uppercase tracking-[0.14em] text-band-ink app:text-sm">
+          Features
+        </Reveal>
+        <Reveal delay={80}>
+          <h2
+            id="features-title"
+            className="m-0 font-sans text-[clamp(2rem,3.6vw,3.25rem)] font-bold uppercase leading-[0.94] tracking-tight text-white"
+          >
+            Built for
+            <br /> better learning
+          </h2>
+        </Reveal>
+        <Reveal
+          as="p"
+          delay={160}
+          className="mb-8 mt-4 max-w-[38ch] font-sans text-base leading-[1.4] app:text-[clamp(0.95rem,1.2vw,1.1rem)]"
         >
-          Built for
-          <br /> better learning
-        </h2>
-        <p className="mb-8 mt-4 max-w-[38ch] font-sans text-base leading-[1.4] app:text-[clamp(0.95rem,1.2vw,1.1rem)]">
           More than just a 3D model, Vesalius3D gives you the tools to understand anatomy in a deeper, more visual and
           interactive way.
-        </p>
+        </Reveal>
         <ul className="m-0 flex max-w-[34ch] list-none flex-col gap-5 p-0 app:max-w-[40ch]">
-          {TOOLS.map(({ name, text, icon }) => (
-            <li key={name} className="flex gap-4">
+          {TOOLS.map(({ name, text, icon }, i) => (
+            <Reveal as="li" key={name} delay={240 + i * 120} className="flex gap-4">
               <span className="grid size-14 shrink-0 place-items-center rounded-full border border-band-ink/70 text-white app:size-16">
                 {icon}
               </span>
@@ -76,18 +85,28 @@ export default function FeaturesBand({ travel }) {
                 <span className="block text-base font-bold text-white">{name}</span>
                 <span className="mt-0.5 block text-sm leading-[1.4]">{text}</span>
               </span>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>
 
       {/* Flush to the right and bottom edges: the side view is cut off there by design */}
-      <FigureSlot
-        name="features"
-        pose="profile"
-        travel={travel}
+      <Reveal
+        from="right"
+        distance={100}
+        delay={150}
         className="ml-auto h-[24rem] app:absolute app:bottom-0 app:right-0 app:h-full"
-      />
+      >
+        <img
+          src={POSES.profile.src}
+          alt={POSES.profile.alt}
+          width="1024"
+          height="1536"
+          loading="lazy"
+          decoding="async"
+          className="size-full object-contain object-bottom-right"
+        />
+      </Reveal>
     </section>
   )
 }
