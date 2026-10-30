@@ -1,0 +1,12 @@
+# Normalise line endings so Windows and Linux contributors don't create noisy diffs
+* text=auto eol=lf
+
+# Binary assets: never diff or convert
+*.glb binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
