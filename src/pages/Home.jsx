@@ -1,17 +1,30 @@
-import Button from '../components/ui/Button'
+import { useState } from 'react'
+import { useMediaQuery } from '../hooks/useMediaQuery'
+import TravelFigure from '../components/home/TravelFigure'
+import Hero from '../components/home/Hero'
+import SystemsSection from '../components/home/SystemsSection'
+import RegionsSection from '../components/home/RegionsSection'
+import FeaturesBand from '../components/home/FeaturesBand'
+import CtaSection from '../components/home/CtaSection'
 
-// Placeholder until Phase 2 (landing page).
 export default function Home() {
+  // Muscular first, as in the design
+  const [system, setSystem] = useState('muscular')
+
+  // The travelling figure is for wide screens and people who have not asked for less motion.
+  // Everywhere else each section just shows its own static image.
+  const wide = useMediaQuery('(min-width: 820px)')
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const travel = wide && !reduced
+
   return (
     <main id="main" className="flex-1">
-      <section className="gutter py-24">
-        <p className="m-0 font-sans text-sm uppercase text-mut">Interactive 3D anatomy</p>
-        <h1 className="m-0 mt-2 mb-6 font-sans text-5xl font-extrabold tracking-tight">VESALIUS3D</h1>
-        <Button to="/explore">Start exploring</Button>
-      </section>
-      <section id="features" className="gutter bg-band py-24 text-band-ink">
-        <h2 className="m-0 font-sans text-3xl font-bold uppercase">Features</h2>
-      </section>
+      {travel && <TravelFigure system={system} />}
+      <Hero travel={travel} />
+      <SystemsSection travel={travel} system={system} onSystemChange={setSystem} />
+      <RegionsSection />
+      <FeaturesBand travel={travel} />
+      <CtaSection travel={travel} />
     </main>
   )
 }
