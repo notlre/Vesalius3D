@@ -20,26 +20,30 @@ function activeId({ pathname, hash }) {
 }
 
 function ThemeToggle() {
-  const theme = useAppStore((s) => s.theme)
-  const setTheme = useAppStore((s) => s.setTheme)
-  const item = (value, label, Icon) => (
+  const dark = useAppStore((s) => s.theme === 'dark')
+  const toggleTheme = useAppStore((s) => s.toggleTheme)
+  return (
     <button
       type="button"
-      aria-label={label}
-      aria-pressed={theme === value}
-      onClick={() => setTheme(value)}
-      className={`grid size-8 place-items-center rounded-full transition-colors hover:text-ink ${
-        theme === value ? 'text-ink' : 'text-mut'
-      }`}
+      role="switch"
+      aria-checked={dark}
+      aria-label="Dark mode"
+      onClick={toggleTheme}
+      className="relative flex h-8 w-[3.75rem] shrink-0 items-center rounded-full border border-line bg-pan before:absolute before:-inset-2 before:content-['']"
     >
-      <Icon size={18} />
+      <span
+        aria-hidden="true"
+        className={`absolute left-0.5 top-0.5 size-6 rounded-full bg-ink transition-transform duration-300 ${
+          dark ? 'translate-x-[1.75rem]' : 'translate-x-0'
+        }`}
+      />
+      <span className={`relative grid size-7 place-items-center transition-colors ${dark ? 'text-mut' : 'text-bg'}`}>
+        <SunIcon size={15} />
+      </span>
+      <span className={`relative ml-auto grid size-7 place-items-center transition-colors ${dark ? 'text-bg' : 'text-mut'}`}>
+        <MoonIcon size={15} />
+      </span>
     </button>
-  )
-  return (
-    <div role="group" aria-label="Colour theme" className="flex items-center">
-      {item('light', 'Light theme', SunIcon)}
-      {item('dark', 'Dark theme', MoonIcon)}
-    </div>
   )
 }
 

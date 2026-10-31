@@ -24,7 +24,7 @@ function SystemSwitch({ system, onChange }) {
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(id)}
-            className="flex h-10 w-52 items-center gap-3 rounded-full border border-line bg-bg px-2.5 font-sans text-[13px] font-bold text-ink transition-colors hover:bg-white"
+            className="flex h-10 w-52 items-center gap-3 rounded-full border border-line bg-bg px-2.5 font-sans text-[13px] font-bold text-ink transition-colors hover:border-mut hover:bg-pan"
           >
             <span className="grid size-5 place-items-center rounded-full border border-ink/40">
               <span className={`size-2.5 rounded-full ${selected ? 'bg-ink' : 'bg-transparent'}`} />
