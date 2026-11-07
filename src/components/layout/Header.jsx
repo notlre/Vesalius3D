@@ -120,7 +120,7 @@ export default function Header() {
             onClick={() => setMenuOpen((open) => !open)}
             className="-mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
           >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}                                     
           </button>
         </div>
       </header>
