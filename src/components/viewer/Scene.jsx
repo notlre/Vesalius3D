@@ -1,50 +1,22 @@
-import { Suspense, useRef } from 'react'
+import { Suspense, useCallback, useRef } from 'react'
 import { OrbitControls } from '@react-three/drei'
-import { useFrame, useThree } from '@react-three/fiber'
-import { MathUtils } from 'three'
-import { useAppStore, selectHasSelection } from '../../store/useAppStore'
-import SkeletonModel from './SkeletonModel'
+import CameraRig from './CameraRig'
+import ModelView from './ModelView'
 
-const HOME_TARGET = [0, 0.85, 0]
-const RAIL_WIDTH = 250 // floating menu on the left (desktop)
-const PANEL_WIDTH = 390 // right panel when open (desktop)
-const SHEET_SHIFT = 0.22 // bottom sheet covers part of the screen (phones)
+export default function Scene({
+  urls,
+  system,
+  framedRegion,
+  resetToken,
+  onModelReady,
+}) {
+  // Bounding box of every region, per system, filled in by ModelView
+  const registry = useRef({})
+  const handleBounds = useCallback((name, bounds) => {
+    if (bounds) registry.current[name] = { bounds }
+    else delete registry.current[name]
+  }, [])
 
-/**
- * Keeps the model centered in the free space between the rail and the panel,
- * like the prototype's setViewOffset, and eases when the panel opens/closes.
- * Runs on every size change too, so resizing never stretches the model.
- */
-function ViewOffset() {
-  const camera = useThree((s) => s.camera)
-  const size = useThree((s) => s.size)
-  const current = useRef(null)
-  const applied = useRef('')
-
-  useFrame((_, delta) => {
-    const { width: w, height: h } = size
-    const selected = selectHasSelection(useAppStore.getState())
-    const mobile = window.innerWidth < 820
-
-    const targetX = mobile ? 0 : ((selected ? PANEL_WIDTH : 0) - RAIL_WIDTH) / 2
-    const targetY = mobile && selected ? h * SHEET_SHIFT : 0
-
-    if (!current.current) current.current = { x: targetX, y: targetY }
-    const c = current.current
-    c.x = MathUtils.damp(c.x, targetX, 6, delta)
-    c.y = MathUtils.damp(c.y, targetY, 6, delta)
-
-    const key = `${w}|${h}|${c.x.toFixed(2)}|${c.y.toFixed(2)}`
-    if (key === applied.current) return
-    applied.current = key
-    camera.setViewOffset(w, h, c.x, c.y, w, h)
-    camera.updateProjectionMatrix()
-  })
-
-  return null
-}
-
-export default function Scene({ modelUrl, onModelReady }) {
   // Intensities are multiplied by PI: current three.js lights are physically
   // based, so this matches the brightness of the prototype's older three.js.
   return (
@@ -56,16 +28,31 @@ export default function Scene({ modelUrl, onModelReady }) {
       <OrbitControls
         makeDefault
         enableDamping
-        minDistance={0.15}
+        minDistance={0.2}
         maxDistance={5}
-        target={HOME_TARGET}
+        target={[0, 0.88, 0]}
       />
-      <ViewOffset />
+      <CameraRig
+        system={system}
+        framedRegion={framedRegion}
+        resetToken={resetToken}
+        registry={registry}
+      />
 
-      {modelUrl && (
-        <Suspense fallback={null}>
-          <SkeletonModel url={modelUrl} onReady={onModelReady} />
-        </Suspense>
+      {Object.entries(urls).map(
+        ([name, url]) =>
+          url && (
+            <Suspense key={name} fallback={null}>
+              <ModelView
+                system={name}
+                url={url}
+                active={name === system}
+                framedRegion={framedRegion}
+                onBounds={handleBounds}
+                onReady={onModelReady}
+              />
+            </Suspense>
+          ),
       )}
     </>
   )

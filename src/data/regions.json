@@ -1,0 +1,81 @@
+{
+  "regions": [
+    {
+      "id": "head-and-neck",
+      "skeletal": {
+        "label": "Head & Neck",
+        "description": "The head and neck contain the skull, brain, and vital structures like the spine, nerves, and major blood vessels.",
+        "fact": "The human skull is made up of 22 bones and protects the brain, which controls your entire body."
+      },
+      "muscular": {
+        "label": "Head & Neck",
+        "description": "The muscles of the head and neck control facial expressions and chewing, move the head, and help with swallowing and speech.",
+        "fact": "Most muscles attach to bone at both ends, but many facial muscles attach to the skin, which is how we make expressions."
+      }
+    },
+    {
+      "id": "chest-and-upper-back",
+      "skeletal": {
+        "label": "Chest & Upper Back",
+        "description": "The thoracic spine, the ribs and the sternum form the rib cage, which protects the heart and lungs.",
+        "fact": "There are 12 pairs of ribs. The first seven pairs attach directly to the sternum, and the last two pairs, the floating ribs, do not attach at the front."
+      },
+      "muscular": {
+        "label": "Chest & Upper Back",
+        "description": "The chest and upper back muscles move the arms and shoulders, help you breathe and keep your posture upright. They include the pectorals, the trapezius and the muscles between the ribs.",
+        "fact": "The trapezius is named for its shape: the left and right muscles together form a trapezoid across the upper back."
+      }
+    },
+    {
+      "id": "abdomen-and-lower-back",
+      "skeletal": {
+        "label": "Pelvis & Lower Back",
+        "description": "The lumbar vertebrae, the sacrum, the coccyx and the two hip bones carry the weight of the upper body and connect it to the legs.",
+        "fact": "The sacrum is made of five vertebrae that fuse together as we grow."
+      },
+      "muscular": {
+        "label": "Abdomen & Lower Back",
+        "description": "The abdominal and lower back muscles stabilize the spine and trunk, and let you bend, twist and stay upright. They include the rectus abdominis, the obliques and the muscles along the spine.",
+        "fact": "The \"six-pack\" is the rectus abdominis, divided into sections by bands of tendon."
+      }
+    },
+    {
+      "id": "arm-and-hand",
+      "skeletal": {
+        "label": "Arm & Hand",
+        "description": "The humerus, the radius and ulna of the forearm, and the many small bones of the wrist and hand allow reaching, lifting and fine movement.",
+        "fact": "Each hand and wrist contains 27 bones, so your two hands hold roughly a quarter of all the bones in your body."
+      },
+      "muscular": {
+        "label": "Arm & Hand",
+        "description": "The muscles of the arm and hand bend and straighten the elbow, rotate the forearm and control your grip. They include the biceps, the triceps and the muscles of the forearm.",
+        "fact": "Your fingers have no large muscles of their own. The muscles that bend them sit mostly in the forearm and pull through long tendons."
+      }
+    },
+    {
+      "id": "leg-and-foot",
+      "skeletal": {
+        "label": "Leg & Foot",
+        "description": "The femur, patella, tibia and fibula, plus the bones of the ankle and foot, support your body weight and let you stand, walk and run.",
+        "fact": "The femur, or thigh bone, is the longest and strongest bone in the body."
+      },
+      "muscular": {
+        "label": "Leg & Foot",
+        "description": "The muscles of the leg and foot power walking, running and jumping, and keep you balanced when standing. They include the quadriceps, the hamstrings and the calf muscles.",
+        "fact": "The Achilles tendon, which joins the calf muscles to the heel, is the thickest and strongest tendon in the body."
+      }
+    }
+  ],
+  "whole": {
+    "skeletal": {
+      "label": "Whole skeleton",
+      "description": "The skeleton is the framework of the body. It gives the body its shape, protects the organs, anchors the muscles and stores minerals.",
+      "fact": "Bone is living tissue. It keeps renewing itself throughout life, and an adult's skeleton is largely replaced about every ten years."
+    },
+    "muscular": {
+      "label": "Whole muscles",
+      "description": "Skeletal muscles move the body by pulling on bones through tendons. They also hold your posture, produce heat and protect your joints.",
+      "fact": "The human body has more than 600 skeletal muscles, which together make up roughly 40 percent of body weight."
+    }
+  }
+}

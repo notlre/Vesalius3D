@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
  * Downloads a model file with a real byte-based progress value (0 to 100).
  * drei's useProgress counts files, so a single .glb would jump 0 -> 100.
  * Returns a blob URL to hand to useGLTF once the download is complete.
+ * Pass null to wait: nothing is downloaded until a url is given.
  */
 export function useModelDownload(url) {
   const [state, setState] = useState({
@@ -13,6 +14,7 @@ export function useModelDownload(url) {
   });
 
   useEffect(() => {
+    if (!url) return undefined;
     const controller = new AbortController();
     let objectUrl = null;
 
