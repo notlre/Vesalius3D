@@ -8,7 +8,7 @@ export default function Rings() {
       viewBox="0 0 800 900"
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full text-line"
+      className="pointer-events-none absolute inset-0 size-full bg-[radial-gradient(ellipse_at_50%_45%,var(--pan),transparent_72%)] text-line"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.2"

@@ -11,7 +11,7 @@ const DEFAULT_REGION = REGION_IDS[0]
  * back button work:
  *   ?system=skeletal|muscular
  *   ?region=<region id>   frames that region
- *   (no region)           opening state: whole body, Head & Neck in the panel
+ *   (no region)           opening state: whole body, details panel hidden
  * The selected part is not in the URL. It resets when the region or system changes.
  */
 export function useExploreState() {
@@ -86,6 +86,7 @@ export function useExploreState() {
   return {
     system,
     region,
+    hasRegion,
     framedRegion,
     part,
     resetToken,

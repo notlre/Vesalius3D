@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, useCallback, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { MODEL_PATHS } from '../../config/models'
 import { useModelDownload } from '../../hooks/useModelDownload'
@@ -6,8 +6,6 @@ import Scene from './Scene'
 import Rings from './Rings'
 import ViewerToolbar from './ViewerToolbar'
 import LoadingScreen from './LoadingScreen'
-
-const CAN_FULLSCREEN = typeof document !== 'undefined' && document.fullscreenEnabled
 
 // Catches model parsing errors so the whole app doesn't go blank
 class ViewerBoundary extends Component {
@@ -40,21 +38,9 @@ export default function Viewer({
   const muscular = useModelDownload(wantMuscular ? MODEL_PATHS.muscular : null)
   const current = system === 'skeletal' ? skeletal : muscular
 
-  const box = useRef(null)
+  const frame = useRef(null)
   const [command, setCommand] = useState(null)
   const [autoRotate, setAutoRotate] = useState(false)
-  const [fullscreen, setFullscreen] = useState(false)
-
-  useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === box.current)
-    document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
-  }, [])
-
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen()
-    else box.current?.requestFullscreen()
-  }
 
   const [ready, setReady] = useState({})
   const handleReady = useCallback(
@@ -64,32 +50,35 @@ export default function Viewer({
 
   return (
     <div
-      ref={box}
-      // On phones a vertical swipe scrolls the page (the controls would otherwise block it)
-      className={`relative overflow-hidden rounded-[1.1rem] [&:fullscreen]:rounded-none [&:fullscreen]:bg-bg bg-[radial-gradient(ellipse_at_50%_45%,var(--pan),transparent_72%)] max-app:[&_canvas]:touch-pan-y! ${className}`}
+      ref={frame}
+      className={`relative max-[1100px]:overflow-hidden max-[1100px]:rounded-[1.1rem] min-[1100px]:pointer-events-none [&_[role=status]_button]:pointer-events-auto ${className}`}
     >
       <Rings />
       <ViewerBoundary fallback={<LoadingScreen system={system} error />}>
-        <Canvas
-          role="img"
-          aria-label={`Interactive 3D model of the human ${system} system`}
-          dpr={[1, 2]}
-          flat
-          camera={{ fov: 35, near: 0.01, far: 20, position: [0, 0.95, 3.3] }}
-          gl={{ antialias: true, alpha: true }}
-          className="relative z-[5] cursor-grab active:cursor-grabbing"
-        >
-          <Scene
-            urls={{ skeletal: skeletal.blobUrl, muscular: muscular.blobUrl }}
-            system={system}
-            framedRegion={framedRegion}
-            framedPart={framedPart}
-            resetToken={resetToken}
-            command={command}
-            autoRotate={autoRotate}
-            onModelReady={handleReady}
-          />
-        </Canvas>
+        {/* OrbitControls sets touch-action inline on the Canvas event wrapper. */}
+        <div className="pointer-events-auto absolute inset-0 z-0 max-[1100px]:[&>div]:touch-pan-y! min-[1100px]:fixed">
+          <Canvas
+            role="img"
+            aria-label={`Interactive 3D model of the human ${system} system`}
+            dpr={[1, 2]}
+            flat
+            camera={{ fov: 35, near: 0.01, far: 20, position: [0, 0.95, 3.3] }}
+            gl={{ antialias: true, alpha: true }}
+            className="cursor-grab active:cursor-grabbing"
+          >
+            <Scene
+              urls={{ skeletal: skeletal.blobUrl, muscular: muscular.blobUrl }}
+              system={system}
+              framedRegion={framedRegion}
+              framedPart={framedPart}
+              resetToken={resetToken}
+              command={command}
+              autoRotate={autoRotate}
+              frame={frame}
+              onModelReady={handleReady}
+            />
+          </Canvas>
+        </div>
         <LoadingScreen
           system={system}
           progress={current.progress}
@@ -103,9 +92,6 @@ export default function Viewer({
         onView={({ x, z }) => setCommand({ type: 'view', x, z })}
         autoRotate={autoRotate}
         onAutoRotate={() => setAutoRotate((v) => !v)}
-        canFullscreen={CAN_FULLSCREEN}
-        fullscreen={fullscreen}
-        onFullscreen={toggleFullscreen}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, Vector3 } from 'three'
 
@@ -6,17 +6,18 @@ const HOME_CENTER = new Vector3(0, 0.88, 0)
 const HOME_SIZE = new Vector3(0.85, 1.78, 0.3) // roughly the whole body
 const PADDING = 1.1
 const MIN_PART = new Vector3(0.12, 0.12, 0.06) // keeps tiny parts (ear bones) from zooming in too far
+const PAN_LIMIT = 8
 
 // Camera distance that fits a box of this size in view
-function fitDistance(size, fov, aspect) {
+function fitDistance(size, fov, { aspect, heightFraction }) {
   const t = Math.tan((fov * Math.PI) / 360)
-  const vertical = (size.y / 2 / t) * PADDING
+  const vertical = (size.y / 2 / (t * heightFraction)) * PADDING
   const horizontal = (size.x / 2 / (t * aspect)) * PADDING
   return Math.max(vertical, horizontal) + size.z / 2
 }
 
-function goalFor(center, size, fov, aspect) {
-  const distance = fitDistance(size, fov, aspect)
+function goalFor(center, size, fov, fit) {
+  const distance = fitDistance(size, fov, fit)
   return {
     target: center.clone(),
     position: new Vector3(center.x, center.y + distance * 0.05, center.z + distance),
@@ -38,18 +39,40 @@ export default function CameraRig({
   resetToken,
   command,
   registry,
+  frame,
 }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
-  const aspect = useThree((s) => s.size.width / s.size.height)
+  const { width, height } = useThree((s) => s.size)
+  const desktop = width >= 1100
+  const fit = useRef(null)
   const goal = useRef(null)
   const pending = useRef(true)
+
+  useLayoutEffect(() => {
+    if (!desktop) {
+      camera.clearViewOffset()
+      fit.current = { aspect: width / height, heightFraction: 1 }
+      return
+    }
+    const rect = frame.current.getBoundingClientRect()
+    // Keep the whole viewport drawable while placing the optical axis in the middle column.
+    camera.setViewOffset(
+      width,
+      height,
+      (width - rect.width) / 2 - rect.left,
+      (height - rect.height) / 2 - rect.top,
+      width,
+      height,
+    )
+    fit.current = { aspect: rect.width / height, heightFraction: rect.height / height }
+  }, [camera, desktop, frame, height, width])
 
   // A new request: work out the goal as soon as the model's bounds are known
   useEffect(() => {
     pending.current = true
     goal.current = null
-  }, [system, framedRegion, framedPart, resetToken])
+  }, [system, framedRegion, framedPart, resetToken, desktop])
 
   // Toolbar: zoom in/out or look from the front, side or back
   useEffect(() => {
@@ -92,7 +115,13 @@ export default function CameraRig({
   }, [controls])
 
   useFrame((_, delta) => {
-    if (!controls) return
+    if (!controls || !fit.current) return
+
+    if (desktop && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
+      camera.position.sub(controls.target)
+      controls.target.sub(HOME_CENTER).setLength(PAN_LIMIT).add(HOME_CENTER)
+      camera.position.add(controls.target)
+    }
 
     if (pending.current) {
       let next
@@ -102,9 +131,9 @@ export default function CameraRig({
         if (!box) return // model still loading
         const size = box.getSize(new Vector3())
         if (framedPart) size.max(MIN_PART)
-        next = goalFor(box.getCenter(new Vector3()), size, camera.fov, aspect)
+        next = goalFor(box.getCenter(new Vector3()), size, camera.fov, fit.current)
       } else {
-        next = goalFor(HOME_CENTER, HOME_SIZE, camera.fov, aspect)
+        next = goalFor(HOME_CENTER, HOME_SIZE, camera.fov, fit.current)
       }
       pending.current = false
 

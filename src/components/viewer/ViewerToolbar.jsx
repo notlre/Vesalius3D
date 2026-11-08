@@ -46,8 +46,7 @@ function Tool({ label, pressed, onClick, children }) {
 const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
 
 /**
- * Floating bar at the bottom of the viewer: reset, zoom, view presets,
- * auto-rotate and fullscreen.
+ * Floating bar at the bottom of the viewer: reset, zoom, view presets and auto-rotate.
  */
 export default function ViewerToolbar({
   onReset,
@@ -55,9 +54,6 @@ export default function ViewerToolbar({
   onView,
   autoRotate,
   onAutoRotate,
-  canFullscreen,
-  fullscreen,
-  onFullscreen,
 }) {
   const [view, setView] = useState(0)
 
@@ -77,7 +73,7 @@ export default function ViewerToolbar({
     <div
       role="toolbar"
       aria-label="3D view tools"
-      className="absolute bottom-3 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center rounded-full border border-line bg-pan/80 p-1 backdrop-blur-md app:bottom-4"
+      className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center rounded-full border border-line bg-pan/80 p-1 backdrop-blur-md app:bottom-4"
     >
       <Tool label="Reset view" onClick={reset}>
         <Icon>
@@ -118,21 +114,6 @@ export default function ViewerToolbar({
           <path d="M21 3v5h-5" />
         </Icon>
       </Tool>
-      {canFullscreen && (
-        <Tool
-          label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-          pressed={fullscreen}
-          onClick={onFullscreen}
-        >
-          <Icon>
-            {fullscreen ? (
-              <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
-            ) : (
-              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-            )}
-          </Icon>
-        </Tool>
-      )}
     </div>
   )
 }

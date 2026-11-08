@@ -11,6 +11,7 @@ export default function Scene({
   resetToken,
   command,
   autoRotate,
+  frame,
   onModelReady,
 }) {
   // Bounding box of every region and part, per system, filled in by ModelView
@@ -31,6 +32,7 @@ export default function Scene({
       <OrbitControls
         makeDefault
         enableDamping
+        enablePan
         autoRotate={autoRotate}
         autoRotateSpeed={1.5}
         minDistance={0.2}
@@ -44,6 +46,7 @@ export default function Scene({
         resetToken={resetToken}
         command={command}
         registry={registry}
+        frame={frame}
       />
 
       {Object.entries(urls).map(
