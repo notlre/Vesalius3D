@@ -313,7 +313,7 @@ export default function ModelView({
     if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
     if (selectionChanged || hover !== previous?.hover) updateOutline(built, framedPart, hover, showFascia)
     if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = hover ? 3 : 4
+      const thickness = hover ? 3 : 6
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
     }

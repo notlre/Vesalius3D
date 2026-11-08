@@ -96,6 +96,7 @@ export default function Explore() {
         </div>
 
         <div
+          data-explore-panel
           inert={!panelOpen}
           className={`grid min-h-0 self-start motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-300 motion-safe:ease-in-out motion-reduce:transition-none min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0 motion-safe:min-[1100px]:translate-x-4'}`}
         >

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
 import { partsOf } from '../../utils/parts'
 
@@ -59,10 +59,26 @@ function AskVesalius({ system }) {
 /** Search box, region text and the selectable list of parts. Remounted per region, which clears the search. */
 function RegionBody({ system, region, part, showFascia, onSelectPart }) {
   const [query, setQuery] = useState('')
+  const selectedRow = useRef(null)
+  const selectedId = part?.id
   const text = regionData.regions.find((r) => r.id === region)[system]
   const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
-  const shown = q ? all.filter(({ label }) => label.toLowerCase().includes(q)) : all
+  const shown = q ? all.filter(({ id, label }) => id === selectedId || label.toLowerCase().includes(q)) : all
+
+  useEffect(() => {
+    const row = selectedRow.current
+    if (!row) return
+    let cancelled = false
+    // On small screens the panel can still be expanding when selection changes.
+    const transitions = row.closest('[data-explore-panel]')?.getAnimations() ?? []
+    Promise.allSettled(transitions.map((transition) => transition.finished)).then(() => {
+      if (cancelled) return
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      row.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' })
+    })
+    return () => { cancelled = true }
+  }, [selectedId])
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -136,6 +152,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
           return (
             <li key={piece.id}>
               <button
+                ref={active ? selectedRow : undefined}
                 type="button"
                 aria-pressed={active}
                 onClick={() => onSelectPart(piece)}
