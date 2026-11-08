@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { useAppStore } from "../../store/useAppStore";
 import Button from "../ui/Button";
-import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from "../ui/Icons";
+import ThemeToggle from "../ui/ThemeToggle";
+import { CloseIcon, MenuIcon } from "../ui/Icons";
 
 const LINKS = [
   { label: "Home", to: "/", id: "home" },
@@ -17,38 +17,6 @@ function activeId({ pathname, hash }) {
   if (pathname.startsWith("/about")) return "about";
   if (pathname === "/") return hash === "#features" ? "features" : "home";
   return null;
-}
-
-function ThemeToggle() {
-  const dark = useAppStore((s) => s.theme === "dark");
-  const toggleTheme = useAppStore((s) => s.toggleTheme);
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={dark}
-      aria-label="Dark mode"
-      onClick={toggleTheme}
-      className="relative flex h-8 w-[3.75rem] shrink-0 items-center rounded-full border border-line bg-pan p-[3px] before:absolute before:-inset-2 before:content-['']"
-    >
-      <span
-        aria-hidden="true"
-        className={`absolute left-[3px] top-[3px] size-6 rounded-full bg-ink transition-transform duration-300 ${
-          dark ? "translate-x-[1.75rem]" : "translate-x-0"
-        }`}
-      />
-      <span
-        className={`relative grid size-6 place-items-center transition-colors ${dark ? "text-mut" : "text-bg"}`}
-      >
-        <SunIcon size={15} />
-      </span>
-      <span
-        className={`relative ml-auto grid size-6 place-items-center transition-colors ${dark ? "text-bg" : "text-mut"}`}
-      >
-        <MoonIcon size={15} />
-      </span>
-    </button>
-  );
 }
 
 /** Sticky site header. Desktop: wordmark, centred links, actions. Phones: wordmark and menu button. */
@@ -120,7 +88,7 @@ export default function Header() {
             onClick={() => setMenuOpen((open) => !open)}
             className="-mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
           >
-            {menuOpen ? <CloseIcon /> : <MenuIcon />}                                     
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
         </div>
       </header>

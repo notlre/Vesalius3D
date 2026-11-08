@@ -6,11 +6,13 @@ import Footer from './Footer'
 
 /**
  * Shared frame for every page: skip link, sticky header, page, footer.
- * The footer is hidden on /explore because the viewer fills the screen.
+ * /explore has its own top bar (logo and theme switch) and fills the screen,
+ * so it has no site header or footer.
  */
 export default function SiteLayout() {
   const theme = useAppStore((s) => s.theme)
   const { pathname, hash } = useLocation()
+  const explore = pathname.startsWith('/explore')
 
   // Keep <html data-theme="..."> in sync with the store
   useLayoutEffect(() => {
@@ -31,9 +33,9 @@ export default function SiteLayout() {
       >
         Skip to content
       </a>
-      <Header />
+      {!explore && <Header />}
       <Outlet />
-      {!pathname.startsWith('/explore') && <Footer />}
+      {!explore && <Footer />}
     </div>
   )
 }

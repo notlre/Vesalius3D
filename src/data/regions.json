@@ -65,17 +65,5 @@
         "fact": "The Achilles tendon, which joins the calf muscles to the heel, is the thickest and strongest tendon in the body."
       }
     }
-  ],
-  "whole": {
-    "skeletal": {
-      "label": "Whole skeleton",
-      "description": "The skeleton is the framework of the body. It gives the body its shape, protects the organs, anchors the muscles and stores minerals.",
-      "fact": "Bone is living tissue. It keeps renewing itself throughout life, and an adult's skeleton is largely replaced about every ten years."
-    },
-    "muscular": {
-      "label": "Whole muscles",
-      "description": "Skeletal muscles move the body by pulling on bones through tendons. They also hold your posture, produce heat and protect your joints.",
-      "fact": "The human body has more than 600 skeletal muscles, which together make up roughly 40 percent of body weight."
-    }
-  }
+  ]
 }

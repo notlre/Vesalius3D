@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Vector3 } from 'three'
+import { MathUtils, Vector3 } from 'three'
 
 const HOME_CENTER = new Vector3(0, 0.88, 0)
 const HOME_SIZE = new Vector3(0.85, 1.78, 0.3) // roughly the whole body
 const PADDING = 1.1
+const MIN_PART = new Vector3(0.12, 0.12, 0.06) // keeps tiny parts (ear bones) from zooming in too far
 
 // Camera distance that fits a box of this size in view
 function fitDistance(size, fov, aspect) {
@@ -22,11 +23,22 @@ function goalFor(center, size, fov, aspect) {
   }
 }
 
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 /**
- * Moves the camera to the framed region (or back to the whole body) whenever
- * the system, the region or the reset token changes. Dragging cancels the move.
+ * Moves the camera to the framed part or region (or back to the whole body)
+ * whenever the system, the selection or the reset token changes. It also runs
+ * the toolbar commands: { type: 'zoom', factor } and { type: 'view', x, z }.
+ * Dragging cancels the move.
  */
-export default function CameraRig({ system, framedRegion, resetToken, registry }) {
+export default function CameraRig({
+  system,
+  framedRegion,
+  framedPart,
+  resetToken,
+  command,
+  registry,
+}) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
   const aspect = useThree((s) => s.size.width / s.size.height)
@@ -37,7 +49,36 @@ export default function CameraRig({ system, framedRegion, resetToken, registry }
   useEffect(() => {
     pending.current = true
     goal.current = null
-  }, [system, framedRegion, resetToken])
+  }, [system, framedRegion, framedPart, resetToken])
+
+  // Toolbar: zoom in/out or look from the front, side or back
+  useEffect(() => {
+    if (!command || !controls) return
+    const target = controls.target.clone()
+    const offset = camera.position.clone().sub(target)
+    let position
+    if (command.type === 'zoom') {
+      const distance = MathUtils.clamp(
+        offset.length() * command.factor,
+        controls.minDistance,
+        controls.maxDistance,
+      )
+      position = target.clone().add(offset.setLength(distance))
+    } else {
+      const distance = Math.max(offset.length(), controls.minDistance)
+      position = target
+        .clone()
+        .add(new Vector3(command.x * distance, distance * 0.05, command.z * distance))
+    }
+    pending.current = false
+    if (reducedMotion()) {
+      camera.position.copy(position)
+      controls.update()
+      goal.current = null
+      return
+    }
+    goal.current = { target, position }
+  }, [command, camera, controls])
 
   // The user took over: stop moving
   useEffect(() => {
@@ -56,15 +97,18 @@ export default function CameraRig({ system, framedRegion, resetToken, registry }
     if (pending.current) {
       let next
       if (framedRegion) {
-        const box = registry.current[system]?.bounds[framedRegion]
+        const key = framedPart ? `${framedRegion}|${framedPart}` : framedRegion
+        const box = registry.current[system]?.bounds[key]
         if (!box) return // model still loading
-        next = goalFor(box.getCenter(new Vector3()), box.getSize(new Vector3()), camera.fov, aspect)
+        const size = box.getSize(new Vector3())
+        if (framedPart) size.max(MIN_PART)
+        next = goalFor(box.getCenter(new Vector3()), size, camera.fov, aspect)
       } else {
         next = goalFor(HOME_CENTER, HOME_SIZE, camera.fov, aspect)
       }
       pending.current = false
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (reducedMotion()) {
         camera.position.copy(next.position)
         controls.target.copy(next.target)
         controls.update()

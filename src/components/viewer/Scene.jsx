@@ -7,10 +7,13 @@ export default function Scene({
   urls,
   system,
   framedRegion,
+  framedPart,
   resetToken,
+  command,
+  autoRotate,
   onModelReady,
 }) {
-  // Bounding box of every region, per system, filled in by ModelView
+  // Bounding box of every region and part, per system, filled in by ModelView
   const registry = useRef({})
   const handleBounds = useCallback((name, bounds) => {
     if (bounds) registry.current[name] = { bounds }
@@ -28,6 +31,8 @@ export default function Scene({
       <OrbitControls
         makeDefault
         enableDamping
+        autoRotate={autoRotate}
+        autoRotateSpeed={1.5}
         minDistance={0.2}
         maxDistance={5}
         target={[0, 0.88, 0]}
@@ -35,7 +40,9 @@ export default function Scene({
       <CameraRig
         system={system}
         framedRegion={framedRegion}
+        framedPart={framedPart}
         resetToken={resetToken}
+        command={command}
         registry={registry}
       />
 
@@ -48,6 +55,7 @@ export default function Scene({
                 url={url}
                 active={name === system}
                 framedRegion={framedRegion}
+                framedPart={framedPart}
                 onBounds={handleBounds}
                 onReady={onModelReady}
               />
