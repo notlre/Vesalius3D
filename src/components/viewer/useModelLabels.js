@@ -1,0 +1,93 @@
+import { useLayoutEffect, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Matrix4, Vector3 } from 'three'
+
+function positionLabels(current, camera, size, element, framedPart) {
+  const { entries, point, occupied } = current
+  const amount = entries[0].piece.amount
+  if (amount <= 0.35 && !(current.amount > 0.35)) return
+  camera.updateMatrixWorld()
+  current.nextCamera.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+  if (amount === current.amount && framedPart === current.selected && current.camera.equals(current.nextCamera)) return
+  const selectionChanged = current.selected !== framedPart
+  if (selectionChanged) {
+    const selected = entries.find((entry) => entry.piece.part.id === framedPart)
+    current.ordered = selected ? [selected, ...entries.filter((entry) => entry !== selected)] : entries
+    for (const entry of entries) entry.button.dataset.selected = String(entry === selected)
+  }
+  current.camera.copy(current.nextCamera)
+  current.amount = amount
+  current.selected = framedPart
+
+  const rect = element.getBoundingClientRect()
+  const desktop = size.width >= 1100
+  const left = desktop ? rect.left : 0
+  const top = desktop ? rect.top : 0
+  const bottom = rect.height - (current.toolbar?.offsetHeight ?? 0) - 16
+  occupied.length = 0
+
+  for (const entry of current.ordered) {
+    const { piece, button, width, height } = entry
+    point.copy(piece.center).addScaledVector(piece.worldOffset, piece.amount).applyMatrix4(current.camera)
+    const x = Math.round((point.x + 1) * size.width / 2 - left - width / 2)
+    const y = Math.round((1 - point.y) * size.height / 2 - top - height / 2)
+    const visible = amount > 0.35 && Math.abs(point.z) <= 1 && x >= 0 && y >= 0
+      && x + width <= rect.width && y + height <= bottom
+      && !occupied.some((other) => x < other.x + other.width + 3 && x + width + 3 > other.x
+        && y < other.y + other.height + 3 && y + height + 3 > other.y)
+    if (visible !== entry.visible) button.style.visibility = visible ? 'visible' : 'hidden'
+    entry.visible = visible
+    if (!visible) continue
+    if (x !== entry.x || y !== entry.y) button.style.transform = `translate(${x}px, ${y}px)`
+    entry.x = x
+    entry.y = y
+    occupied.push(entry)
+  }
+}
+
+export function useModelLabels({
+  getPieces, active, labels, labelLayer, frame, framedRegion, framedPart, showFascia, onSelectPart,
+}) {
+  const layout = useRef(null)
+
+  useLayoutEffect(() => {
+    if (!active || !labels || !framedRegion || !labelLayer.current) return
+    const pieces = getPieces()
+    if (!pieces) return
+    const layer = labelLayer.current
+    const fragment = document.createDocumentFragment()
+    const entries = []
+    for (const piece of pieces) {
+      const { part } = piece
+      if (part.region !== framedRegion || (part.kind === 'fascia' && !showFascia)) continue
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'explore-part-label'
+      button.textContent = part.label
+      // Every piece has a keyboard-accessible equivalent in the sidebar.
+      button.tabIndex = -1
+      button.onclick = () => onSelectPart(part)
+      fragment.append(button)
+      entries.push({ piece, button, width: 0, height: 0, visible: false, x: NaN, y: NaN })
+    }
+    layer.append(fragment)
+    for (const entry of entries) {
+      entry.width = entry.button.offsetWidth
+      entry.height = entry.button.offsetHeight
+    }
+    layout.current = {
+      entries, ordered: entries, camera: new Matrix4(), nextCamera: new Matrix4(), point: new Vector3(), occupied: [],
+      amount: NaN, selected: undefined, toolbar: layer.parentElement.querySelector('[role="toolbar"]'),
+    }
+    return () => {
+      entries.forEach(({ button }) => button.remove())
+      layout.current = null
+    }
+  }, [getPieces, active, labels, labelLayer, framedRegion, showFascia, onSelectPart])
+
+  useFrame(({ camera, size }) => {
+    const current = layout.current
+    if (!current?.entries.length) return
+    positionLabels(current, camera, size, frame.current, framedPart)
+  })
+}

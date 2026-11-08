@@ -40,6 +40,9 @@ export default function CameraRig({
   command,
   registry,
   frame,
+  spread,
+  fitRequest,
+  showFascia,
 }) {
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
@@ -48,31 +51,73 @@ export default function CameraRig({
   const fit = useRef(null)
   const goal = useRef(null)
   const pending = useRef(true)
+  const autoFit = useRef(true)
+  const fitPart = useRef(null)
 
   useLayoutEffect(() => {
-    if (!desktop) {
-      camera.clearViewOffset()
-      fit.current = { aspect: width / height, heightFraction: 1 }
+    if (width <= 0 || height <= 0) {
+      fit.current = null
       return
     }
-    const rect = frame.current.getBoundingClientRect()
-    // Keep the whole viewport drawable while placing the optical axis in the middle column.
-    camera.setViewOffset(
-      width,
-      height,
-      (width - rect.width) / 2 - rect.left,
-      (height - rect.height) / 2 - rect.top,
-      width,
-      height,
-    )
-    fit.current = { aspect: rect.width / height, heightFraction: rect.height / height }
+    const fitCanvas = () => {
+      camera.clearViewOffset()
+      fit.current = { aspect: width / height, heightFraction: 1 }
+      pending.current = autoFit.current
+    }
+    if (!desktop) {
+      fitCanvas()
+      return
+    }
+    const element = frame.current
+    if (!element) return
+    let previousRect
+    const updateProjection = () => {
+      const rect = element.getBoundingClientRect()
+      if (previousRect && rect.width === previousRect.width && rect.height === previousRect.height
+        && rect.left === previousRect.left && rect.top === previousRect.top) return
+      previousRect = rect
+      // Docked DevTools can make the grid taller than the drawable viewport.
+      const left = Math.max(0, rect.left)
+      const top = Math.max(0, rect.top)
+      const visibleWidth = Math.min(width, rect.right) - left
+      const visibleHeight = Math.min(height, rect.bottom) - top
+      if (visibleWidth <= 0 || visibleHeight <= 0) {
+        fitCanvas()
+        return
+      }
+      // Keep the viewport drawable while placing the optical axis at the center of the viewer's grid area.
+      camera.setViewOffset(
+        width,
+        height,
+        (width - visibleWidth) / 2 - left,
+        (height - visibleHeight) / 2 - top,
+        width,
+        height,
+      )
+      fit.current = { aspect: visibleWidth / height, heightFraction: visibleHeight / height }
+      pending.current = autoFit.current
+    }
+    updateProjection()
+    const observer = new ResizeObserver(updateProjection)
+    observer.observe(element)
+    return () => observer.disconnect()
   }, [camera, desktop, frame, height, width])
 
   // A new request: work out the goal as soon as the model's bounds are known
   useEffect(() => {
+    fitPart.current = framedPart
+    autoFit.current = true
     pending.current = true
     goal.current = null
-  }, [system, framedRegion, framedPart, resetToken, desktop])
+  }, [system, framedRegion, framedPart, resetToken, showFascia])
+
+  useEffect(() => {
+    if (!fitRequest.committed) return
+    fitPart.current = null
+    autoFit.current = true
+    pending.current = true
+    goal.current = null
+  }, [fitRequest])
 
   // Toolbar: zoom in/out or look from the front, side or back
   useEffect(() => {
@@ -93,6 +138,7 @@ export default function CameraRig({
         .clone()
         .add(new Vector3(command.x * distance, distance * 0.05, command.z * distance))
     }
+    autoFit.current = false
     pending.current = false
     if (reducedMotion()) {
       camera.position.copy(position)
@@ -107,6 +153,7 @@ export default function CameraRig({
   useEffect(() => {
     if (!controls) return undefined
     const stop = () => {
+      autoFit.current = false
       pending.current = false
       goal.current = null
     }
@@ -115,7 +162,7 @@ export default function CameraRig({
   }, [controls])
 
   useFrame((_, delta) => {
-    if (!controls || !fit.current) return
+    if (!controls || !fit.current || spread.current.changing) return
 
     if (desktop && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
       camera.position.sub(controls.target)
@@ -126,11 +173,10 @@ export default function CameraRig({
     if (pending.current) {
       let next
       if (framedRegion) {
-        const key = framedPart ? `${framedRegion}|${framedPart}` : framedRegion
-        const box = registry.current[system]?.bounds[key]
+        const box = registry.current[system]?.bounds(framedRegion, fitPart.current, fitRequest.value, showFascia)
         if (!box) return // model still loading
         const size = box.getSize(new Vector3())
-        if (framedPart) size.max(MIN_PART)
+        if (fitPart.current !== null) size.max(MIN_PART)
         next = goalFor(box.getCenter(new Vector3()), size, camera.fov, fit.current)
       } else {
         next = goalFor(HOME_CENTER, HOME_SIZE, camera.fov, fit.current)

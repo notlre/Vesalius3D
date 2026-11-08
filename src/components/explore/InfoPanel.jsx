@@ -57,12 +57,12 @@ function AskVesalius({ system }) {
 }
 
 /** Search box, region text and the selectable list of parts. Remounted per region, which clears the search. */
-function RegionBody({ system, region, part, onSelectPart }) {
+function RegionBody({ system, region, part, showFascia, onSelectPart }) {
   const [query, setQuery] = useState('')
   const text = regionData.regions.find((r) => r.id === region)[system]
-  const all = partsOf(system, region)
+  const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
-  const shown = q ? all.filter((name) => name.toLowerCase().includes(q)) : all
+  const shown = q ? all.filter(({ label }) => label.toLowerCase().includes(q)) : all
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -93,7 +93,7 @@ function RegionBody({ system, region, part, onSelectPart }) {
       </div>
 
       {/* Re-keyed so the text fades in again when the selection changes */}
-      <div key={`${system}-${region}`} className="animate-info-in mt-5">
+      <div key={`${system}-${region}`} className="animate-info-in mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
         <h2 className="m-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
           {text.label}
         </h2>
@@ -101,11 +101,15 @@ function RegionBody({ system, region, part, onSelectPart }) {
           {text.description}
         </p>
         <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+          {system === 'skeletal' ? 'Muscles acting here' : 'What they do'}
+        </p>
+        <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
+        <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
           Worth knowing
         </p>
-        <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">
-          {text.fact}
-        </p>
+        <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
+          {text.facts.map((fact) => <li key={fact}>{fact}</li>)}
+        </ul>
       </div>
 
       <div className="mt-6 flex items-baseline justify-between">
@@ -127,21 +131,21 @@ function RegionBody({ system, region, part, onSelectPart }) {
         aria-label={`${text.label} parts`}
         className="m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:max-h-none min-[1100px]:flex-1"
       >
-        {shown.map((name) => {
-          const active = part === name
+        {shown.map((piece) => {
+          const active = part?.id === piece.id
           return (
-            <li key={name}>
+            <li key={piece.id}>
               <button
                 type="button"
                 aria-pressed={active}
-                onClick={() => onSelectPart(name)}
+                onClick={() => onSelectPart(piece)}
                 className={`relative w-full rounded-lg py-2 pl-3 pr-3 text-left font-sans text-[13px] leading-snug transition-colors before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-acc before:transition-opacity ${
                   active
                     ? 'bg-linear-to-r from-acc/25 via-acc/10 to-transparent font-semibold text-ink before:opacity-100'
                     : 'text-mut before:opacity-0 hover:bg-linear-to-r hover:from-line hover:to-transparent hover:text-ink'
                 }`}
               >
-                {name}
+                {piece.label}
               </button>
             </li>
           )
@@ -157,7 +161,7 @@ function RegionBody({ system, region, part, onSelectPart }) {
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, onSelectPart }) {
+export default function InfoPanel({ system, region, part, showFascia, onSelectPart }) {
   return (
     <aside className="flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 min-[1100px]:h-full">
       <RegionBody
@@ -165,6 +169,7 @@ export default function InfoPanel({ system, region, part, onSelectPart }) {
         system={system}
         region={region}
         part={part}
+        showFascia={showFascia}
         onSelectPart={onSelectPart}
       />
       <AskVesalius system={system} />

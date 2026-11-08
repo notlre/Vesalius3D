@@ -28,13 +28,16 @@ export function useModelDownload(url) {
         const reader = res.body.getReader();
         const chunks = [];
         let loaded = 0;
+        let lastProgressUpdate = -Infinity;
 
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           chunks.push(value);
           loaded += value.length;
-          if (total) {
+          const now = performance.now();
+          if (total && now - lastProgressUpdate >= 50) {
+            lastProgressUpdate = now;
             const progress = Math.min(99, (loaded / total) * 100);
             setState((s) => ({ ...s, progress }));
           }

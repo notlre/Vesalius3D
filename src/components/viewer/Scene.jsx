@@ -7,11 +7,18 @@ export default function Scene({
   urls,
   system,
   framedRegion,
+  isolatedRegion,
   framedPart,
   resetToken,
   command,
-  autoRotate,
   frame,
+  spread,
+  fitRequest,
+  showFascia,
+  labels,
+  labelLayer,
+  onPick,
+  onSelectPart,
   onModelReady,
 }) {
   // Bounding box of every region and part, per system, filled in by ModelView
@@ -33,10 +40,8 @@ export default function Scene({
         makeDefault
         enableDamping
         enablePan
-        autoRotate={autoRotate}
-        autoRotateSpeed={1.5}
         minDistance={0.2}
-        maxDistance={5}
+        maxDistance={fitRequest.value > 0 ? 10 : 5}
         target={[0, 0.88, 0]}
       />
       <CameraRig
@@ -47,6 +52,9 @@ export default function Scene({
         command={command}
         registry={registry}
         frame={frame}
+        spread={spread}
+        fitRequest={fitRequest}
+        showFascia={showFascia}
       />
 
       {Object.entries(urls).map(
@@ -58,7 +66,15 @@ export default function Scene({
                 url={url}
                 active={name === system}
                 framedRegion={framedRegion}
+                isolatedRegion={isolatedRegion}
                 framedPart={framedPart}
+                spread={spread}
+                showFascia={showFascia}
+                labels={labels}
+                labelLayer={labelLayer}
+                frame={frame}
+                onPick={onPick}
+                onSelectPart={onSelectPart}
                 onBounds={handleBounds}
                 onReady={onModelReady}
               />

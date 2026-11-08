@@ -4,65 +4,105 @@
       "id": "head-and-neck",
       "skeletal": {
         "label": "Head & Neck",
-        "description": "The head and neck contain the skull, brain, and vital structures like the spine, nerves, and major blood vessels.",
-        "fact": "The human skull is made up of 22 bones and protects the brain, which controls your entire body."
+        "description": "The skull protects the brain and shapes the face. It is made of the cranium (frontal, parietal, occipital, temporal, sphenoid and ethmoid bones) and the facial bones, including the mandible, the only bone in the skull that moves freely. Below it, the seven cervical vertebrae carry the head; the atlas (C1) supports the skull and the axis (C2) lets it turn. The tiny ear ossicles and the hyoid bone also belong here.",
+        "detail": "Sternocleidomastoid, trapezius (upper fibres), masseter, temporalis, splenius capitis, and the deep suboccipital muscles.",
+        "facts": [
+          "Adults have 22 skull bones, plus 6 ear ossicles.",
+          "The hyoid is the only bone that does not articulate with another bone."
+        ]
       },
       "muscular": {
         "label": "Head & Neck",
-        "description": "The muscles of the head and neck control facial expressions and chewing, move the head, and help with swallowing and speech.",
-        "fact": "Most muscles attach to bone at both ends, but many facial muscles attach to the skin, which is how we make expressions."
+        "description": "Muscles of the head move the eyes, eyelids, forehead and lips, which makes facial expression possible, and work the jaw for chewing (masseter, temporalis, pterygoids). In the neck, the sternocleidomastoid and scalenes turn and tilt the head, the platysma tenses the neck skin, and the hyoid muscles, pharyngeal constrictors and laryngeal muscles handle swallowing and voice.",
+        "detail": "Facial muscles pull the skin; the muscles of mastication close the jaw; the neck muscles flex, rotate and steady the head.",
+        "facts": [
+          "The masseter is one of the strongest muscles for its size.",
+          "Facial muscles are unusual because they attach to skin rather than bone."
+        ]
       }
     },
     {
       "id": "chest-and-upper-back",
       "skeletal": {
         "label": "Chest & Upper Back",
-        "description": "The thoracic spine, the ribs and the sternum form the rib cage, which protects the heart and lungs.",
-        "fact": "There are 12 pairs of ribs. The first seven pairs attach directly to the sternum, and the last two pairs, the floating ribs, do not attach at the front."
+        "description": "The thoracic cage is formed by the sternum (manubrium, body, xiphoid process), twelve pairs of ribs and the twelve thoracic vertebrae. It shields the heart and lungs and works as a bellows for breathing. The clavicles and scapulae, the pectoral girdle, sit on top of the cage and anchor the arms to the trunk.",
+        "detail": "Pectoralis major and minor, serratus anterior, intercostals, diaphragm, trapezius, rhomboids, latissimus dorsi, erector spinae.",
+        "facts": [
+          "Ribs 1–7 attach directly to the sternum; 8–10 attach through shared cartilage; 11–12 float free.",
+          "The clavicle is the most frequently fractured bone in the body."
+        ]
       },
       "muscular": {
         "label": "Chest & Upper Back",
-        "description": "The chest and upper back muscles move the arms and shoulders, help you breathe and keep your posture upright. They include the pectorals, the trapezius and the muscles between the ribs.",
-        "fact": "The trapezius is named for its shape: the left and right muscles together form a trapezoid across the upper back."
+        "description": "The upper back and chest muscles move and steady the shoulder blade and power the arm. Trapezius, rhomboids and levator scapulae hold the scapula; latissimus dorsi pulls the arm down and back; pectoralis major pulls it across the chest. The rotator cuff (supraspinatus, infraspinatus, teres minor, subscapularis) keeps the humerus in its socket. Intercostals and the diaphragm drive breathing.",
+        "detail": "Trapezius and rhomboids retract the scapula; serratus anterior protracts it; the diaphragm is the main muscle of inspiration.",
+        "facts": [
+          "The diaphragm separates the chest from the abdomen and contracts about 20,000 times a day.",
+          "Only four rotator cuff muscles, but all four are needed for stable shoulder movement."
+        ]
       }
     },
     {
       "id": "abdomen-and-lower-back",
       "skeletal": {
         "label": "Pelvis & Lower Back",
-        "description": "The lumbar vertebrae, the sacrum, the coccyx and the two hip bones carry the weight of the upper body and connect it to the legs.",
-        "fact": "The sacrum is made of five vertebrae that fuse together as we grow."
+        "description": "The five lumbar vertebrae are the largest in the spine and carry most of the body's weight. Beneath them the sacrum and coccyx join the two hip bones (each fused from the ilium, ischium and pubis) to form the pelvic ring. It transfers load from the spine to the legs and cradles the pelvic organs.",
+        "detail": "Gluteus maximus, medius and minimus, psoas major, iliacus, quadratus lumborum, multifidus, pelvic floor muscles.",
+        "facts": [
+          "The sacrum is five vertebrae fused into a single wedge.",
+          "The hip socket (acetabulum) is where the ilium, ischium and pubis meet."
+        ]
       },
       "muscular": {
         "label": "Abdomen & Lower Back",
-        "description": "The abdominal and lower back muscles stabilize the spine and trunk, and let you bend, twist and stay upright. They include the rectus abdominis, the obliques and the muscles along the spine.",
-        "fact": "The \"six-pack\" is the rectus abdominis, divided into sections by bands of tendon."
+        "description": "The abdominal wall is built of layers: rectus abdominis at the front, with the external oblique, internal oblique and transversus abdominis wrapping around the sides. Together they flex and twist the trunk and raise pressure inside the abdomen. At the back, the erector spinae and quadratus lumborum extend and steady the lower spine. The pelvic floor muscles hold up the pelvic organs.",
+        "detail": "Rectus abdominis flexes the trunk; obliques rotate and side-bend it; erector spinae extend it; the pelvic floor supports organs.",
+        "facts": [
+          "The three flat abdominal layers run in different directions, like plywood.",
+          "The linea alba is a tendon-like seam running down the midline."
+        ]
       }
     },
     {
       "id": "arm-and-hand",
       "skeletal": {
         "label": "Arm & Hand",
-        "description": "The humerus, the radius and ulna of the forearm, and the many small bones of the wrist and hand allow reaching, lifting and fine movement.",
-        "fact": "Each hand and wrist contains 27 bones, so your two hands hold roughly a quarter of all the bones in your body."
+        "description": "Each arm has the humerus in the upper arm, the radius and ulna in the forearm, then eight carpal bones in the wrist, five metacarpals in the palm and fourteen phalanges in the fingers. The radius rotates around the ulna, which is what lets you turn your palm up and down.",
+        "detail": "Deltoid, biceps brachii, triceps brachii, brachialis, forearm flexors and extensors, pronator teres, thenar and hypothenar muscles.",
+        "facts": [
+          "Each hand has 27 bones; the two hands together hold about a quarter of all bones in the body.",
+          "The thumb has two phalanges, the other fingers three."
+        ]
       },
       "muscular": {
         "label": "Arm & Hand",
-        "description": "The muscles of the arm and hand bend and straighten the elbow, rotate the forearm and control your grip. They include the biceps, the triceps and the muscles of the forearm.",
-        "fact": "Your fingers have no large muscles of their own. The muscles that bend them sit mostly in the forearm and pull through long tendons."
+        "description": "The shoulder's deltoid lifts the arm. In the upper arm, biceps brachii and brachialis bend the elbow and triceps straightens it. The forearm holds two groups: flexors on the palm side and extensors on the back, which drive the wrist and fingers through long tendons. Small muscles inside the hand (thenar, hypothenar, interossei, lumbricals) give fine control.",
+        "detail": "Flexors curl the fingers and wrist; extensors open them; pronators and supinator turn the palm.",
+        "facts": [
+          "Most muscles that move your fingers are in the forearm, not the hand.",
+          "The long tendons pass under the flexor retinaculum at the wrist."
+        ]
       }
     },
     {
       "id": "leg-and-foot",
       "skeletal": {
         "label": "Leg & Foot",
-        "description": "The femur, patella, tibia and fibula, plus the bones of the ankle and foot, support your body weight and let you stand, walk and run.",
-        "fact": "The femur, or thigh bone, is the longest and strongest bone in the body."
+        "description": "The femur is the longest and strongest bone in the body. The patella protects the knee; below it, the tibia bears weight and the slender fibula stabilises the ankle. The foot has seven tarsal bones (including the talus and calcaneus), five metatarsals and fourteen phalanges, arranged in arches that absorb impact.",
+        "detail": "Quadriceps, hamstrings, adductors, sartorius, gastrocnemius, soleus, tibialis anterior, the fibularis muscles, intrinsic foot muscles.",
+        "facts": [
+          "The femur can support many times body weight during running.",
+          "The calcaneus (heel bone) is the largest bone of the foot."
+        ]
       },
       "muscular": {
         "label": "Leg & Foot",
-        "description": "The muscles of the leg and foot power walking, running and jumping, and keep you balanced when standing. They include the quadriceps, the hamstrings and the calf muscles.",
-        "fact": "The Achilles tendon, which joins the calf muscles to the heel, is the thickest and strongest tendon in the body."
+        "description": "The gluteal muscles extend and stabilise the hip, and the iliopsoas flexes it. In the thigh, the quadriceps straighten the knee, the hamstrings bend it, and the adductors pull the leg inwards. In the lower leg, gastrocnemius and soleus lift the heel through the calcaneal tendon, and tibialis anterior lifts the foot. Short muscles in the sole support the arches.",
+        "detail": "Quadriceps extend the knee; hamstrings flex it; calf muscles push off the ground; tibialis anterior lifts the toes.",
+        "facts": [
+          "Gluteus maximus is the largest muscle in the body.",
+          "The calcaneal (Achilles) tendon is the thickest tendon in the body."
+        ]
       }
     }
   ]

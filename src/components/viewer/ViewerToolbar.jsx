@@ -26,16 +26,17 @@ function Icon({ children }) {
   )
 }
 
-function Tool({ label, pressed, onClick, children }) {
+function Tool({ label, pressed, disabled, onClick, children }) {
   return (
     <button
       type="button"
       aria-label={label}
       title={label}
       aria-pressed={pressed}
+      disabled={disabled}
       onClick={onClick}
-      className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors ${
-        pressed ? 'bg-ink text-bg' : 'text-mut hover:bg-line hover:text-ink'
+      className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
+        pressed ? 'bg-ink text-bg' : 'text-mut enabled:hover:bg-line enabled:hover:text-ink'
       }`}
     >
       {children}
@@ -46,14 +47,22 @@ function Tool({ label, pressed, onClick, children }) {
 const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
 
 /**
- * Floating bar at the bottom of the viewer: reset, zoom, view presets and auto-rotate.
+ * Floating bar at the bottom of the viewer: reset, zoom, view presets and region controls.
  */
 export default function ViewerToolbar({
   onReset,
   onZoom,
   onView,
-  autoRotate,
-  onAutoRotate,
+  spreadKey,
+  canSpread,
+  isolated,
+  onToggleIsolation,
+  onSpread,
+  onSpreadCommit,
+  labels,
+  onToggleLabels,
+  showFascia,
+  onToggleFascia,
 }) {
   const [view, setView] = useState(0)
 
@@ -73,7 +82,7 @@ export default function ViewerToolbar({
     <div
       role="toolbar"
       aria-label="3D view tools"
-      className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center rounded-full border border-line bg-pan/80 p-1 backdrop-blur-md app:bottom-4"
+      className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-2xl border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
     >
       <Tool label="Reset view" onClick={reset}>
         <Icon>
@@ -108,12 +117,41 @@ export default function ViewerToolbar({
         <span className="w-9 text-left">{VIEWS[view].label}</span>
       </button>
       <Divider />
-      <Tool label="Auto-rotate" pressed={autoRotate} onClick={onAutoRotate}>
+      <Tool label="Isolate region" pressed={isolated} disabled={!canSpread} onClick={onToggleIsolation}>
         <Icon>
-          <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
-          <path d="M21 3v5h-5" />
+          <path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5" />
+          <circle cx="12" cy="12" r="3" />
         </Icon>
       </Tool>
+      <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 px-2 text-xs text-ink">
+        <label className="flex min-h-9 items-center gap-2">
+          Take apart
+          <input
+            key={spreadKey}
+            type="range"
+            min="0"
+            max="100"
+            defaultValue="0"
+            disabled={!canSpread}
+            onInput={(event) => onSpread(event.currentTarget.valueAsNumber / 100)}
+            onPointerUp={onSpreadCommit}
+            onPointerCancel={onSpreadCommit}
+            onKeyUp={onSpreadCommit}
+            onBlur={onSpreadCommit}
+            className="w-20 accent-acc disabled:opacity-40"
+          />
+        </label>
+        <label className="flex min-h-9 items-center gap-1.5">
+          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="accent-acc" />
+          Labels
+        </label>
+        {onToggleFascia && (
+          <label className="flex min-h-9 items-center gap-1.5">
+            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="accent-acc" />
+            Show fascia
+          </label>
+        )}
+      </div>
     </div>
   )
 }

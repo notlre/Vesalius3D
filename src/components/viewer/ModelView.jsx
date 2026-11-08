@@ -1,116 +1,351 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
-import { Box3, MathUtils, MeshStandardMaterial } from 'three'
+import { useFrame, useThree } from '@react-three/fiber'
+import {
+  BackSide, Box3, DoubleSide, MathUtils, Matrix3, Mesh, MeshBasicMaterial,
+  MeshStandardMaterial, NotEqualStencilFunc, Raycaster, ReplaceStencilOp, ShaderMaterial, Vector2, Vector3,
+} from 'three'
+import { partById } from '../../utils/parts'
+import { useModelLabels } from './useModelLabels'
 
 const BONE_COLOR = '#e2d6b8'
-const OTHER_REGION = 0.1 // opacity of the regions that are not selected
-const OTHER_PART = 0.22 // opacity of the other parts in the selected region
-const OTHER_REGION_WITH_PART = 0.06
+const noRaycast = () => {}
 
-// The region/structure tags sit on the model's nodes. A node with two materials
-// becomes a group of meshes, so look up the tree for the tag.
-function tagOf(object) {
-  let node = object
-  while (node && !node.userData.region) node = node.parent
-  return node ? node.userData : {}
-}
+function buildPieces(scene, parser, system) {
+  const pieces = []
+  const groups = new Map()
+  const hits = new WeakMap()
+  scene.updateMatrixWorld(true)
 
-function targetOpacity(entry, framedRegion, framedPart) {
-  if (!framedRegion) return 1
-  if (framedPart) {
-    if (entry.region !== framedRegion) return OTHER_REGION_WITH_PART
-    return entry.part === framedPart ? 1 : OTHER_PART
+  scene.traverse((node) => {
+    const part = partById(system, parser.associations.get(node)?.nodes)
+    if (!part) return
+
+    const box = new Box3().setFromObject(node)
+    const center = box.getCenter(new Vector3())
+    const meshes = []
+    const materials = new Map()
+    node.traverse((mesh) => {
+      if (!mesh.isMesh) return
+      const original = mesh.material
+      if (!materials.has(original)) {
+        const material = system === 'skeletal'
+          ? new MeshStandardMaterial({ color: BONE_COLOR, roughness: 0.55 })
+          : original.clone()
+        // Preserve double-sided anatomy with the prototype's one-pass blending.
+        material.forceSinglePass = true
+        materials.set(original, material)
+      }
+      meshes.push({ mesh, original, raycast: mesh.raycast })
+      mesh.material = materials.get(original)
+      hits.set(mesh, part)
+    })
+
+    const piece = {
+      part, node, box, center, meshes, materials: [...materials.values()],
+      base: node.position.clone(), worldOffset: new Vector3(), offset: new Vector3(),
+      amount: 0, opacity: 1,
+    }
+    pieces.push(piece)
+    const limb = part.region === 'arm-and-hand' || part.region === 'leg-and-foot'
+    const key = limb ? part.region + (center.x >= 0 ? ':right' : ':left') : part.region
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push(piece)
+  })
+
+  for (const group of groups.values()) {
+    const center = new Vector3()
+    group.forEach((piece) => center.add(piece.center))
+    center.divideScalar(group.length)
+    for (const piece of group) {
+      const limb = piece.part.region === 'arm-and-hand' || piece.part.region === 'leg-and-foot'
+      const factor = system === 'muscular' ? 2 : limb ? 1.7 : 1.6
+      piece.worldOffset.copy(piece.center).sub(center).multiplyScalar(factor)
+      const inverse = new Matrix3().setFromMatrix4(piece.node.parent.matrixWorld).invert()
+      piece.offset.copy(piece.worldOffset).applyMatrix3(inverse)
+    }
   }
-  return entry.region === framedRegion ? 1 : OTHER_REGION
+  return { pieces, hits, pickMeshes: pieces.flatMap((piece) => piece.meshes.map(({ mesh }) => mesh)) }
 }
 
-/**
- * One loaded model (skeletal or muscular). Fascia is hidden. Each part gets
- * its own materials so everything that is not selected can fade out.
- * It also records the bounding box of every region and part so the camera
- * can frame them. Bounds are stored under "<region>" and "<region>|<part>".
- */
+function tintRegion(pieces, region, selected) {
+  for (const piece of pieces) {
+    const tinted = piece.part.region === region
+    for (const material of piece.materials) {
+      material.emissive.setHex(tinted ? 0xe89a38 : 0)
+      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.32 : 0.12) : 0
+    }
+  }
+}
+
+function readHoveredRegion(pointer, built, canvas, camera) {
+  if (!pointer.inside) return null
+  // Coalesce pointer events so the muscular model isn't raycast for every event.
+  const now = performance.now()
+  if (!pointer.dirty || now - pointer.lastPick < 33) return pointer.region
+  pointer.dirty = false
+  pointer.lastPick = now
+  const rect = canvas.getBoundingClientRect()
+  if (!rect.width || !rect.height) return null
+  pointer.ndc.set(2 * (pointer.x - rect.left) / rect.width - 1, 1 - 2 * (pointer.y - rect.top) / rect.height)
+  camera.updateMatrixWorld()
+  pointer.raycaster.setFromCamera(pointer.ndc, camera)
+  const hit = pointer.raycaster.intersectObjects(built.pickMeshes, false)[0]
+  return hit ? built.hits.get(hit.object)?.region ?? null : null
+}
+
+function opacityFor(piece, region, selected) {
+  const { part } = piece
+  const base = part.kind === 'fascia' ? 0.55 : 1
+  if (!region) return base
+  if (part.region !== region) return base * (selected === null ? 0.1 : 0.06)
+  return selected === null || part.id === selected ? base : base * 0.22
+}
+
+function applyOpacity(piece) {
+  for (const material of piece.materials) {
+    const transparent = piece.opacity < 1
+    if (material.transparent !== transparent) {
+      material.transparent = transparent
+      material.needsUpdate = true
+    }
+    material.opacity = piece.opacity
+    material.depthWrite = !transparent
+  }
+}
+
+// Draw back faces with a thin screen-space expansion.
+function outlineMaterial() {
+  return new ShaderMaterial({
+    side: BackSide,
+    stencilWrite: true,
+    stencilRef: 1,
+    stencilFunc: NotEqualStencilFunc,
+    stencilWriteMask: 0,
+    uniforms: { pixelSize: { value: [0, 0] } },
+    vertexShader: `
+      uniform vec2 pixelSize;
+      void main() {
+        vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec2 direction = (projectionMatrix * vec4(normalMatrix * normal, 0.0)).xy;
+        clip.xy += direction / max(length(direction), 0.0001) * pixelSize * clip.w;
+        gl_Position = clip;
+      }
+    `,
+    fragmentShader: `
+      void main() {
+        gl_FragColor = vec4(1.0, 0.68, 0.18, 1.0);
+      }
+    `,
+  })
+}
+
+function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
+  built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
+  built.outlineMeshes.length = 0
+  if (selectedPart === null && !hoveredRegion) return
+
+  for (const { part, meshes } of built.pieces) {
+    if (part.id !== selectedPart && part.region !== hoveredRegion) continue
+    if (!showFascia && part.kind === 'fascia') continue
+    for (const { mesh } of meshes) {
+      // Mask the interior of the whole highlighted silhouette, including translucent pieces.
+      const mask = new Mesh(mesh.geometry, built.outlineMask)
+      mask.renderOrder = 1
+      mask.raycast = noRaycast
+      const border = new Mesh(mesh.geometry, built.outline)
+      border.renderOrder = 2
+      border.raycast = noRaycast
+      mesh.add(mask, border)
+      built.outlineMeshes.push(mask, border)
+    }
+  }
+}
+
+function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta) {
+  if (selectionChanged) {
+    for (const piece of built.pieces) {
+      piece.node.visible = (!isolatedRegion || piece.part.region === isolatedRegion)
+        && (showFascia || piece.part.kind !== 'fascia')
+      for (const { mesh, raycast } of piece.meshes) {
+        mesh.raycast = piece.node.visible ? raycast : noRaycast
+      }
+      piece.targetOpacity = opacityFor(piece, framedRegion, framedPart)
+    }
+  }
+
+  let animating = false
+  for (const piece of built.pieces) {
+    if (!piece.node.visible) continue
+    const targetAmount = piece.part.region === framedRegion ? amount : 0
+    if (piece.amount !== targetAmount) {
+      piece.amount = instant || Math.abs(piece.amount - targetAmount) < 0.002
+        ? targetAmount
+        : MathUtils.damp(piece.amount, targetAmount, 13, delta)
+      piece.node.position.copy(piece.base).addScaledVector(piece.offset, piece.amount)
+    }
+    if (piece.opacity !== piece.targetOpacity || selectionChanged) {
+      piece.opacity = instant || Math.abs(piece.opacity - piece.targetOpacity) < 0.005
+        ? piece.targetOpacity
+        : MathUtils.damp(piece.opacity, piece.targetOpacity, 8, delta)
+      applyOpacity(piece)
+    }
+    animating ||= piece.amount !== targetAmount || piece.opacity !== piece.targetOpacity
+  }
+  return animating
+}
+
 export default function ModelView({
   system,
   url,
   active,
   framedRegion,
+  isolatedRegion,
   framedPart,
+  spread,
+  showFascia,
+  labels,
+  labelLayer,
+  frame,
+  onPick,
+  onSelectPart,
   onBounds,
   onReady,
 }) {
-  // false = no Draco decoder (our files use meshopt, which drei handles itself)
-  const { scene } = useGLTF(url, false)
-  const entries = useRef([])
+  const { scene, parser } = useGLTF(url, false)
+  const model = useRef(null)
+  const visual = useRef(null)
+  const moving = useRef(false)
+  const syncMaterials = useRef(true)
+  const canvas = useThree((state) => state.gl.domElement)
+  const pointer = useRef(null)
 
   useLayoutEffect(() => {
-    const byPart = new Map()
-    const made = new Map()
-    const bounds = {}
-    scene.updateMatrixWorld(true)
-
-    scene.traverse((obj) => {
-      if (!obj.isMesh) return
-      const { region, kind, structure } = tagOf(obj)
-      if (kind === 'fascia') {
-        obj.visible = false
+    if (!active || framedRegion) return
+    const input = {
+      inside: false, dirty: false, region: null, lastPick: -Infinity,
+      x: 0, y: 0, ndc: new Vector2(), raycaster: new Raycaster(),
+    }
+    pointer.current = input
+    const clear = () => { input.inside = false }
+    const move = (event) => {
+      if (event.pointerType === 'touch' || event.buttons) {
+        clear()
         return
       }
-
-      const partKey = `${region}|${structure}`
-      const key = `${partKey}|${obj.material.uuid}`
-      let material = made.get(key)
-      if (!material) {
-        material =
-          system === 'skeletal'
-            ? new MeshStandardMaterial({
-                color: BONE_COLOR,
-                roughness: 0.55,
-                metalness: 0,
-              })
-            : obj.material.clone()
-        material.transparent = true
-        made.set(key, material)
-        if (!byPart.has(partKey)) {
-          byPart.set(partKey, { region, part: structure, level: 1, materials: [] })
-        }
-        byPart.get(partKey).materials.push(material)
-      }
-      obj.material = material
-
-      if (region) {
-        bounds[region] = (bounds[region] ?? new Box3()).expandByObject(obj)
-        bounds[partKey] = (bounds[partKey] ?? new Box3()).expandByObject(obj)
-      }
-    })
-
-    entries.current = [...byPart.values()]
-    onBounds(system, bounds)
-    onReady?.(system)
-
+      input.inside = true
+      input.dirty = true
+      input.x = event.clientX
+      input.y = event.clientY
+    }
+    canvas.addEventListener('pointermove', move)
+    canvas.addEventListener('pointerleave', clear)
+    canvas.addEventListener('pointerdown', clear)
+    canvas.addEventListener('pointercancel', clear)
     return () => {
-      made.forEach((m) => m.dispose())
+      pointer.current = null
+      canvas.removeEventListener('pointermove', move)
+      canvas.removeEventListener('pointerleave', clear)
+      canvas.removeEventListener('pointerdown', clear)
+      canvas.removeEventListener('pointercancel', clear)
+    }
+  }, [active, canvas, framedRegion])
+
+  useLayoutEffect(() => {
+    const built = buildPieces(scene, parser, system)
+    built.outline = outlineMaterial()
+    built.outlineMask = new MeshBasicMaterial({
+      side: DoubleSide, colorWrite: false, depthWrite: false,
+      stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
+    })
+    built.outlineMeshes = []
+    model.current = built
+    syncMaterials.current = true
+    let cached
+    onBounds(system, (region, id, amount, fascia) => {
+      if (cached && cached.region === region && cached.id === id && cached.amount === amount && cached.fascia === fascia) {
+        return cached.box
+      }
+      const box = new Box3()
+      const moved = new Box3()
+      const displacement = new Vector3()
+      for (const piece of built.pieces) {
+        const { part } = piece
+        if (part.region !== region || (id !== null && part.id !== id) || (!fascia && part.kind === 'fascia')) continue
+        box.union(moved.copy(piece.box).translate(displacement.copy(piece.worldOffset).multiplyScalar(amount)))
+      }
+      cached = { region, id, amount, fascia, box: box.isEmpty() ? null : box }
+      return cached.box
+    })
+    onReady?.(system)
+    return () => {
+      built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
+      built.outline.dispose()
+      built.outlineMask.dispose()
+      for (const piece of built.pieces) {
+        piece.node.position.copy(piece.base)
+        piece.node.visible = true
+        for (const { mesh, original, raycast } of piece.meshes) {
+          mesh.material = original
+          mesh.raycast = raycast
+        }
+        piece.materials.forEach((material) => material.dispose())
+      }
+      model.current = null
       onBounds(system, null)
     }
-  }, [scene, system, onBounds, onReady])
+  }, [scene, parser, system, onBounds, onReady])
 
-  // Fade whatever is not selected
-  useFrame((_, delta) => {
-    if (!active) return
-    entries.current.forEach((entry) => {
-      const target = targetOpacity(entry, framedRegion, framedPart)
-      if (entry.level === target) return
-      entry.level =
-        Math.abs(entry.level - target) < 0.005
-          ? target
-          : MathUtils.damp(entry.level, target, 8, delta)
-      entry.materials.forEach((m) => {
-        m.opacity = entry.level
-        m.depthWrite = entry.level > 0.98
-      })
-    })
+  useLayoutEffect(() => {
+    syncMaterials.current = true
+  }, [active])
+
+  useFrame(({ size, camera }, delta) => {
+    const built = model.current
+    if (!active || !built) return
+    const previous = visual.current
+    const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
+      || previous?.part !== framedPart || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
+    const input = pointer.current
+    if (input) input.region = readHoveredRegion(input, built, canvas, camera)
+    const hover = input?.region ?? null
+    const tint = framedRegion ?? hover
+    if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
+    if (selectionChanged || hover !== previous?.hover) updateOutline(built, framedPart, hover, showFascia)
+    if (built.outlineMeshes.length && size.width && size.height) {
+      const thickness = hover ? 3 : 4
+      built.outline.uniforms.pixelSize.value[0] = thickness / size.width
+      built.outline.uniforms.pixelSize.value[1] = thickness / size.height
+    }
+    const amount = spread.current.value
+    const spreadChanged = previous?.amount !== amount
+    if (!selectionChanged && !spreadChanged && !moving.current) {
+      previous.tint = tint
+      previous.hover = hover
+      return
+    }
+
+    const instant = syncMaterials.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    moving.current = updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta)
+    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover }
+    syncMaterials.current = false
   })
 
-  return <primitive object={scene} visible={active} />
+  const getPieces = useCallback(() => model.current?.pieces, [])
+  useModelLabels({ getPieces, active, labels, labelLayer, frame, framedRegion, framedPart, showFascia, onSelectPart })
+
+  return (
+    <primitive
+      object={scene}
+      visible={active}
+      onClick={active ? (event) => {
+        if (event.delta > 5) return
+        const piece = model.current?.hits.get(event.object)
+        if (!piece || (piece.kind === 'fascia' && !showFascia)) return
+        if (isolatedRegion && piece.region !== isolatedRegion) return
+        event.stopPropagation()
+        onPick(piece)
+      } : undefined}
+    />
+  )
 }

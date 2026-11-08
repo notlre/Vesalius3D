@@ -1,20 +1,34 @@
 import index from '../data/parts.index.json'
 
-const cache = new Map()
+const catalog = Object.fromEntries(Object.entries(index).map(([system, parts]) => {
+  const names = new Map()
+  const counts = new Map()
+  const entries = parts.map((part) => {
+    const name = part.side && part.side !== 'midline'
+      ? `${part.structure} (${part.side})`
+      : part.structure
+    const key = `${part.region}|${name}`
+    names.set(key, (names.get(key) ?? 0) + 1)
+    return { ...part, name, key }
+  })
+  return [system, new Map(entries.map(({ key, name, ...part }) => {
+    const count = (counts.get(key) ?? 0) + 1
+    counts.set(key, count)
+    return [part.id, { ...part, label: names.get(key) > 1 ? `${name} #${count}` : name }]
+  }))]
+}))
 
-/**
- * Names of the parts in one region of one system, sorted. Left and right
- * copies share a name, so each name appears once. Fascia is not listed
- * because the viewer hides it.
- */
-export function partsOf(system, region) {
-  const key = `${system}|${region}`
-  if (!cache.has(key)) {
-    const names = new Set()
-    for (const p of index[system] ?? []) {
-      if (p.region === region && p.kind !== 'fascia') names.add(p.structure)
-    }
-    cache.set(key, [...names].sort((a, b) => a.localeCompare(b)))
+export const partById = (system, id) => catalog[system].get(id)
+
+const regions = new Map()
+
+export function partsOf(system, region, showFascia) {
+  const key = `${system}|${region}|${showFascia}`
+  if (!regions.has(key)) {
+    const parts = [...catalog[system].values()]
+      .filter((part) => part.region === region && (showFascia || part.kind !== 'fascia'))
+      .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
+    regions.set(key, parts)
   }
-  return cache.get(key)
+  return regions.get(key)
 }
