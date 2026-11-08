@@ -26,6 +26,19 @@ function goalFor(center, size, fov, fit, direction = new Vector3(0, 0.05, 1)) {
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+function stopOrbitMomentum(camera, controls) {
+  if (!controls.enableDamping) return
+  // Drop leftover orbit momentum without advancing the displayed view.
+  const position = camera.position.clone()
+  const target = controls.target.clone()
+  controls.enableDamping = false
+  controls.update()
+  camera.position.copy(position)
+  controls.target.copy(target)
+  controls.update()
+  controls.enableDamping = true
+}
+
 /**
  * Moves the camera to the framed part or region (or back to the whole body)
  * whenever the system, the selection or the reset token changes. It also runs
@@ -177,6 +190,7 @@ export default function CameraRig({
         if (!box) return // model still loading
         const center = box.getCenter(new Vector3())
         if (fitPart.current !== null) {
+          stopOrbitMomentum(camera, controls)
           camera.updateMatrixWorld()
           const size = box.clone().applyMatrix4(camera.matrixWorldInverse).getSize(new Vector3()).max(MIN_PART)
           const direction = camera.position.clone().sub(controls.target).normalize()
