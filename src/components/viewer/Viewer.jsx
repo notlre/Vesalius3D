@@ -191,8 +191,7 @@ export default function Viewer({
       </ViewerBoundary>
       <ViewerToolbar
         onReset={onReset}
-        onZoom={(factor) => setCommand({ type: 'zoom', factor })}
-        onView={({ x, z }) => setCommand({ type: 'view', x, z })}
+        onZoom={(factor) => setCommand({ factor })}
         spreadKey={spreadKey}
         canSpread={Boolean(framedRegion)}
         isolated={Boolean(isolatedRegion)}

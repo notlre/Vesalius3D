@@ -41,8 +41,7 @@ function stopOrbitMomentum(camera, controls) {
 
 /**
  * Moves the camera to the framed part or region (or back to the whole body)
- * whenever the system, the selection or the reset token changes. It also runs
- * the toolbar commands: { type: 'zoom', factor } and { type: 'view', x, z }.
+ * whenever the system, the selection or the reset token changes. It also handles toolbar zoom.
  * Dragging cancels the move.
  */
 export default function CameraRig({
@@ -132,25 +131,13 @@ export default function CameraRig({
     goal.current = null
   }, [fitRequest])
 
-  // Toolbar: zoom in/out or look from the front, side or back
+  // Toolbar zoom in/out
   useEffect(() => {
     if (!command || !controls) return
     const target = controls.target.clone()
     const offset = camera.position.clone().sub(target)
-    let position
-    if (command.type === 'zoom') {
-      const distance = MathUtils.clamp(
-        offset.length() * command.factor,
-        controls.minDistance,
-        controls.maxDistance,
-      )
-      position = target.clone().add(offset.setLength(distance))
-    } else {
-      const distance = Math.max(offset.length(), controls.minDistance)
-      position = target
-        .clone()
-        .add(new Vector3(command.x * distance, distance * 0.05, command.z * distance))
-    }
+    const distance = MathUtils.clamp(offset.length() * command.factor, controls.minDistance, controls.maxDistance)
+    const position = target.clone().add(offset.setLength(distance))
     autoFit.current = false
     pending.current = false
     if (reducedMotion()) {

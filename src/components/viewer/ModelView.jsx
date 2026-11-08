@@ -32,6 +32,10 @@ function buildPieces(scene, parser, system) {
         const material = system === 'skeletal'
           ? new MeshStandardMaterial({ color: BONE_COLOR, roughness: 0.55 })
           : original.clone()
+        if (original.name === 'Muscle') {
+          material.color.g *= 0.55
+          material.color.b *= 0.55
+        }
         // Preserve double-sided anatomy with the prototype's one-pass blending.
         material.forceSinglePass = true
         materials.set(original, material)

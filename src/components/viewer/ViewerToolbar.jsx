@@ -1,13 +1,3 @@
-import { useState } from 'react'
-
-// Camera positions for the "view" button, as a direction from the model
-const VIEWS = [
-  { label: 'Front', x: 0, z: 1 },
-  { label: 'Right', x: 1, z: 0 },
-  { label: 'Back', x: 0, z: -1 },
-  { label: 'Left', x: -1, z: 0 },
-]
-
 function Icon({ children }) {
   return (
     <svg
@@ -47,12 +37,11 @@ function Tool({ label, pressed, disabled, onClick, children }) {
 const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
 
 /**
- * Floating bar at the bottom of the viewer: reset, zoom, view presets and region controls.
+ * Floating bar at the bottom of the viewer: reset, zoom and region controls.
  */
 export default function ViewerToolbar({
   onReset,
   onZoom,
-  onView,
   spreadKey,
   canSpread,
   isolated,
@@ -64,27 +53,13 @@ export default function ViewerToolbar({
   showFascia,
   onToggleFascia,
 }) {
-  const [view, setView] = useState(0)
-
-  const nextView = () => {
-    // Start from "Right" the first time, because the opening view is the front
-    const next = (view + 1) % VIEWS.length
-    setView(next)
-    onView(VIEWS[next])
-  }
-
-  const reset = () => {
-    setView(0)
-    onReset()
-  }
-
   return (
     <div
       role="toolbar"
       aria-label="3D view tools"
       className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-2xl border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
     >
-      <Tool label="Reset view" onClick={reset}>
+      <Tool label="Reset view" onClick={onReset}>
         <Icon>
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
           <path d="M3 3v5h5" />
@@ -102,20 +77,6 @@ export default function ViewerToolbar({
           <path d="m20 20-3.5-3.5M8 11h6M11 8v6" />
         </Icon>
       </Tool>
-      <Divider />
-      <button
-        type="button"
-        onClick={nextView}
-        aria-label={`Change view (now ${VIEWS[view].label.toLowerCase()})`}
-        title="Change view"
-        className="flex h-10 shrink-0 items-center gap-1.5 rounded-full px-2.5 font-sans text-[13px] text-mut transition-colors hover:bg-line hover:text-ink"
-      >
-        <Icon>
-          <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" />
-          <path d="m4 7.5 8 4.5 8-4.5M12 12v9" />
-        </Icon>
-        <span className="w-9 text-left">{VIEWS[view].label}</span>
-      </button>
       <Divider />
       <Tool label="Isolate region" pressed={isolated} disabled={!canSpread} onClick={onToggleIsolation}>
         <Icon>
