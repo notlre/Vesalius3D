@@ -16,11 +16,11 @@ function fitDistance(size, fov, { aspect, heightFraction }) {
   return Math.max(vertical, horizontal) + size.z / 2
 }
 
-function goalFor(center, size, fov, fit) {
+function goalFor(center, size, fov, fit, direction = new Vector3(0, 0.05, 1)) {
   const distance = fitDistance(size, fov, fit)
   return {
     target: center.clone(),
-    position: new Vector3(center.x, center.y + distance * 0.05, center.z + distance),
+    position: center.clone().addScaledVector(direction, distance),
   }
 }
 
@@ -175,9 +175,15 @@ export default function CameraRig({
       if (framedRegion) {
         const box = registry.current[system]?.bounds(framedRegion, fitPart.current, fitRequest.value, showFascia)
         if (!box) return // model still loading
-        const size = box.getSize(new Vector3())
-        if (fitPart.current !== null) size.max(MIN_PART)
-        next = goalFor(box.getCenter(new Vector3()), size, camera.fov, fit.current)
+        const center = box.getCenter(new Vector3())
+        if (fitPart.current !== null) {
+          camera.updateMatrixWorld()
+          const size = box.clone().applyMatrix4(camera.matrixWorldInverse).getSize(new Vector3()).max(MIN_PART)
+          const direction = camera.position.clone().sub(controls.target).normalize()
+          next = goalFor(center, size, camera.fov, fit.current, direction)
+        } else {
+          next = goalFor(center, box.getSize(new Vector3()), camera.fov, fit.current)
+        }
       } else {
         next = goalFor(HOME_CENTER, HOME_SIZE, camera.fov, fit.current)
       }
