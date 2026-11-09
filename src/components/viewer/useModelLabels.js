@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Matrix4, Vector3 } from 'three'
 
+const LABEL_GAP = 8
+
 function positionLabels(current, camera, size, element, framedPart) {
-  const { entries, point, occupied } = current
+  const { entries, point, corner, occupied } = current
   const amount = entries[0].piece.amount
   if (amount <= 0.35 && !(current.amount > 0.35)) return
   camera.updateMatrixWorld()
@@ -29,12 +31,34 @@ function positionLabels(current, camera, size, element, framedPart) {
   for (const entry of current.ordered) {
     const { piece, button, width, height } = entry
     point.copy(piece.center).addScaledVector(piece.worldOffset, piece.amount).applyMatrix4(current.camera)
-    const x = Math.round((point.x + 1) * size.width / 2 - left - width / 2)
+    const centerX = (point.x + 1) * size.width / 2 - left
     const y = Math.round((1 - point.y) * size.height / 2 - top - height / 2)
-    const visible = amount > 0.35 && Math.abs(point.z) <= 1 && x >= 0 && y >= 0
-      && x + width <= rect.width && y + height <= bottom
-      && !occupied.some((other) => x < other.x + other.width + 3 && x + width + 3 > other.x
-        && y < other.y + other.height + 3 && y + height + 3 > other.y)
+    let x
+    if (amount > 0.35 && Math.abs(point.z) <= 1 && y >= 0 && y + height <= bottom) {
+      // Use the projected edges so even wide parts have a gap beside their label.
+      const { min, max } = piece.box
+      let minX = centerX
+      let maxX = centerX
+      for (let i = 0; i < 8; i++) {
+        corner.set(i & 1 ? max.x : min.x, i & 2 ? max.y : min.y, i & 4 ? max.z : min.z)
+          .addScaledVector(piece.worldOffset, piece.amount)
+          .applyMatrix4(current.camera)
+        const edge = (corner.x + 1) * size.width / 2 - left
+        minX = Math.min(minX, edge)
+        maxX = Math.max(maxX, edge)
+      }
+      const fits = (candidate) => candidate >= 0 && candidate + width <= rect.width
+        && !occupied.some((other) => candidate < other.x + other.width + 3 && candidate + width + 3 > other.x
+          && y < other.y + other.height + 3 && y + height + 3 > other.y)
+      const leftX = Math.floor(minX - width - LABEL_GAP)
+      const rightX = Math.ceil(maxX + LABEL_GAP)
+      const preferLeft = centerX < rect.width / 2
+      const preferred = preferLeft ? leftX : rightX
+      const fallback = preferLeft ? rightX : leftX
+      if (fits(preferred)) x = preferred
+      else if (fits(fallback)) x = fallback
+    }
+    const visible = x !== undefined
     if (visible !== entry.visible) button.style.visibility = visible ? 'visible' : 'hidden'
     entry.visible = visible
     if (!visible) continue
@@ -76,7 +100,7 @@ export function useModelLabels({
       entry.height = entry.button.offsetHeight
     }
     layout.current = {
-      entries, ordered: entries, camera: new Matrix4(), nextCamera: new Matrix4(), point: new Vector3(), occupied: [],
+      entries, ordered: entries, camera: new Matrix4(), nextCamera: new Matrix4(), point: new Vector3(), corner: new Vector3(), occupied: [],
       amount: NaN, selected: undefined, toolbar: layer.parentElement.querySelector('[role="toolbar"]'),
     }
     return () => {
