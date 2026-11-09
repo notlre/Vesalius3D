@@ -45,6 +45,7 @@ export default function Explore() {
   return (
     <main
       id="main"
+      data-viewer-page
       className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-x-8 gap-y-5 py-5 [--explore-panel-width:clamp(18rem,26vw,27rem)] motion-safe:animate-explore-in app:grid-cols-2 min-[1100px]:isolate min-[1100px]:h-dvh min-[1100px]:flex-none min-[1100px]:grid-cols-[clamp(15rem,20vw,22rem)_minmax(0,1fr)_var(--explore-panel-width)] min-[1100px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] min-[1100px]:overflow-hidden min-[1100px]:py-6"
     >
       <h1 className="sr-only">Explore the human body in 3D</h1>

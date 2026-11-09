@@ -72,6 +72,38 @@
   padding-inline: clamp(1.25rem, 4.2vw, 4rem);
 }
 
+/* Native scrollbars with a transparent track and a pill handle. */
+@media (forced-colors: none) {
+  :root, .viewer-scrollbar {
+    --scroll-thumb: color-mix(in srgb, var(--ink) 52%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar-thumb) {
+    :root, .viewer-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar { width: 12px; }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-track { background: transparent; }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb:hover,
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--ink) 76%, transparent);
+  }
+}
+
+@media (any-pointer: fine) and (forced-colors: none) {
+  [data-viewer-page] { cursor: url('/viewer-cursor.svg') 2 2, default; }
+  [data-viewer-page] * { cursor: inherit; }
+}
+
 .explore-part-label {
   position: absolute;
   inset: 0 auto auto 0;
