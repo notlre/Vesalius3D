@@ -17,22 +17,39 @@ export default function RegionsSection() {
   const [selected, setSelected] = useState(null)
   const [hovered, setHovered] = useState(null)
   const [focused, setFocused] = useState(null)
-  const active = hovered ?? focused ?? selected ?? LANDING_REGIONS[0].id
-  const region = LANDING_REGIONS.find(({ id }) => id === active)
+  const active = hovered ?? focused ?? selected
+  const region = LANDING_REGIONS.find(({ id }) => id === selected)
+
+  function preview(event, id) {
+    if (event.pointerType !== 'touch') setHovered(id)
+  }
+
+  function select(id) {
+    setSelected((current) => current === id ? null : id)
+    setHovered(null)
+  }
 
   return (
     <section aria-labelledby="regions-title" className="landing-section landing-regions">
       <Reveal once distance={14}>
         <p className="landing-kicker">Explore by region</p>
         <h2 id="regions-title" className="landing-title">Navigate the <em>human body</em></h2>
-        <p className="landing-copy">Choose a region to see where it sits, then open it in 3D.</p>
+        <p className="landing-copy">Select a region on the figure or choose its label.</p>
       </Reveal>
       <Reveal once distance={18} className="landing-region-stage">
         <div className="landing-art landing-region-art">
           <svg viewBox="0 0 1024 840" role="img" aria-label={POSES.back.alt} className="block w-full">
             <image href={POSES.back.src} width="1024" height="1536" />
             {LANDING_REGIONS.map(({ id }) => (
-              <path key={id} d={OUTLINES[id]} className="landing-region-outline" data-active={id === active} />
+              <path
+                key={id}
+                d={OUTLINES[id]}
+                className="landing-region-outline"
+                data-active={id === active}
+                onPointerEnter={(event) => preview(event, id)}
+                onPointerLeave={() => setHovered(null)}
+                onClick={() => select(id)}
+              />
             ))}
           </svg>
         </div>
@@ -40,12 +57,12 @@ export default function RegionsSection() {
           {LANDING_REGIONS.map(({ id, label }) => (
             <li key={id}>
               <button
-                type="button" aria-pressed={id === active}
-                onPointerEnter={(event) => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(id) }}
+                type="button" aria-pressed={id === selected} data-active={id === active}
+                onPointerEnter={(event) => preview(event, id)}
                 onPointerLeave={() => setHovered(null)}
                 onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocused(id) }}
                 onBlur={() => setFocused(null)}
-                onClick={() => { setSelected(id); setHovered(null) }}
+                onClick={() => select(id)}
               >
                 {label}
               </button>
@@ -54,8 +71,12 @@ export default function RegionsSection() {
         </ul>
       </Reveal>
       <div className="landing-region-action">
-        <p className="landing-crop-note">{active === 'leg-and-foot' ? 'The lower leg and foot are visible in the 3D viewer.' : ''}</p>
-        <Button to={`/explore?system=muscular&region=${active}`} className="landing-action">Explore {region.label}</Button>
+        <Button
+          to={region ? `/explore?system=muscular&region=${region.id}` : '/explore'}
+          className="landing-action"
+        >
+          {region ? `Explore ${region.label}` : 'Open the 3D viewer'}
+        </Button>
       </div>
     </section>
   )

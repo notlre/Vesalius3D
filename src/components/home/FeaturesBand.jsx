@@ -11,7 +11,7 @@ const TOOLS = [
 
 export default function FeaturesBand() {
   return (
-    <section id="features" className="landing-section landing-split" aria-labelledby="features-title">
+    <section id="features" className="landing-section landing-split landing-features" aria-labelledby="features-title">
       <Reveal once distance={16}>
         <p className="landing-kicker">Key features</p>
         <h2 id="features-title" className="landing-title">More than a <em>3D model</em></h2>
