@@ -104,6 +104,7 @@ export default function Viewer({
     [],
   )
   const modelReady = Boolean(ready[system]) && contextStatus === 'ready'
+  const canvasReady = Object.values(ready).some(Boolean) && contextStatus === 'ready'
   const retryCanvas = () => {
     attemptedRecovery.current = false
     restartCanvas()
@@ -126,7 +127,7 @@ export default function Viewer({
       }>
         {/* OrbitControls sets touch-action inline on the Canvas event wrapper. */}
         <div
-          className={`pointer-events-auto absolute inset-0 z-0 max-[1100px]:[&>div]:touch-pan-y! min-[1100px]:fixed motion-safe:transition-opacity motion-safe:duration-300 motion-reduce:transition-none ${modelReady ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-auto absolute inset-0 z-0 max-[1100px]:[&>div]:touch-pan-y! min-[1100px]:fixed motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${canvasReady ? 'opacity-100' : 'opacity-0'}`}
           onPointerDownCapture={({ pointerId, clientX, clientY }) => {
             const input = gesture.current
             input.moved = input.pointers.size > 0
@@ -159,6 +160,7 @@ export default function Viewer({
             <Scene
               urls={{ skeletal: skeletal.blobUrl, muscular: muscular.blobUrl }}
               system={system}
+              modelReady={modelReady}
               framedRegion={framedRegion}
               isolatedRegion={isolatedRegion}
               framedPart={framedPart}

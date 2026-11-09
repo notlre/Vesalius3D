@@ -92,9 +92,14 @@
 }
 
 /* Soft fade-up used when the info text changes */
-@theme {
-  --animate-info-in: info-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-explore-in: explore-in 220ms ease-out;
+@theme static {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-text: 900ms;
+  --duration-model: 1200ms;
+  --duration-thumb: 400ms;
+  --motion-step: 100ms;
+  --animate-info-in: info-in var(--duration-text) var(--ease-soft) both;
+  --animate-explore-in: explore-in var(--duration-text) var(--ease-soft) both;
 
   @keyframes explore-in {
     from { opacity: 0; }
@@ -113,33 +118,36 @@
   }
 }
 
-/* Slide-fade reveal (components/ui/Reveal.jsx). Fast in, no delay out. */
+/* Slide-fade reveal used by landing sections. */
 .reveal {
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity var(--reveal-duration, var(--duration-text)) var(--ease-soft),
+    transform var(--reveal-duration, var(--duration-text)) var(--ease-soft);
 }
 .reveal[data-state="in"] {
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal[data-state="below"] {
   opacity: 0;
-  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 40px));
+  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 24px));
 }
 .reveal[data-state="above"] {
   opacity: 0;
-  transform: translateY(calc(var(--reveal-dist, 40px) * -1));
+  transform: translateY(calc(var(--reveal-dist, 24px) * -1));
 }
-/* Systems switch: the unchosen figure waits at its own side */
-.reveal[data-state="left"] {
-  opacity: 0;
-  transform: translateX(calc(var(--reveal-dist, 40px) * -1));
+.reveal:focus-within { opacity: 1; transform: none; transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-text:focus-within { animation: none; }
+
+  [data-explore-panel][data-open="true"] .panel-entrance {
+    animation: var(--animate-info-in);
+    animation-delay: calc(var(--panel-step, 0) * var(--motion-step));
+  }
+
+  [data-explore-panel] .panel-entrance:focus-within { animation: none; }
 }
-.reveal[data-state="right"] {
-  opacity: 0;
-  transform: translateX(var(--reveal-dist, 40px));
-}
-/* Reduced motion: scroll reveals just show; the Systems switch only swaps */
+
 @media (prefers-reduced-motion: reduce) {
   .reveal[data-state="below"],
   .reveal[data-state="above"] {

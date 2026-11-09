@@ -1,3 +1,4 @@
+import SegmentedPill from '../ui/SegmentedPill'
 import { useState } from 'react'
 import Reveal from '../ui/Reveal'
 import { POSES } from '../../config/figures'
@@ -48,7 +49,7 @@ export default function RegionsSection() {
         <h2 id="regions-title" className="landing-title">Navigate the <em>human body</em></h2>
         <p className="landing-copy">Select a region on the figure or choose its label.</p>
       </Reveal>
-      <Reveal once distance={18} className="landing-region-stage">
+      <Reveal once distance={18} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-region-stage">
         <div className="landing-art landing-region-art">
           {MODELS.map(({ id: modelId, pose, outlines }) => (
             <svg
@@ -91,21 +92,11 @@ export default function RegionsSection() {
           ))}
         </ul>
       </Reveal>
-      <fieldset className="landing-system-toggle">
-        <legend className="sr-only">Body system</legend>
-        {MODELS.map(({ id, label }) => (
-          <label key={id}>
-            <input
-              type="radio"
-              name="landing-region-system"
-              className="sr-only"
-              checked={id === system}
-              onChange={() => { setSystem(id); setHovered(null) }}
-            />
-            <span>{label}</span>
-          </label>
-        ))}
-      </fieldset>
+      <SegmentedPill
+        system={system}
+        onChange={(id) => { setSystem(id); setHovered(null) }}
+        className="mt-5"
+      />
     </section>
   )
 }

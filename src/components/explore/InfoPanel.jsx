@@ -109,26 +109,26 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
       </div>
 
       {/* Re-keyed so the text fades in again when the selection changes */}
-      <div key={`${system}-${region}`} className="animate-info-in mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
-        <h2 className="m-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
+      <div key={`${system}-${region}`} className="mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
+        <h2 className="panel-entrance m-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
           {text.label}
         </h2>
-        <p className="mb-0 mt-3 font-sans text-sm leading-[1.5] text-mut">
+        <p className="panel-entrance [--panel-step:1] mb-0 mt-3 font-sans text-sm leading-[1.5] text-mut">
           {text.description}
         </p>
-        <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+        <p className="panel-entrance [--panel-step:2] mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
           {system === 'skeletal' ? 'Muscles acting here' : 'What they do'}
         </p>
-        <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
-        <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+        <p className="panel-entrance [--panel-step:2] mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
+        <p className="panel-entrance [--panel-step:2] mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
           Worth knowing
         </p>
-        <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
+        <ul className="panel-entrance [--panel-step:2] mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
           {text.facts.map((fact) => <li key={fact}>{fact}</li>)}
         </ul>
       </div>
 
-      <div className="mt-6 flex items-baseline justify-between">
+      <div className="panel-entrance [--panel-step:3] mt-6 flex items-baseline justify-between">
         <p className="m-0 font-sans text-xs uppercase tracking-wide text-acc">
           Parts · {q ? `${shown.length} of ${all.length}` : all.length}
         </p>
@@ -145,7 +145,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 
       <ul
         aria-label={`${text.label} parts`}
-        className="m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:max-h-none min-[1100px]:flex-1"
+        className="panel-entrance [--panel-step:3] m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:max-h-none min-[1100px]:flex-1"
       >
         {shown.map((piece) => {
           const active = part?.id === piece.id

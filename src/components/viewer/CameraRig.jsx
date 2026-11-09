@@ -162,6 +162,7 @@ export default function CameraRig({
   }, [controls])
 
   useFrame((_, delta) => {
+    const instant = reducedMotion()
     if (!controls || !fit.current || spread.current.changing) return
 
     if (desktop && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
@@ -190,7 +191,7 @@ export default function CameraRig({
       }
       pending.current = false
 
-      if (reducedMotion()) {
+      if (instant) {
         camera.position.copy(next.position)
         controls.target.copy(next.target)
         controls.update()
@@ -201,7 +202,7 @@ export default function CameraRig({
 
     const g = goal.current
     if (!g) return
-    const k = 1 - Math.exp(-5 * delta)
+    const k = instant ? 1 : 1 - Math.exp(-3.5 * delta)
     camera.position.lerp(g.position, k)
     controls.target.lerp(g.target, k)
     controls.update()

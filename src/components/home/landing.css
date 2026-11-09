@@ -123,7 +123,10 @@
 
 .landing-art { position: relative; isolation: isolate; }
 
-.landing-hero-art { width: min(100%, 55rem); justify-self: center; }
+.landing-hero-art {
+  width: min(calc(100% + clamp(1.5rem, 5vw, 5rem)), 60rem);
+  justify-self: center;
+}
 .landing-profile { width: min(100%, 40rem); justify-self: end; }
 .landing-profile img {
   width: 100%;
@@ -140,10 +143,13 @@
   display: block;
   width: 100%;
   mask-image: linear-gradient(#000 82%, transparent 100%);
-  transition: opacity 260ms ease;
+  transition: opacity var(--duration-model) var(--ease-soft), scale var(--duration-model) var(--ease-soft);
 }
 
 .landing-region-model[aria-hidden="true"] { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .landing-region-model[aria-hidden="true"] { scale: .98; }
+}
 
 .landing-region-outline {
   cursor: pointer;
@@ -175,36 +181,6 @@
 .landing-region-labels button:is([data-active="true"], :hover, :focus-visible) {
   color: var(--landing-gold);
   background: linear-gradient(90deg, color-mix(in srgb, var(--landing-gold) 24%, transparent), transparent);
-}
-
-.landing-system-toggle {
-  display: inline-flex;
-  gap: .2rem;
-  padding: .25rem;
-  margin-top: 1.25rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--landing-gold) 10%, transparent);
-}
-
-.landing-system-toggle label { cursor: pointer; }
-.landing-system-toggle span {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding-inline: 1rem;
-  border-radius: 999px;
-  font-size: .875rem;
-  font-weight: 650;
-  transition: color 170ms, background-color 170ms;
-}
-
-.landing-system-toggle input:checked + span {
-  background: var(--landing-gold);
-  color: var(--landing-bg);
-}
-.landing-system-toggle input:focus-visible + span {
-  outline: 2px solid var(--landing-gold);
-  outline-offset: 3px;
 }
 
 .landing-tools { margin-top: 1.5rem; }
@@ -246,11 +222,12 @@
 @media (prefers-reduced-motion: no-preference) {
   .landing { --landing-rise: 12px; }
   .landing-hero-copy > *, .landing-hero-art {
-    animation: landing-rise 480ms cubic-bezier(.2,.7,.2,1) both;
+    animation: landing-rise var(--duration-text) var(--ease-soft) both;
   }
-  .landing-hero-copy h1 { animation-delay: 45ms; }
-  .landing-hero-copy .landing-copy { animation-delay: 90ms; }
-  .landing-hero-copy .landing-action, .landing-hero-art { animation-delay: 135ms; }
+  .landing-hero-copy h1 { animation-delay: var(--motion-step); }
+  .landing-hero-copy .landing-copy { animation-delay: calc(2 * var(--motion-step)); }
+  .landing-hero-copy .landing-action { animation-delay: calc(3 * var(--motion-step)); }
+  .landing-hero-art { animation-duration: var(--duration-model); }
   .landing-hero-copy:focus-within > * { animation: none; }
   @media (min-width: 820px) {
     .landing { --landing-rise: 22px; }

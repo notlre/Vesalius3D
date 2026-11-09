@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
  * from: 'up' = rises from below, 'right' = slides in from the right
  * delay: ms before the slide-in starts (use it to stagger siblings)
  */
-export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, delay = 0, once = false, className = '', style, children, ...rest }) {
+export default function Reveal({ as: Tag = 'div', from = 'up', distance = 24, delay = 0, once = false, className = '', style, children, ...rest }) {
   const ref = useRef(null)
   const [state, setState] = useState('below')
 
@@ -29,10 +29,11 @@ export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, de
     return () => observer.disconnect()
   }, [once])
 
+  const travel = Math.min(distance, 24)
   const vars = {
-    '--reveal-dist': `${distance}px`,
-    '--reveal-x': from === 'right' ? `${distance}px` : '0px',
-    '--reveal-y': from === 'right' ? '0px' : `${distance}px`,
+    '--reveal-dist': `${travel}px`,
+    '--reveal-x': from === 'right' ? `${travel}px` : '0px',
+    '--reveal-y': from === 'right' ? '0px' : `${travel}px`,
     '--reveal-delay': `${delay}ms`,
   }
 

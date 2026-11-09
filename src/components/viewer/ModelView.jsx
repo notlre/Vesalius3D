@@ -106,14 +106,15 @@ function opacityFor(piece, region, selected) {
   return selected === null || part.id === selected ? base : base * 0.22
 }
 
-function applyOpacity(piece) {
+function applyOpacity(piece, modelOpacity) {
+  const opacity = piece.opacity * modelOpacity
   for (const material of piece.materials) {
-    const transparent = piece.opacity < 1
+    const transparent = opacity < 1
     if (material.transparent !== transparent) {
       material.transparent = transparent
       material.needsUpdate = true
     }
-    material.opacity = piece.opacity
+    material.opacity = opacity
     material.depthWrite = !transparent
   }
 }
@@ -166,15 +167,16 @@ function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
   }
 }
 
-function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta) {
+function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
-      piece.node.visible = (!isolatedRegion || piece.part.region === isolatedRegion)
-        && (showFascia || piece.part.kind !== 'fascia')
+      const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
+      const pickable = fasciaVisible && (!isolatedRegion || piece.part.region === isolatedRegion)
+      piece.node.visible = fasciaVisible && (pickable || piece.opacity > 0)
       for (const { mesh, raycast } of piece.meshes) {
-        mesh.raycast = piece.node.visible ? raycast : noRaycast
+        mesh.raycast = pickable ? raycast : noRaycast
       }
-      piece.targetOpacity = opacityFor(piece, framedRegion, framedPart)
+      piece.targetOpacity = pickable ? opacityFor(piece, framedRegion, framedPart) : 0
     }
   }
 
@@ -191,9 +193,12 @@ function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion
     if (piece.opacity !== piece.targetOpacity || selectionChanged) {
       piece.opacity = instant || Math.abs(piece.opacity - piece.targetOpacity) < 0.005
         ? piece.targetOpacity
-        : MathUtils.damp(piece.opacity, piece.targetOpacity, 8, delta)
-      applyOpacity(piece)
+        : MathUtils.damp(piece.opacity, piece.targetOpacity, 5, delta)
+      applyOpacity(piece, modelOpacity)
+    } else if (fadeChanged) {
+      applyOpacity(piece, modelOpacity)
     }
+    if (piece.targetOpacity === 0 && piece.opacity === 0) piece.node.visible = false
     animating ||= piece.amount !== targetAmount || piece.opacity !== piece.targetOpacity
   }
   return animating
@@ -203,6 +208,7 @@ export default function ModelView({
   system,
   url,
   active,
+  hold,
   framedRegion,
   isolatedRegion,
   framedPart,
@@ -218,9 +224,11 @@ export default function ModelView({
 }) {
   const { scene, parser } = useGLTF(url, false)
   const model = useRef(null)
+  const group = useRef(null)
   const visual = useRef(null)
   const moving = useRef(false)
   const syncMaterials = useRef(true)
+  const fade = useRef({ progress: 0, duration: 0 })
   const canvas = useThree((state) => state.gl.domElement)
   const pointer = useRef(null)
 
@@ -264,6 +272,8 @@ export default function ModelView({
     })
     built.outlineMeshes = []
     model.current = built
+    const duration = getComputedStyle(canvas).getPropertyValue('--duration-model').trim()
+    fade.current = { progress: 0, duration: parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1) }
     syncMaterials.current = true
     let cached
     onBounds(system, (region, id, amount, fascia) => {
@@ -298,7 +308,7 @@ export default function ModelView({
       model.current = null
       onBounds(system, null)
     }
-  }, [scene, parser, system, onBounds, onReady])
+  }, [scene, parser, system, onBounds, onReady, canvas])
 
   useLayoutEffect(() => {
     syncMaterials.current = true
@@ -306,7 +316,28 @@ export default function ModelView({
 
   useFrame(({ size, camera }, delta) => {
     const built = model.current
-    if (!active || !built) return
+    if (!built) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const transition = fade.current
+    const before = transition.progress
+    const target = active || (hold && before > 0) ? 1 : 0
+    const step = reduced || !transition.duration ? 1 : delta / transition.duration
+    transition.progress = before < target ? Math.min(target, before + step) : Math.max(target, before - step)
+    const fadeChanged = transition.progress !== before
+    const modelOpacity = MathUtils.smoothstep(transition.progress, 0, 1)
+    if (group.current) group.current.visible = transition.progress > 0
+
+    if (!active) {
+      if (built.outlineMeshes.length) updateOutline(built, null, null, false)
+      if (fadeChanged) {
+        for (const piece of built.pieces) {
+          if (piece.node.visible) applyOpacity(piece, modelOpacity)
+        }
+      }
+      return
+    }
+
     const previous = visual.current
     const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
       || previous?.part !== framedPart || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
@@ -323,14 +354,14 @@ export default function ModelView({
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
-    if (!selectionChanged && !spreadChanged && !moving.current) {
+    if (!selectionChanged && !spreadChanged && !moving.current && !fadeChanged) {
       previous.tint = tint
       previous.hover = hover
       return
     }
 
-    const instant = syncMaterials.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    moving.current = updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta)
+    const instant = syncMaterials.current || reduced
+    moving.current = updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
     visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover }
     syncMaterials.current = false
   })
@@ -339,17 +370,18 @@ export default function ModelView({
   useModelLabels({ getPieces, active, labels, labelLayer, frame, framedRegion, framedPart, showFascia, onSelectPart })
 
   return (
-    <primitive
-      object={scene}
-      visible={active}
-      onClick={active ? (event) => {
-        if (event.delta > 5) return
-        const piece = model.current?.hits.get(event.object)
-        if (!piece || (piece.kind === 'fascia' && !showFascia)) return
-        if (isolatedRegion && piece.region !== isolatedRegion) return
-        event.stopPropagation()
-        onPick(piece)
-      } : undefined}
-    />
+    <group ref={group} visible={false}>
+      <primitive
+        object={scene}
+        onClick={active ? (event) => {
+          if (event.delta > 5) return
+          const piece = model.current?.hits.get(event.object)
+          if (!piece || (piece.kind === 'fascia' && !showFascia)) return
+          if (isolatedRegion && piece.region !== isolatedRegion) return
+          event.stopPropagation()
+          onPick(piece)
+        } : undefined}
+      />
+    </group>
   )
 }

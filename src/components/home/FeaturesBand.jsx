@@ -27,7 +27,7 @@ export default function FeaturesBand() {
           ))}
         </ul>
       </Reveal>
-      <Reveal once distance={20} className="landing-art landing-profile">
+      <Reveal once distance={20} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-art landing-profile">
         <img src={POSES.profile.src} alt={POSES.profile.alt} width="1024" height="1536" loading="lazy" decoding="async" />
       </Reveal>
     </section>

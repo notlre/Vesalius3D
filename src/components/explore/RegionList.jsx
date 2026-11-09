@@ -12,10 +12,10 @@ export default function RegionList({ system, region, onSelect }) {
       aria-label="Regions"
       className="m-0 flex list-none gap-1 overflow-x-auto p-0 pb-1 app:flex-col app:overflow-visible app:pb-0"
     >
-      {regionData.regions.map(({ id, [system]: text }) => {
+      {regionData.regions.map(({ id, [system]: text }, index) => {
         const active = region === id
         return (
-          <li key={id} className="shrink-0 app:shrink">
+          <li key={id} style={{ animationDelay: `calc(${index + 2} * var(--motion-step))` }} className="motion-text motion-safe:animate-info-in shrink-0 app:shrink">
             <button
               type="button"
               aria-pressed={active}

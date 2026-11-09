@@ -8,7 +8,7 @@ export default function LoadingScreen({ system, progress = 0, ready = false, err
   return (
     <div
       role="status"
-      className={`absolute inset-0 z-10 grid place-items-center px-6 text-center motion-safe:transition-opacity motion-safe:duration-500 motion-reduce:transition-none ${
+      className={`absolute inset-0 z-10 grid place-items-center px-6 text-center motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${
         ready ? 'pointer-events-none opacity-0' : 'opacity-100'
       }`}
     >
