@@ -4,9 +4,9 @@ import { ArrowRightIcon } from '../ui/Icons'
 import { POSES } from '../../config/figures'
 
 const TOOLS = [
-  ['Take parts apart', 'Use the slider to separate parts of a selected region.', 'chest-and-upper-back'],
-  ['Isolate a region', 'Hide the rest of the body to study one region at a time.', 'arm-and-hand'],
-  ['Label parts', 'Show the names of structures on the model.', 'head-and-neck'],
+  ['Take parts apart', 'Use the slider to separate parts of a selected region.'],
+  ['Isolate a region', 'Hide the rest of the body to study one region at a time.'],
+  ['Label parts', 'Show the names of structures on the model.'],
 ]
 
 export default function FeaturesBand() {
@@ -16,9 +16,9 @@ export default function FeaturesBand() {
         <p className="landing-kicker">Key features</p>
         <h2 id="features-title" className="landing-title">More than a <em>3D model</em></h2>
         <ul className="landing-tools">
-          {TOOLS.map(([name, text, region], index) => (
+          {TOOLS.map(([name, text], index) => (
             <li key={name}>
-              <Link to={`/explore?system=muscular&region=${region}`}>
+              <Link to="/explore?system=muscular">
                 <span className="landing-tool-number" aria-hidden="true">0{index + 1}</span>
                 <span><strong>{name}</strong><small>{text}</small></span>
                 <ArrowRightIcon size={18} />

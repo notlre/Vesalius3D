@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
 import { POSES } from '../../config/figures'
 import { LANDING_REGIONS } from '../../data/landingRegions'
@@ -13,12 +12,25 @@ const OUTLINES = {
   'leg-and-foot': 'M374 733Q408 799 494 784L500 840H361Z M650 733Q616 799 530 784L524 840H663Z',
 }
 
+const SKELETAL_OUTLINES = {
+  'head-and-neck': 'M434 85Q429 10 502 5Q575 5 575 85L571 123L555 144L552 175L534 192L538 231L563 251L446 251L470 231L474 192L454 176L449 144L436 122Z',
+  'chest-and-upper-back': 'M343 258Q417 262 456 244L552 244Q600 264 673 258L655 304L639 374L636 463L621 522L611 554L565 527L536 509L473 509L445 529L392 555L374 522L363 463L363 379L351 321Z',
+  'abdomen-and-lower-back': 'M468 510L537 510L546 591Q603 566 629 603L631 634L610 688L607 721L576 751L555 779L518 770L502 748L480 772L446 779L419 748L391 716L395 683L376 623Q369 579 416 587L460 601Z',
+  'arm-and-hand': 'M308 283Q335 264 351 298L337 335L315 427L294 495L313 532L303 558L269 623L224 731L226 778L207 838H145L149 797L123 804L135 771L178 729L206 640L242 553L245 519L273 472L298 361Z M665 295Q688 264 708 291L720 363L745 475L774 520L775 553L818 645L845 728L886 771L897 805L873 797L879 838H810L794 778L799 731L749 621L716 558L711 533L731 494L709 426L686 334Z',
+  'leg-and-foot': 'M357 704Q377 693 402 716L399 757L394 788L404 840H368L360 785L347 741Z M605 718Q630 702 649 722L654 757L637 792L633 840H598L606 790L600 755Z',
+}
+
+const MODELS = [
+  { id: 'muscular', label: 'Muscular', pose: POSES.back, outlines: OUTLINES },
+  { id: 'skeletal', label: 'Skeletal', pose: POSES.skeleton, outlines: SKELETAL_OUTLINES },
+]
+
 export default function RegionsSection() {
+  const [system, setSystem] = useState('muscular')
   const [selected, setSelected] = useState(null)
   const [hovered, setHovered] = useState(null)
   const [focused, setFocused] = useState(null)
   const active = hovered ?? focused ?? selected
-  const region = LANDING_REGIONS.find(({ id }) => id === selected)
 
   function preview(event, id) {
     if (event.pointerType !== 'touch') setHovered(id)
@@ -38,20 +50,29 @@ export default function RegionsSection() {
       </Reveal>
       <Reveal once distance={18} className="landing-region-stage">
         <div className="landing-art landing-region-art">
-          <svg viewBox="0 0 1024 840" role="img" aria-label={POSES.back.alt} className="block w-full">
-            <image href={POSES.back.src} width="1024" height="1536" />
-            {LANDING_REGIONS.map(({ id }) => (
-              <path
-                key={id}
-                d={OUTLINES[id]}
-                className="landing-region-outline"
-                data-active={id === active}
-                onPointerEnter={(event) => preview(event, id)}
-                onPointerLeave={() => setHovered(null)}
-                onClick={() => select(id)}
-              />
-            ))}
-          </svg>
+          {MODELS.map(({ id: modelId, pose, outlines }) => (
+            <svg
+              key={modelId}
+              viewBox="0 0 1024 840"
+              role="img"
+              aria-label={pose.alt}
+              aria-hidden={modelId !== system}
+              className="landing-region-model"
+            >
+              <image href={pose.src} width="1024" height="1536" />
+              {LANDING_REGIONS.map(({ id }) => (
+                <path
+                  key={id}
+                  d={outlines[id]}
+                  className="landing-region-outline"
+                  data-active={id === active}
+                  onPointerEnter={(event) => preview(event, id)}
+                  onPointerLeave={() => setHovered(null)}
+                  onClick={() => select(id)}
+                />
+              ))}
+            </svg>
+          ))}
         </div>
         <ul className="landing-region-labels" aria-label="Body regions">
           {LANDING_REGIONS.map(({ id, label }) => (
@@ -70,14 +91,21 @@ export default function RegionsSection() {
           ))}
         </ul>
       </Reveal>
-      <div className="landing-region-action">
-        <Button
-          to={region ? `/explore?system=muscular&region=${region.id}` : '/explore'}
-          className="landing-action"
-        >
-          {region ? `Explore ${region.label}` : 'Open the 3D viewer'}
-        </Button>
-      </div>
+      <fieldset className="landing-system-toggle">
+        <legend className="sr-only">Body system</legend>
+        {MODELS.map(({ id, label }) => (
+          <label key={id}>
+            <input
+              type="radio"
+              name="landing-region-system"
+              className="sr-only"
+              checked={id === system}
+              onChange={() => { setSystem(id); setHovered(null) }}
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
     </section>
   )
 }
