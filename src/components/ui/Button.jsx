@@ -25,7 +25,7 @@ export default function Button({ to, onClick, size = 'md', className = '', child
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...rest}>
+      <Link to={to} onClick={onClick} className={classes} {...rest}>
         {content}
       </Link>
     )

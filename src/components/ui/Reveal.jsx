@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
  * from: 'up' = rises from below, 'right' = slides in from the right
  * delay: ms before the slide-in starts (use it to stagger siblings)
  */
-export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, delay = 0, className = '', style, children, ...rest }) {
+export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, delay = 0, once = false, className = '', style, children, ...rest }) {
   const ref = useRef(null)
   const [state, setState] = useState('below')
 
@@ -17,14 +17,17 @@ export default function Reveal({ as: Tag = 'div', from = 'up', distance = 40, de
     const observer = new IntersectionObserver(
       ([entry]) => {
         // In once mostly visible, out only when fully gone, so it never flickers half-way
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) setState('in')
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+          setState('in')
+          if (once) observer.disconnect()
+        }
         else if (!entry.isIntersecting) setState(entry.boundingClientRect.top < 0 ? 'above' : 'below')
       },
       { threshold: [0, 0.15], rootMargin: '-72px 0px 0px 0px' }, // the sticky header covers the top
     )
     observer.observe(ref.current)
     return () => observer.disconnect()
-  }, [])
+  }, [once])
 
   const vars = {
     '--reveal-dist': `${distance}px`,

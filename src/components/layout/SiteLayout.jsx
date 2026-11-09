@@ -35,7 +35,7 @@ export default function SiteLayout() {
       </a>
       {!explore && <Header />}
       <Outlet />
-      {!explore && <Footer />}
+      {!explore && <Footer compact={pathname === '/'} />}
     </div>
   )
 }

@@ -22,6 +22,7 @@ function activeId({ pathname, hash }) {
 /** Sticky site header. Desktop: wordmark, centred links, actions. Phones: wordmark and menu button. */
 export default function Header() {
   const location = useLocation();
+  const home = location.pathname === "/";
   const current = activeId(location);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -50,7 +51,7 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
             className="justify-self-start font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
           >
-            VESALIUS3D
+            {home ? <>Vesalius<span className="landing-brand-accent">3D</span></> : "VESALIUS3D"}
           </Link>
 
           <nav
@@ -64,7 +65,7 @@ export default function Header() {
                 aria-current={current === id ? "page" : undefined}
                 className={`relative flex items-center font-sans text-xs font-bold uppercase tracking-wide transition-colors hover:text-ink ${
                   current === id
-                    ? "text-ink after:absolute after:inset-x-0 after:bottom-[calc(var(--header-h)*0.14)] after:h-px after:bg-ink after:content-['']"
+                    ? "text-ink after:absolute after:inset-x-0 after:bottom-[calc(var(--header-h)*0.14)] after:h-px after:bg-acc after:content-['']"
                     : "text-mut"
                 }`}
               >
@@ -75,18 +76,19 @@ export default function Header() {
 
           <div className="hidden items-center gap-4 justify-self-end app:flex">
             <ThemeToggle />
-            <Button to="/explore" size="sm">
+            <Button to="/explore" size="sm" className={home ? "landing-action" : ""}>
               Get started
             </Button>
           </div>
 
+          {home && <div className="col-start-2 row-start-1 mr-12 justify-self-end app:hidden"><ThemeToggle /></div>}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="-mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
+            className="col-start-2 row-start-1 -mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -115,8 +117,8 @@ export default function Header() {
           ))}
         </nav>
         <div className="mt-4 flex items-center justify-between">
-          <ThemeToggle />
-          <Button to="/explore" size="md" onClick={() => setMenuOpen(false)}>
+          {!home && <ThemeToggle />}
+          <Button to="/explore" size="md" className={home ? "landing-action" : ""} onClick={() => setMenuOpen(false)}>
             Get started
           </Button>
         </div>

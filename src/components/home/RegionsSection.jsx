@@ -1,74 +1,62 @@
-import { Link } from 'react-router'
+import { useState } from 'react'
+import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
-import { ArrowRightIcon } from '../ui/Icons'
 import { POSES } from '../../config/figures'
 import { LANDING_REGIONS } from '../../data/landingRegions'
 
-// Crop a figure image so the point (cx, cy) sits in the middle of the card picture.
-// The picture area is 142:146, and the image is 2:3, so the vertical offset uses 1.5 * 142/146.
-function cropStyle({ cx, cy, zoom }) {
-  return {
-    width: `${zoom * 100}%`,
-    left: `${50 - cx * zoom * 100}%`,
-    top: `${50 - cy * zoom * 100 * 1.5 * (142 / 146)}%`,
-  }
+// Traced against the back-view artwork. The crop ends at the top of the thighs.
+const OUTLINES = {
+  'head-and-neck': 'M450 65Q458 17 512 16Q568 19 577 77L578 128Q572 153 558 161L566 204Q540 223 512 239Q483 219 454 204L466 161Q441 148 444 100Z',
+  'chest-and-upper-back': 'M454 222Q510 247 566 222L655 269Q620 308 655 373Q646 435 607 495Q557 530 512 529Q457 524 414 496Q379 443 367 374Q399 311 369 271Z',
+  'abdomen-and-lower-back': 'M414 493Q512 545 608 493L620 590Q650 628 650 707Q623 768 554 786L512 751L468 786Q402 775 374 707Q372 642 399 594Z',
+  'arm-and-hand': 'M357 263Q408 268 394 305L364 360Q370 433 337 505Q324 566 298 627L233 724L223 809L153 831L126 802L176 733L216 623Q229 552 273 501Q285 412 293 343Q296 293 357 263Z M667 263Q723 290 733 347L751 500Q792 550 808 624L849 734L899 802L872 831L800 810L790 724L727 626Q700 572 687 505Q655 433 660 360L631 307Q619 272 667 263Z',
+  'leg-and-foot': 'M374 733Q408 799 494 784L500 840H361Z M650 733Q616 799 530 784L524 840H663Z',
 }
 
 export default function RegionsSection() {
-  return (
-    <section aria-labelledby="regions-title" className="gutter border-t border-line py-12">
-      <Reveal className="mb-8 flex flex-col gap-4 app:flex-row app:items-center app:justify-between">
-        <div>
-          <p className="m-0 mb-1 font-sans text-xs uppercase tracking-[0.14em] text-mut app:text-sm">Anatomy regions</p>
-          <h2
-            id="regions-title"
-            className="m-0 font-sans text-[clamp(2rem,3.8vw,3.4rem)] font-bold uppercase leading-none tracking-tight text-ink"
-          >
-            Learn by region
-          </h2>
-        </div>
-        <p className="m-0 max-w-[24ch] font-sans text-sm leading-[1.55] text-mut app:text-[clamp(0.875rem,1.05vw,1rem)]">
-          Jump to a specific region of the full anatomy model.
-        </p>
-        <Link
-          to="/explore"
-          aria-label="Open the full anatomy model"
-          className="hidden items-center text-ink app:flex"
-        >
-          <span className="h-px w-36 bg-ink/50" />
-          <ArrowRightIcon size={18} className="-ml-2" />
-        </Link>
-      </Reveal>
+  const [selected, setSelected] = useState(null)
+  const [hovered, setHovered] = useState(null)
+  const [focused, setFocused] = useState(null)
+  const active = hovered ?? focused ?? selected ?? LANDING_REGIONS[0].id
+  const region = LANDING_REGIONS.find(({ id }) => id === active)
 
-      <ul className="m-0 flex list-none snap-x gap-4 overflow-x-auto p-0 pb-2 md:grid md:grid-cols-3 md:overflow-visible lg:grid-cols-5">
-        {LANDING_REGIONS.map((region, i) => (
-          <Reveal as="li" key={region.id} delay={i * 100} className="w-[58%] shrink-0 snap-start sm:w-[38%] md:w-auto">
-            <Link
-              to={`/explore?region=${region.id}`}
-              className="group block overflow-hidden rounded-[1.1rem] border border-line bg-bg transition-shadow hover:shadow-[0_10px_30px_-12px_rgb(11_18_25/0.25)]"
-            >
-              <div className="relative aspect-[142/146] overflow-hidden">
-                <img
-                  src={POSES[region.pose].src}
-                  alt=""
-                  width="1024"
-                  height="1536"
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute max-w-none transition-transform duration-500 group-hover:scale-105"
-                  style={cropStyle(region)}
-                />
-              </div>
-              <div className="flex h-14 items-center justify-between pl-4 pr-3">
-                <span className="font-sans text-sm font-bold text-ink">{region.label}</span>
-                <span className="grid size-8 place-items-center rounded-full border border-line bg-white text-black">
-                  <ArrowRightIcon size={15} />
-                </span>
-              </div>
-            </Link>
-          </Reveal>
-        ))}
-      </ul>
+  return (
+    <section aria-labelledby="regions-title" className="landing-section landing-regions">
+      <Reveal once distance={14}>
+        <p className="landing-kicker">Explore by region</p>
+        <h2 id="regions-title" className="landing-title">Navigate the <em>human body</em></h2>
+        <p className="landing-copy">Choose a region to see where it sits, then open it in 3D.</p>
+      </Reveal>
+      <Reveal once distance={18} className="landing-region-stage">
+        <div className="landing-art landing-region-art">
+          <svg viewBox="0 0 1024 840" role="img" aria-label={POSES.back.alt} className="block w-full">
+            <image href={POSES.back.src} width="1024" height="1536" />
+            {LANDING_REGIONS.map(({ id }) => (
+              <path key={id} d={OUTLINES[id]} className="landing-region-outline" data-active={id === active} />
+            ))}
+          </svg>
+        </div>
+        <ul className="landing-region-labels" aria-label="Body regions">
+          {LANDING_REGIONS.map(({ id, label }) => (
+            <li key={id}>
+              <button
+                type="button" aria-pressed={id === active}
+                onPointerEnter={(event) => { if (event.pointerType === 'mouse' || event.pointerType === 'pen') setHovered(id) }}
+                onPointerLeave={() => setHovered(null)}
+                onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocused(id) }}
+                onBlur={() => setFocused(null)}
+                onClick={() => { setSelected(id); setHovered(null) }}
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Reveal>
+      <div className="landing-region-action">
+        <p className="landing-crop-note">{active === 'leg-and-foot' ? 'The lower leg and foot are visible in the 3D viewer.' : ''}</p>
+        <Button to={`/explore?system=muscular&region=${active}`} className="landing-action">Explore {region.label}</Button>
+      </div>
     </section>
   )
 }
