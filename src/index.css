@@ -10,6 +10,7 @@
    ------------------------------------------------------------------ */
 :root {
   --bg: #f0f5fa;      /* page background */
+  --anatomy-bg: #f7f4ed; /* landing and 3D viewer */
   --ink: #0b1219;     /* text, buttons */
   --mut: #526075;     /* muted text, nav links, labels */
   --line: #dfe7f0;    /* borders, dividers */
@@ -33,6 +34,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0b1219;
+    --anatomy-bg: #0c0e11;
     --ink: #f0f5fa;
     --mut: #9aa8bb;
     --line: #ffffff24;
@@ -44,6 +46,7 @@
 
 :root[data-theme="dark"] {
   --bg: #0b1219;
+  --anatomy-bg: #0c0e11;
   --ink: #f0f5fa;
   --mut: #9aa8bb;
   --line: #ffffff24;

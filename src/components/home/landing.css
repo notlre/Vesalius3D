@@ -5,7 +5,7 @@
 }
 
 :has(> .landing) {
-  --landing-bg: #f7f4ed;
+  --landing-bg: var(--anatomy-bg);
   --landing-ink: #191b1e;
   --landing-muted: #555a63;
   --landing-gold: #895b17;
@@ -13,7 +13,6 @@
 }
 
 [data-theme="dark"] :has(> .landing) {
-  --landing-bg: #0c0e11;
   --landing-ink: #f6f5f3;
   --landing-muted: #b8b9bf;
   --landing-gold: #ffca67;
