@@ -1,5 +1,5 @@
 import SystemToggle from '../ui/SystemToggle'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import Reveal from '../ui/Reveal'
 import { POSES } from '../../config/figures'
 import { LANDING_REGIONS } from '../../data/landingRegions'
@@ -22,70 +22,80 @@ const SKELETAL_OUTLINES = {
 }
 
 const MODELS = [
-  { id: 'muscular', label: 'Muscular', pose: POSES.back, outlines: OUTLINES },
-  { id: 'skeletal', label: 'Skeletal', pose: POSES.skeleton, outlines: SKELETAL_OUTLINES },
+  { id: 'muscular', pose: POSES.back, outlines: OUTLINES },
+  { id: 'skeletal', pose: POSES.skeleton, outlines: SKELETAL_OUTLINES },
+]
+
+// Coordinates are relative to the shared stage; the artwork occupies its center 54%.
+const CALLOUTS = [
+  { line: 'M27 13 C37 12 43 20 48.5 24', point: [48.5, 24] },
+  { line: 'M27 37 C35 36 42 34 48 43', point: [48, 43] },
+  { line: 'M27 63 C35 62 43 59 50 72', point: [50, 72] },
+  { line: 'M73 32 C66 30 63 37 58.7 47', point: [58.7, 47] },
+  { line: 'M73 70 C65 67 60 76 56 92', point: [56, 92] },
 ]
 
 export default function RegionsSection() {
+  const uid = useId()
   const [system, setSystem] = useState('muscular')
   const [selected, setSelected] = useState(null)
-  const [hovered, setHovered] = useState(null)
-  const [focused, setFocused] = useState(null)
-  const active = hovered ?? focused ?? selected
-
-  function preview(event, id) {
-    if (event.pointerType !== 'touch') setHovered(id)
-  }
-
-  function select(id) {
-    setSelected((current) => current === id ? null : id)
-    setHovered(null)
-  }
 
   return (
     <section aria-labelledby="regions-title" className="landing-section landing-regions">
       <Reveal className="landing-sequence">
         <p className="landing-kicker">Explore by region</p>
         <h2 id="regions-title" className="landing-title">Navigate the <em>human body</em></h2>
-        <p className="landing-copy">Select a region on the figure or choose its label.</p>
+        <p className="landing-copy">Choose a label to highlight its region on the figure.</p>
       </Reveal>
       <Reveal distance={18} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-region-stage">
         <div className="landing-art landing-region-art">
-          {MODELS.map(({ id: modelId, pose, outlines }) => (
-            <svg
-              key={modelId}
-              viewBox="0 0 1024 840"
-              role="img"
-              aria-label={pose.alt}
-              aria-hidden={modelId !== system}
-              data-system={modelId}
-              className="landing-region-model landing-model-slide"
-            >
-              <image href={pose.src} width="1024" height="1536" />
-              {LANDING_REGIONS.map(({ id }) => (
-                <path
-                  key={id}
-                  d={outlines[id]}
-                  className="landing-region-outline"
-                  data-active={id === active}
-                  onPointerEnter={(event) => preview(event, id)}
-                  onPointerLeave={() => setHovered(null)}
-                  onClick={() => select(id)}
-                />
-              ))}
-            </svg>
-          ))}
+          {MODELS.map(({ id: modelId, pose, outlines }) => {
+            const imageId = `${uid}-${modelId}`
+            return (
+              <svg
+                key={modelId}
+                viewBox="0 0 1024 840"
+                role="img"
+                aria-label={pose.alt}
+                aria-hidden={modelId !== system}
+                data-system={modelId}
+                className="landing-region-model landing-model-slide"
+              >
+                <defs>
+                  <image id={imageId} href={pose.src} width="1024" height="1536" />
+                  {LANDING_REGIONS.map(({ id }) => (
+                    <clipPath key={id} id={`${imageId}-${id}`}><path d={outlines[id]} /></clipPath>
+                  ))}
+                </defs>
+                <use href={`#${imageId}`} className="landing-region-base" data-dimmed={selected !== null} />
+                {LANDING_REGIONS.map(({ id }) => (
+                  <g key={id} className="landing-region-highlight" data-active={id === selected}>
+                    <use href={`#${imageId}`} clipPath={`url(#${imageId}-${id})`} />
+                    <path d={outlines[id]} className="landing-region-outline" />
+                  </g>
+                ))}
+              </svg>
+            )
+          })}
         </div>
+        <svg key={system} className="landing-region-connectors" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {LANDING_REGIONS.map(({ id }, index) => {
+            const { line, point } = CALLOUTS[index]
+            return (
+              <g key={id} data-active={id === selected} style={{ '--callout-index': index }}>
+                <path d={line} pathLength={1} />
+                <circle cx={point[0]} cy={point[1]} r=".38" />
+              </g>
+            )
+          })}
+        </svg>
         <ul className="landing-region-labels" aria-label="Body regions">
           {LANDING_REGIONS.map(({ id, label }) => (
             <li key={id}>
               <button
-                type="button" aria-pressed={id === selected} data-active={id === active}
-                onPointerEnter={(event) => preview(event, id)}
-                onPointerLeave={() => setHovered(null)}
-                onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setFocused(id) }}
-                onBlur={() => setFocused(null)}
-                onClick={() => select(id)}
+                type="button"
+                aria-pressed={id === selected}
+                onClick={() => setSelected((current) => current === id ? null : id)}
               >
                 {label}
               </button>
@@ -93,11 +103,7 @@ export default function RegionsSection() {
           ))}
         </ul>
       </Reveal>
-      <SystemToggle
-        system={system}
-        onChange={(id) => { setSystem(id); setHovered(null) }}
-        className="mt-5"
-      />
+      <SystemToggle system={system} onChange={setSystem} className="mt-5" />
     </section>
   )
 }

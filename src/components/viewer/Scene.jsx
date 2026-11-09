@@ -12,6 +12,7 @@ export default function Scene({
   framedPart,
   resetToken,
   command,
+  zoomLocked,
   frame,
   spread,
   fitRequest,
@@ -48,8 +49,9 @@ export default function Scene({
         makeDefault
         enableDamping={!reducedMotion}
         enablePan
-        minDistance={0.2}
-        maxDistance={fitRequest.value > 0 ? 10 : 5}
+        enableZoom={!zoomLocked}
+        minDistance={zoomLocked ? 0 : 0.2}
+        maxDistance={zoomLocked ? Infinity : fitRequest.value > 0 ? 10 : 5}
         target={[0, 0.88, 0]}
       />
       <CameraRig
@@ -58,6 +60,7 @@ export default function Scene({
         framedPart={framedPart}
         resetToken={resetToken}
         command={command}
+        zoomLocked={zoomLocked}
         registry={registry}
         frame={frame}
         spread={spread}

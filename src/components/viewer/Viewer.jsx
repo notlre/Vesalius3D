@@ -56,6 +56,7 @@ export default function Viewer({
   const [labels, setLabels] = useState(true)
   const gesture = useRef({ pointers: new Set(), x: 0, y: 0, moved: false })
   const [command, setCommand] = useState(null)
+  const [zoomLocked, setZoomLocked] = useState(false)
 
   const [ready, setReady] = useState({})
   const [canvas, setCanvas] = useState(null)
@@ -166,6 +167,7 @@ export default function Viewer({
               framedPart={framedPart}
               resetToken={resetToken}
               command={command}
+              zoomLocked={zoomLocked}
               frame={frame}
               spread={spread}
               fitRequest={fitRequest}
@@ -194,6 +196,11 @@ export default function Viewer({
       <ViewerToolbar
         onReset={onReset}
         onZoom={(factor) => setCommand({ factor })}
+        zoomLocked={zoomLocked}
+        onToggleZoomLock={() => {
+          setCommand(null)
+          setZoomLocked((locked) => !locked)
+        }}
         spreadKey={spreadKey}
         canSpread={Boolean(framedRegion)}
         isolated={Boolean(isolatedRegion)}

@@ -42,6 +42,8 @@ const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-line"
 export default function ViewerToolbar({
   onReset,
   onZoom,
+  zoomLocked,
+  onToggleZoomLock,
   spreadKey,
   canSpread,
   isolated,
@@ -65,16 +67,22 @@ export default function ViewerToolbar({
           <path d="M3 3v5h5" />
         </Icon>
       </Tool>
-      <Tool label="Zoom out" onClick={() => onZoom(1.3)}>
+      <Tool label="Zoom out" disabled={zoomLocked} onClick={() => onZoom(1.3)}>
         <Icon>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5M8 11h6" />
         </Icon>
       </Tool>
-      <Tool label="Zoom in" onClick={() => onZoom(1 / 1.3)}>
+      <Tool label="Zoom in" disabled={zoomLocked} onClick={() => onZoom(1 / 1.3)}>
         <Icon>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5M8 11h6M11 8v6" />
+        </Icon>
+      </Tool>
+      <Tool label="Lock camera zoom" pressed={zoomLocked} onClick={onToggleZoomLock}>
+        <Icon>
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d={zoomLocked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.7-1.5'} />
         </Icon>
       </Tool>
       <Divider />
