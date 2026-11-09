@@ -69,7 +69,24 @@ function buildPieces(scene, parser, system) {
       piece.offset.copy(piece.worldOffset).applyMatrix3(inverse)
     }
   }
-  return { pieces, hits, pickMeshes: pieces.flatMap((piece) => piece.meshes.map(({ mesh }) => mesh)) }
+  const piecesById = new Map()
+  const piecesByRegion = new Map()
+  const meshesByRegion = new Map()
+  const pickMeshes = []
+  for (const piece of pieces) {
+    const { id, region } = piece.part
+    piecesById.set(id, piece)
+    if (!piecesByRegion.has(region)) {
+      piecesByRegion.set(region, [])
+      meshesByRegion.set(region, [])
+    }
+    piecesByRegion.get(region).push(piece)
+    for (const { mesh } of piece.meshes) {
+      pickMeshes.push(mesh)
+      meshesByRegion.get(region).push(mesh)
+    }
+  }
+  return { pieces, hits, pickMeshes, piecesById, piecesByRegion, meshesByRegion }
 }
 
 function tintRegion(pieces, region, selected) {
@@ -77,16 +94,16 @@ function tintRegion(pieces, region, selected) {
     const tinted = piece.part.region === region
     for (const material of piece.materials) {
       material.emissive.setHex(tinted ? 0xe89a38 : 0)
-      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.32 : 0.12) : 0
+      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.52 : 0.23) : 0
     }
   }
 }
 
-function readHoveredRegion(pointer, built, canvas, camera) {
+function readHoveredPart(pointer, built, canvas, camera, region) {
   if (!pointer.inside) return null
   // Coalesce pointer events so the muscular model isn't raycast for every event.
   const now = performance.now()
-  if (!pointer.dirty || now - pointer.lastPick < 33) return pointer.region
+  if (!pointer.dirty || now - pointer.lastPick < 33) return pointer.part
   pointer.dirty = false
   pointer.lastPick = now
   const rect = canvas.getBoundingClientRect()
@@ -94,26 +111,21 @@ function readHoveredRegion(pointer, built, canvas, camera) {
   pointer.ndc.set(2 * (pointer.x - rect.left) / rect.width - 1, 1 - 2 * (pointer.y - rect.top) / rect.height)
   camera.updateMatrixWorld()
   pointer.raycaster.setFromCamera(pointer.ndc, camera)
-  const hit = pointer.raycaster.intersectObjects(built.pickMeshes, false)[0]
-  return hit ? built.hits.get(hit.object)?.region ?? null : null
+  const candidates = region ? built.meshesByRegion.get(region) : built.pickMeshes
+  if (!candidates) return null
+  const hit = pointer.raycaster.intersectObjects(candidates, false)[0]
+  return hit ? built.hits.get(hit.object) ?? null : null
 }
 
-function opacityFor(piece, region, selected) {
-  const { part } = piece
-  const base = part.kind === 'fascia' ? 0.55 : 1
-  if (!region) return base
-  if (part.region !== region) return base * (selected === null ? 0.1 : 0.06)
-  return selected === null || part.id === selected ? base : base * 0.22
-}
-
-function applyOpacity(piece) {
+function applyOpacity(piece, modelOpacity) {
+  const opacity = piece.opacity * modelOpacity
   for (const material of piece.materials) {
-    const transparent = piece.opacity < 1
+    const transparent = opacity < 1
     if (material.transparent !== transparent) {
       material.transparent = transparent
       material.needsUpdate = true
     }
-    material.opacity = piece.opacity
+    material.opacity = opacity
     material.depthWrite = !transparent
   }
 }
@@ -138,26 +150,27 @@ function outlineMaterial() {
     `,
     fragmentShader: `
       void main() {
-        gl_FragColor = vec4(1.0, 0.68, 0.18, 1.0);
+        gl_FragColor = vec4(1.0, 0.75, 0.22, 1.0);
       }
     `,
   })
 }
 
-function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
+function updateOutline(built, selectedPart, hoveredPart, outlinedRegion, showFascia) {
   built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
   built.outlineMeshes.length = 0
-  if (selectedPart === null && !hoveredRegion) return
+  const pieces = outlinedRegion
+    ? built.piecesByRegion.get(outlinedRegion) ?? []
+    : [built.piecesById.get(selectedPart), built.piecesById.get(hoveredPart)].filter(Boolean)
 
-  for (const { part, meshes } of built.pieces) {
-    if (part.id !== selectedPart && part.region !== hoveredRegion) continue
+  for (const { part, meshes } of pieces) {
     if (!showFascia && part.kind === 'fascia') continue
     for (const { mesh } of meshes) {
       // Mask the interior of the whole highlighted silhouette, including translucent pieces.
       const mask = new Mesh(mesh.geometry, built.outlineMask)
       mask.renderOrder = 1
       mask.raycast = noRaycast
-      const border = new Mesh(mesh.geometry, built.outline)
+      const border = new Mesh(mesh.geometry, part.id === hoveredPart ? built.hoverOutline : built.outline)
       border.renderOrder = 2
       border.raycast = noRaycast
       mesh.add(mask, border)
@@ -166,15 +179,18 @@ function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
   }
 }
 
-function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta) {
+function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
-      piece.node.visible = (!isolatedRegion || piece.part.region === isolatedRegion)
-        && (showFascia || piece.part.kind !== 'fascia')
+      const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
+      const pickable = fasciaVisible && (!isolatedRegion || piece.part.region === isolatedRegion)
+      piece.node.visible = fasciaVisible && (pickable || piece.opacity > 0)
       for (const { mesh, raycast } of piece.meshes) {
-        mesh.raycast = piece.node.visible ? raycast : noRaycast
+        mesh.raycast = pickable ? raycast : noRaycast
       }
-      piece.targetOpacity = opacityFor(piece, framedRegion, framedPart)
+      const baseOpacity = piece.part.kind === 'fascia' ? 0.55 : 1
+      const outsideRegion = framedRegion && piece.part.region !== framedRegion
+      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : 1) : 0
     }
   }
 
@@ -191,9 +207,12 @@ function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion
     if (piece.opacity !== piece.targetOpacity || selectionChanged) {
       piece.opacity = instant || Math.abs(piece.opacity - piece.targetOpacity) < 0.005
         ? piece.targetOpacity
-        : MathUtils.damp(piece.opacity, piece.targetOpacity, 8, delta)
-      applyOpacity(piece)
+        : MathUtils.damp(piece.opacity, piece.targetOpacity, 5, delta)
+      applyOpacity(piece, modelOpacity)
+    } else if (fadeChanged) {
+      applyOpacity(piece, modelOpacity)
     }
+    if (piece.targetOpacity === 0 && piece.opacity === 0) piece.node.visible = false
     animating ||= piece.amount !== targetAmount || piece.opacity !== piece.targetOpacity
   }
   return animating
@@ -203,6 +222,7 @@ export default function ModelView({
   system,
   url,
   active,
+  hold,
   framedRegion,
   isolatedRegion,
   framedPart,
@@ -218,16 +238,18 @@ export default function ModelView({
 }) {
   const { scene, parser } = useGLTF(url, false)
   const model = useRef(null)
+  const group = useRef(null)
   const visual = useRef(null)
   const moving = useRef(false)
   const syncMaterials = useRef(true)
+  const fade = useRef({ progress: 0, duration: 0 })
   const canvas = useThree((state) => state.gl.domElement)
   const pointer = useRef(null)
 
   useLayoutEffect(() => {
-    if (!active || framedRegion) return
+    if (!active) return
     const input = {
-      inside: false, dirty: false, region: null, lastPick: -Infinity,
+      inside: false, dirty: false, part: null, lastPick: -Infinity,
       x: 0, y: 0, ndc: new Vector2(), raycaster: new Raycaster(),
     }
     pointer.current = input
@@ -258,12 +280,15 @@ export default function ModelView({
   useLayoutEffect(() => {
     const built = buildPieces(scene, parser, system)
     built.outline = outlineMaterial()
+    built.hoverOutline = outlineMaterial()
     built.outlineMask = new MeshBasicMaterial({
       side: DoubleSide, colorWrite: false, depthWrite: false,
       stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
     })
     built.outlineMeshes = []
     model.current = built
+    const duration = getComputedStyle(canvas).getPropertyValue('--duration-model').trim()
+    fade.current = { progress: 0, duration: parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1) }
     syncMaterials.current = true
     let cached
     onBounds(system, (region, id, amount, fascia) => {
@@ -285,6 +310,7 @@ export default function ModelView({
     return () => {
       built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
       built.outline.dispose()
+      built.hoverOutline.dispose()
       built.outlineMask.dispose()
       for (const piece of built.pieces) {
         piece.node.position.copy(piece.base)
@@ -298,7 +324,7 @@ export default function ModelView({
       model.current = null
       onBounds(system, null)
     }
-  }, [scene, parser, system, onBounds, onReady])
+  }, [scene, parser, system, onBounds, onReady, canvas])
 
   useLayoutEffect(() => {
     syncMaterials.current = true
@@ -306,32 +332,65 @@ export default function ModelView({
 
   useFrame(({ size, camera }, delta) => {
     const built = model.current
-    if (!active || !built) return
+    if (!built) return
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const transition = fade.current
+    const before = transition.progress
+    const target = active || (hold && before > 0) ? 1 : 0
+    const step = reduced || !transition.duration ? 1 : delta / transition.duration
+    transition.progress = before < target ? Math.min(target, before + step) : Math.max(target, before - step)
+    const fadeChanged = transition.progress !== before
+    const modelOpacity = MathUtils.smoothstep(transition.progress, 0, 1)
+    if (group.current) group.current.visible = transition.progress > 0
+
+    if (!active) {
+      if (built.outlineMeshes.length) updateOutline(built, null, null, null, false)
+      if (fadeChanged) {
+        for (const piece of built.pieces) {
+          if (piece.node.visible) applyOpacity(piece, modelOpacity)
+        }
+      }
+      return
+    }
+
     const previous = visual.current
     const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
       || previous?.part !== framedPart || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
     const input = pointer.current
-    if (input) input.region = readHoveredRegion(input, built, canvas, camera)
-    const hover = input?.region ?? null
+    if (input) {
+      if (selectionChanged) input.dirty = true
+      input.part = readHoveredPart(input, built, canvas, camera, framedRegion)
+    }
+    const picked = input?.part
+    const hover = framedRegion ? null : picked?.region ?? null
+    const hoveredPart = framedRegion && picked && picked.id !== framedPart
+      && (showFascia || picked.kind !== 'fascia') ? picked.id : null
     const tint = framedRegion ?? hover
     if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
-    if (selectionChanged || hover !== previous?.hover) updateOutline(built, framedPart, hover, showFascia)
+    if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
+      const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
+      updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
+    }
     if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = hover ? 3 : 6
+      const thickness = framedPart !== null ? 9 : framedRegion ? 7 : 4
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
+      built.hoverOutline.uniforms.pixelSize.value[0] = 4 / size.width
+      built.hoverOutline.uniforms.pixelSize.value[1] = 4 / size.height
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
-    if (!selectionChanged && !spreadChanged && !moving.current) {
+    if (!selectionChanged && !spreadChanged && !moving.current && !fadeChanged) {
       previous.tint = tint
       previous.hover = hover
+      previous.hoveredPart = hoveredPart
       return
     }
 
-    const instant = syncMaterials.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    moving.current = updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta)
-    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover }
+    const instant = syncMaterials.current || reduced
+    moving.current = updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
+    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
     syncMaterials.current = false
   })
 
@@ -339,17 +398,18 @@ export default function ModelView({
   useModelLabels({ getPieces, active, labels, labelLayer, frame, framedRegion, framedPart, showFascia, onSelectPart })
 
   return (
-    <primitive
-      object={scene}
-      visible={active}
-      onClick={active ? (event) => {
-        if (event.delta > 5) return
-        const piece = model.current?.hits.get(event.object)
-        if (!piece || (piece.kind === 'fascia' && !showFascia)) return
-        if (isolatedRegion && piece.region !== isolatedRegion) return
-        event.stopPropagation()
-        onPick(piece)
-      } : undefined}
-    />
+    <group ref={group} visible={false}>
+      <primitive
+        object={scene}
+        onClick={active ? (event) => {
+          if (event.delta > 5) return
+          const piece = model.current?.hits.get(event.object)
+          if (!piece || (piece.kind === 'fascia' && !showFascia)) return
+          if (isolatedRegion && piece.region !== isolatedRegion) return
+          event.stopPropagation()
+          onPick(piece)
+        } : undefined}
+      />
+    </group>
   )
 }

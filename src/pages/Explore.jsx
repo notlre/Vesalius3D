@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
-import SystemSwitch from '../components/explore/SystemSwitch'
+import SystemToggle from '../components/ui/SystemToggle'
 import RegionList from '../components/explore/RegionList'
 import ThemeToggle from '../components/ui/ThemeToggle'
 import LoadingScreen from '../components/viewer/LoadingScreen'
@@ -36,7 +36,7 @@ export default function Explore() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [resetView])
 
-  const viewerLayout = `h-[clamp(20rem,60vh,32rem)] app:col-span-2 min-[1100px]:col-span-2 min-[1100px]:col-start-2 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:h-auto min-[1100px]:min-h-0 motion-safe:transition-[margin-right] motion-safe:duration-300 motion-safe:ease-in-out motion-reduce:transition-none ${panelOpen ? 'min-[1100px]:mr-[calc(var(--explore-panel-width)+2rem)]' : ''}`
+  const viewerLayout = `h-[clamp(20rem,60vh,32rem)] app:col-span-2 min-[1100px]:col-span-2 min-[1100px]:col-start-2 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:h-auto min-[1100px]:min-h-0 motion-safe:transition-[margin-right] motion-safe:duration-(--duration-text) motion-safe:ease-soft motion-reduce:transition-none ${panelOpen ? 'min-[1100px]:mr-[calc(var(--explore-panel-width)+2rem)]' : ''}`
 
   // Phones: one column (logo, text, 3D view, system switch, regions, panel).
   // Tablet: the same, with the regions and the panel side by side at the bottom.
@@ -45,6 +45,7 @@ export default function Explore() {
   return (
     <main
       id="main"
+      data-viewer-page
       className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-x-8 gap-y-5 py-5 [--explore-panel-width:clamp(18rem,26vw,27rem)] motion-safe:animate-explore-in app:grid-cols-2 min-[1100px]:isolate min-[1100px]:h-dvh min-[1100px]:flex-none min-[1100px]:grid-cols-[clamp(15rem,20vw,22rem)_minmax(0,1fr)_var(--explore-panel-width)] min-[1100px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] min-[1100px]:overflow-hidden min-[1100px]:py-6"
     >
       <h1 className="sr-only">Explore the human body in 3D</h1>
@@ -53,14 +54,14 @@ export default function Explore() {
         <Link
           to="/"
           aria-label="Vesalius3D home"
-          className="font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
+          className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
         >
-          VESALIUS3D
+          Vesalius<span className="landing-brand-accent">3D</span>
         </Link>
         <ThemeToggle />
       </div>
 
-      <p className="m-0 max-w-[34ch] font-sans text-base leading-[1.4] text-mut app:col-span-2 app:text-[clamp(0.95rem,1.2vw,1.1rem)] min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-2">
+      <p className="motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-base leading-[1.4] text-mut app:col-span-2 app:text-[clamp(0.95rem,1.2vw,1.1rem)] min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-2">
         A digital anatomy textbook. Pick a region on the model or from the list.
       </p>
 
@@ -87,7 +88,7 @@ export default function Explore() {
       </Suspense>
 
       <div className="app:col-span-2 min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-3 min-[1100px]:[&>*]:pointer-events-auto">
-        <SystemSwitch system={system} onChange={setSystem} />
+        <SystemToggle system={system} onChange={setSystem} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 min-[1100px]:contents">
@@ -98,7 +99,7 @@ export default function Explore() {
         <div
           data-explore-panel
           inert={!panelOpen}
-          className={`grid min-h-0 self-start motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-300 motion-safe:ease-in-out motion-reduce:transition-none min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0 motion-safe:min-[1100px]:translate-x-4'}`}
+          className={`grid min-h-0 self-start motion-safe:transition-[grid-template-rows] motion-safe:duration-(--duration-text) motion-safe:ease-soft motion-reduce:transition-none min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
         >
           <div className="min-h-0 overflow-hidden">
             {hasRegion && (

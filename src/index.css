@@ -10,6 +10,7 @@
    ------------------------------------------------------------------ */
 :root {
   --bg: #f0f5fa;      /* page background */
+  --anatomy-bg: #f7f4ed; /* landing and 3D viewer */
   --ink: #0b1219;     /* text, buttons */
   --mut: #526075;     /* muted text, nav links, labels */
   --line: #dfe7f0;    /* borders, dividers */
@@ -33,6 +34,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0b1219;
+    --anatomy-bg: #0c0e11;
     --ink: #f0f5fa;
     --mut: #9aa8bb;
     --line: #ffffff24;
@@ -44,6 +46,7 @@
 
 :root[data-theme="dark"] {
   --bg: #0b1219;
+  --anatomy-bg: #0c0e11;
   --ink: #f0f5fa;
   --mut: #9aa8bb;
   --line: #ffffff24;
@@ -69,6 +72,38 @@
   padding-inline: clamp(1.25rem, 4.2vw, 4rem);
 }
 
+/* Native scrollbars with a transparent track and a pill handle. */
+@media (forced-colors: none) {
+  :root, .viewer-scrollbar {
+    --scroll-thumb: color-mix(in srgb, var(--ink) 52%, transparent);
+  }
+
+  @supports not selector(::-webkit-scrollbar-thumb) {
+    :root, .viewer-scrollbar {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar { width: 12px; }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-track { background: transparent; }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: var(--scroll-thumb) padding-box;
+  }
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb:hover,
+  :is(:root, .viewer-scrollbar)::-webkit-scrollbar-thumb:active {
+    background-color: color-mix(in srgb, var(--ink) 76%, transparent);
+  }
+}
+
+@media (any-pointer: fine) and (forced-colors: none) {
+  [data-viewer-page] { cursor: url('/viewer-cursor.svg') 2 2, default; }
+  [data-viewer-page] * { cursor: inherit; }
+}
+
 .explore-part-label {
   position: absolute;
   inset: 0 auto auto 0;
@@ -92,13 +127,23 @@
 }
 
 /* Soft fade-up used when the info text changes */
-@theme {
-  --animate-info-in: info-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  --animate-explore-in: explore-in 220ms ease-out;
+@theme static {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-text: 900ms;
+  --duration-model: 1200ms;
+  --duration-thumb: 400ms;
+  --motion-step: 100ms;
+  --animate-region-in: region-in 340ms var(--ease-soft) both;
+  --animate-info-in: info-in var(--duration-text) var(--ease-soft) both;
+  --animate-explore-in: explore-in var(--duration-text) var(--ease-soft) both;
 
   @keyframes explore-in {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+
+  @keyframes region-in {
+    from { opacity: .6; transform: translateY(6px) scale(.97); }
   }
 
   @keyframes info-in {
@@ -113,33 +158,31 @@
   }
 }
 
-/* Slide-fade reveal (components/ui/Reveal.jsx). Fast in, no delay out. */
+/* Slide-fade reveal used by landing sections. */
 .reveal {
   transition:
-    opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity var(--reveal-duration, var(--duration-text)) var(--ease-soft),
+    transform var(--reveal-duration, var(--duration-text)) var(--ease-soft);
 }
 .reveal[data-state="in"] {
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal[data-state="below"] {
   opacity: 0;
-  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 40px));
+  transform: translate(var(--reveal-x, 0px), var(--reveal-y, 24px));
 }
 .reveal[data-state="above"] {
   opacity: 0;
-  transform: translateY(calc(var(--reveal-dist, 40px) * -1));
+  transform: translateY(calc(var(--reveal-dist, 24px) * -1));
 }
-/* Systems switch: the unchosen figure waits at its own side */
-.reveal[data-state="left"] {
-  opacity: 0;
-  transform: translateX(calc(var(--reveal-dist, 40px) * -1));
+.reveal:focus-within { opacity: 1; transform: none; transition: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-text:focus-within { animation: none; }
+
+
 }
-.reveal[data-state="right"] {
-  opacity: 0;
-  transform: translateX(var(--reveal-dist, 40px));
-}
-/* Reduced motion: scroll reveals just show; the Systems switch only swaps */
+
 @media (prefers-reduced-motion: reduce) {
   .reveal[data-state="below"],
   .reveal[data-state="above"] {
@@ -209,3 +252,22 @@
     }
   }
 }
+
+
+.landing-model-slide[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-model-slide {
+    translate: 0 0;
+    transition: translate var(--duration-model) var(--ease-soft),
+      opacity var(--duration-model) var(--ease-soft);
+  }
+
+  .landing-model-slide[data-system="skeletal"][aria-hidden="true"] { translate: -20% 0; }
+  .landing-model-slide[data-system="muscular"][aria-hidden="true"] { translate: 20% 0; }
+}
+
+.landing-brand-accent { color: var(--landing-gold, light-dark(#895b17, #ffca67)); }

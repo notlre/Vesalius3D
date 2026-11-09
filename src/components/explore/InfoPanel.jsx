@@ -108,8 +108,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         />
       </div>
 
-      {/* Re-keyed so the text fades in again when the selection changes */}
-      <div key={`${system}-${region}`} className="animate-info-in mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
+      <div className="viewer-scrollbar mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
         <h2 className="m-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
           {text.label}
         </h2>
@@ -145,7 +144,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 
       <ul
         aria-label={`${text.label} parts`}
-        className="m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:max-h-none min-[1100px]:flex-1"
+        className="viewer-scrollbar m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:max-h-none min-[1100px]:flex-1"
       >
         {shown.map((piece) => {
           const active = part?.id === piece.id

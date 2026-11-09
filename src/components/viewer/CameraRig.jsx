@@ -50,6 +50,7 @@ export default function CameraRig({
   framedPart,
   resetToken,
   command,
+  zoomLocked,
   registry,
   frame,
   spread,
@@ -65,6 +66,7 @@ export default function CameraRig({
   const pending = useRef(true)
   const autoFit = useRef(true)
   const fitPart = useRef(null)
+  const lockedDistance = useRef(null)
 
   useLayoutEffect(() => {
     if (width <= 0 || height <= 0) {
@@ -133,7 +135,7 @@ export default function CameraRig({
 
   // Toolbar zoom in/out
   useEffect(() => {
-    if (!command || !controls) return
+    if (!command || !controls || zoomLocked) return
     const target = controls.target.clone()
     const offset = camera.position.clone().sub(target)
     const distance = MathUtils.clamp(offset.length() * command.factor, controls.minDistance, controls.maxDistance)
@@ -147,7 +149,14 @@ export default function CameraRig({
       return
     }
     goal.current = { target, position }
-  }, [command, camera, controls])
+  }, [command, camera, controls, zoomLocked])
+
+  useLayoutEffect(() => {
+    if (!controls) return
+    if (zoomLocked) stopOrbitMomentum(camera, controls)
+    lockedDistance.current = zoomLocked ? camera.position.distanceTo(controls.target) : null
+    goal.current = null
+  }, [camera, controls, zoomLocked])
 
   // The user took over: stop moving
   useEffect(() => {
@@ -162,6 +171,7 @@ export default function CameraRig({
   }, [controls])
 
   useFrame((_, delta) => {
+    const instant = reducedMotion()
     if (!controls || !fit.current || spread.current.changing) return
 
     if (desktop && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
@@ -190,7 +200,11 @@ export default function CameraRig({
       }
       pending.current = false
 
-      if (reducedMotion()) {
+      if (lockedDistance.current !== null) {
+        next.position.sub(next.target).setLength(lockedDistance.current).add(next.target)
+      }
+
+      if (instant) {
         camera.position.copy(next.position)
         controls.target.copy(next.target)
         controls.update()
@@ -201,9 +215,13 @@ export default function CameraRig({
 
     const g = goal.current
     if (!g) return
-    const k = 1 - Math.exp(-5 * delta)
+    const k = instant ? 1 : 1 - Math.exp(-3.5 * delta)
     camera.position.lerp(g.position, k)
     controls.target.lerp(g.target, k)
+    // A straight-line interpolation between two orbit angles cuts inside the orbit.
+    if (lockedDistance.current !== null) {
+      camera.position.sub(controls.target).setLength(lockedDistance.current).add(controls.target)
+    }
     controls.update()
     if (camera.position.distanceTo(g.position) < 0.002) goal.current = null
   })

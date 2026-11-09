@@ -8,7 +8,7 @@ export const POSES = {
   },
   back: { src: '/images/back.webp', alt: 'The muscular system seen from behind', shown: 0.46 },
   skeleton: { src: '/images/skeleton.webp', alt: 'The human skeleton seen from the front', shown: 0.46 },
-  muscle: { src: '/images/muscle.webp', alt: 'The muscular system seen from the front' },
+  muscle: { src: '/images/muscle.webp', alt: 'The muscular system seen from the front', shown: 0.46 },
   profile: { src: '/images/profile.webp', alt: 'Side view of the skull, neck muscles and vessels' },
 }
 

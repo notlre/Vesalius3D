@@ -1,42 +1,8 @@
 import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
+import SystemToggle from '../ui/SystemToggle'
 import CroppedFigure from './CroppedFigure'
 import { SYSTEM_POSE } from '../../config/figures'
-
-const OPTIONS = [
-  { id: 'skeletal', label: 'Skeletal System' },
-  { id: 'muscular', label: 'Muscular System' },
-]
-
-function SystemSwitch({ system, onChange }) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Body system"
-      className="relative z-10 mb-4 flex flex-col gap-2 self-start app:absolute app:right-0 app:top-12 app:mb-0"
-    >
-      {OPTIONS.map(({ id, label }) => {
-        const selected = system === id
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => onChange(id)}
-            className="flex h-10 w-52 items-center gap-3 rounded-full border border-line bg-bg px-2.5 font-sans text-[13px] font-bold text-ink transition-colors hover:border-mut hover:bg-pan"
-          >
-            <span className="grid size-5 place-items-center rounded-full border border-ink/40">
-              <span className={`size-2.5 rounded-full ${selected ? 'bg-ink' : 'bg-transparent'}`} />
-            </span>
-            {label}
-            <span aria-hidden="true" className="ml-auto size-6 rounded-full border border-line bg-white" />
-          </button>
-        )
-      })}
-    </div>
-  )
-}
 
 export default function SystemsSection({ system, onSystemChange }) {
   return (
@@ -66,23 +32,22 @@ export default function SystemsSection({ system, onSystemChange }) {
           their names, functions, locations, and more.
         </Reveal>
         <Reveal delay={240}>
-          <Button to="/explore">Explore the 3D model</Button>
+          <Button to="/choose-model">Explore the 3D model</Button>
         </Reveal>
       </div>
 
-      <Reveal from="right" distance={80} delay={150} className="relative flex flex-col items-center self-end">
-        <SystemSwitch system={system} onChange={onSystemChange} />
-        {/* Both figures share one cell; the chosen one slides in, the other slides out to its own side */}
+      <Reveal distance={12} delay={100} style={{ "--reveal-duration": "var(--duration-model)" }} className="relative flex flex-col items-center self-end">
+        <SystemToggle system={system} onChange={onSystemChange} className="relative z-10 mb-4 self-start app:absolute app:right-0 app:top-12 app:mb-0" />
+        {/* Both figures share one cell; the two figures slide past each other */}
         <div className="grid w-full justify-items-center">
-          {OPTIONS.map(({ id }, i) => {
+          {Object.keys(SYSTEM_POSE).map((id) => {
             const active = system === id
             return (
               <div
                 key={id}
                 aria-hidden={!active}
-                data-state={active ? 'in' : i === 0 ? 'left' : 'right'}
-                style={{ '--reveal-dist': '60px' }}
-                className="reveal col-start-1 row-start-1"
+                data-system={id}
+                className="landing-model-slide col-start-1 row-start-1 w-full app:w-auto"
               >
                 <CroppedFigure pose={SYSTEM_POSE[id]} className="w-full max-w-sm app:h-[clamp(22rem,33vw,34rem)] app:w-auto app:shrink-0 app:max-w-none" />
               </div>
