@@ -69,7 +69,24 @@ function buildPieces(scene, parser, system) {
       piece.offset.copy(piece.worldOffset).applyMatrix3(inverse)
     }
   }
-  return { pieces, hits, pickMeshes: pieces.flatMap((piece) => piece.meshes.map(({ mesh }) => mesh)) }
+  const piecesById = new Map()
+  const piecesByRegion = new Map()
+  const meshesByRegion = new Map()
+  const pickMeshes = []
+  for (const piece of pieces) {
+    const { id, region } = piece.part
+    piecesById.set(id, piece)
+    if (!piecesByRegion.has(region)) {
+      piecesByRegion.set(region, [])
+      meshesByRegion.set(region, [])
+    }
+    piecesByRegion.get(region).push(piece)
+    for (const { mesh } of piece.meshes) {
+      pickMeshes.push(mesh)
+      meshesByRegion.get(region).push(mesh)
+    }
+  }
+  return { pieces, hits, pickMeshes, piecesById, piecesByRegion, meshesByRegion }
 }
 
 function tintRegion(pieces, region, selected) {
@@ -82,11 +99,11 @@ function tintRegion(pieces, region, selected) {
   }
 }
 
-function readHoveredRegion(pointer, built, canvas, camera) {
+function readHoveredPart(pointer, built, canvas, camera, region) {
   if (!pointer.inside) return null
   // Coalesce pointer events so the muscular model isn't raycast for every event.
   const now = performance.now()
-  if (!pointer.dirty || now - pointer.lastPick < 33) return pointer.region
+  if (!pointer.dirty || now - pointer.lastPick < 33) return pointer.part
   pointer.dirty = false
   pointer.lastPick = now
   const rect = canvas.getBoundingClientRect()
@@ -94,8 +111,10 @@ function readHoveredRegion(pointer, built, canvas, camera) {
   pointer.ndc.set(2 * (pointer.x - rect.left) / rect.width - 1, 1 - 2 * (pointer.y - rect.top) / rect.height)
   camera.updateMatrixWorld()
   pointer.raycaster.setFromCamera(pointer.ndc, camera)
-  const hit = pointer.raycaster.intersectObjects(built.pickMeshes, false)[0]
-  return hit ? built.hits.get(hit.object)?.region ?? null : null
+  const candidates = region ? built.meshesByRegion.get(region) : built.pickMeshes
+  if (!candidates) return null
+  const hit = pointer.raycaster.intersectObjects(candidates, false)[0]
+  return hit ? built.hits.get(hit.object) ?? null : null
 }
 
 function applyOpacity(piece, modelOpacity) {
@@ -137,20 +156,21 @@ function outlineMaterial() {
   })
 }
 
-function updateOutline(built, selectedPart, outlinedRegion, showFascia) {
+function updateOutline(built, selectedPart, hoveredPart, outlinedRegion, showFascia) {
   built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
   built.outlineMeshes.length = 0
-  if (selectedPart === null && !outlinedRegion) return
+  const pieces = outlinedRegion
+    ? built.piecesByRegion.get(outlinedRegion) ?? []
+    : [built.piecesById.get(selectedPart), built.piecesById.get(hoveredPart)].filter(Boolean)
 
-  for (const { part, meshes } of built.pieces) {
-    if (part.id !== selectedPart && part.region !== outlinedRegion) continue
+  for (const { part, meshes } of pieces) {
     if (!showFascia && part.kind === 'fascia') continue
     for (const { mesh } of meshes) {
       // Mask the interior of the whole highlighted silhouette, including translucent pieces.
       const mask = new Mesh(mesh.geometry, built.outlineMask)
       mask.renderOrder = 1
       mask.raycast = noRaycast
-      const border = new Mesh(mesh.geometry, built.outline)
+      const border = new Mesh(mesh.geometry, part.id === hoveredPart ? built.hoverOutline : built.outline)
       border.renderOrder = 2
       border.raycast = noRaycast
       mesh.add(mask, border)
@@ -227,9 +247,9 @@ export default function ModelView({
   const pointer = useRef(null)
 
   useLayoutEffect(() => {
-    if (!active || framedRegion) return
+    if (!active) return
     const input = {
-      inside: false, dirty: false, region: null, lastPick: -Infinity,
+      inside: false, dirty: false, part: null, lastPick: -Infinity,
       x: 0, y: 0, ndc: new Vector2(), raycaster: new Raycaster(),
     }
     pointer.current = input
@@ -260,6 +280,7 @@ export default function ModelView({
   useLayoutEffect(() => {
     const built = buildPieces(scene, parser, system)
     built.outline = outlineMaterial()
+    built.hoverOutline = outlineMaterial()
     built.outlineMask = new MeshBasicMaterial({
       side: DoubleSide, colorWrite: false, depthWrite: false,
       stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
@@ -289,6 +310,7 @@ export default function ModelView({
     return () => {
       built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
       built.outline.dispose()
+      built.hoverOutline.dispose()
       built.outlineMask.dispose()
       for (const piece of built.pieces) {
         piece.node.position.copy(piece.base)
@@ -323,7 +345,7 @@ export default function ModelView({
     if (group.current) group.current.visible = transition.progress > 0
 
     if (!active) {
-      if (built.outlineMeshes.length) updateOutline(built, null, null, false)
+      if (built.outlineMeshes.length) updateOutline(built, null, null, null, false)
       if (fadeChanged) {
         for (const piece of built.pieces) {
           if (piece.node.visible) applyOpacity(piece, modelOpacity)
@@ -336,29 +358,39 @@ export default function ModelView({
     const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
       || previous?.part !== framedPart || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
     const input = pointer.current
-    if (input) input.region = readHoveredRegion(input, built, canvas, camera)
-    const hover = input?.region ?? null
+    if (input) {
+      if (selectionChanged) input.dirty = true
+      input.part = readHoveredPart(input, built, canvas, camera, framedRegion)
+    }
+    const picked = input?.part
+    const hover = framedRegion ? null : picked?.region ?? null
+    const hoveredPart = framedRegion && picked && picked.id !== framedPart
+      && (showFascia || picked.kind !== 'fascia') ? picked.id : null
     const tint = framedRegion ?? hover
     if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
-    if (selectionChanged || hover !== previous?.hover) {
-      updateOutline(built, framedPart, framedPart === null ? tint : null, showFascia)
+    if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
+      const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
+      updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
     }
     if (built.outlineMeshes.length && size.width && size.height) {
       const thickness = framedPart !== null ? 9 : framedRegion ? 7 : 4
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
+      built.hoverOutline.uniforms.pixelSize.value[0] = 4 / size.width
+      built.hoverOutline.uniforms.pixelSize.value[1] = 4 / size.height
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
     if (!selectionChanged && !spreadChanged && !moving.current && !fadeChanged) {
       previous.tint = tint
       previous.hover = hover
+      previous.hoveredPart = hoveredPart
       return
     }
 
     const instant = syncMaterials.current || reduced
     moving.current = updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
-    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover }
+    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
     syncMaterials.current = false
   })
 
