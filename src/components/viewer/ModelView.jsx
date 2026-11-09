@@ -168,7 +168,9 @@ function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, se
       for (const { mesh, raycast } of piece.meshes) {
         mesh.raycast = pickable ? raycast : noRaycast
       }
-      piece.targetOpacity = pickable ? (piece.part.kind === 'fascia' ? 0.55 : 1) : 0
+      const baseOpacity = piece.part.kind === 'fascia' ? 0.55 : 1
+      const outsideRegion = framedRegion && piece.part.region !== framedRegion
+      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : 1) : 0
     }
   }
 

@@ -15,7 +15,7 @@ export default function RegionList({ system, region, onSelect }) {
       {regionData.regions.map(({ id, [system]: text }, index) => {
         const active = region === id
         return (
-          <li key={id} style={{ animationDelay: `${index * 45}ms` }} className="motion-text motion-safe:animate-region-in shrink-0 app:shrink">
+          <li key={id} style={{ animationDelay: `${index * 45}ms` }} className="motion-safe:animate-region-in shrink-0 app:shrink">
             <button
               type="button"
               aria-pressed={active}
