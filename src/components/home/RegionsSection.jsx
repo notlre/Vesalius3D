@@ -1,4 +1,4 @@
-import SegmentedPill from '../ui/SegmentedPill'
+import SystemToggle from '../ui/SystemToggle'
 import { useState } from 'react'
 import Reveal from '../ui/Reveal'
 import { POSES } from '../../config/figures'
@@ -44,12 +44,12 @@ export default function RegionsSection() {
 
   return (
     <section aria-labelledby="regions-title" className="landing-section landing-regions">
-      <Reveal once distance={14}>
+      <Reveal className="landing-sequence">
         <p className="landing-kicker">Explore by region</p>
         <h2 id="regions-title" className="landing-title">Navigate the <em>human body</em></h2>
         <p className="landing-copy">Select a region on the figure or choose its label.</p>
       </Reveal>
-      <Reveal once distance={18} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-region-stage">
+      <Reveal distance={18} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-region-stage">
         <div className="landing-art landing-region-art">
           {MODELS.map(({ id: modelId, pose, outlines }) => (
             <svg
@@ -58,7 +58,8 @@ export default function RegionsSection() {
               role="img"
               aria-label={pose.alt}
               aria-hidden={modelId !== system}
-              className="landing-region-model"
+              data-system={modelId}
+              className="landing-region-model landing-model-slide"
             >
               <image href={pose.src} width="1024" height="1536" />
               {LANDING_REGIONS.map(({ id }) => (
@@ -92,7 +93,7 @@ export default function RegionsSection() {
           ))}
         </ul>
       </Reveal>
-      <SegmentedPill
+      <SystemToggle
         system={system}
         onChange={(id) => { setSystem(id); setHovered(null) }}
         className="mt-5"

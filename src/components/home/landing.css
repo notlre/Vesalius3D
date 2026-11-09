@@ -27,7 +27,6 @@
   --mut: var(--landing-muted);
 }
 
-.landing-brand-accent { color: var(--landing-gold); }
 
 .landing-section {
   width: min(100%, 96rem);
@@ -119,7 +118,9 @@
 }
 
 .landing-action:is(:hover, :focus-visible) > span { color: inherit; transform: translateX(3px); }
-.landing-action:active { transform: scale(.98); }
+@media (prefers-reduced-motion: no-preference) {
+  .landing-action:active { transform: scale(.98); transition-duration: 0s; }
+}
 
 .landing-art { position: relative; isolation: isolate; }
 
@@ -143,13 +144,9 @@
   display: block;
   width: 100%;
   mask-image: linear-gradient(#000 82%, transparent 100%);
-  transition: opacity var(--duration-model) var(--ease-soft), scale var(--duration-model) var(--ease-soft);
 }
 
-.landing-region-model[aria-hidden="true"] { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .landing-region-model[aria-hidden="true"] { scale: .98; }
-}
+
 
 .landing-region-outline {
   cursor: pointer;
@@ -221,20 +218,64 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .landing { --landing-rise: 12px; }
-  .landing-hero-copy > *, .landing-hero-art {
-    animation: landing-rise var(--duration-text) var(--ease-soft) both;
+  .landing-sequence.reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
-  .landing-hero-copy h1 { animation-delay: var(--motion-step); }
-  .landing-hero-copy .landing-copy { animation-delay: calc(2 * var(--motion-step)); }
-  .landing-hero-copy .landing-action { animation-delay: calc(3 * var(--motion-step)); }
-  .landing-hero-art { animation-duration: var(--duration-model); }
-  .landing-hero-copy:focus-within > * { animation: none; }
+
+  .landing-sequence > :not(.landing-tools, #hero-title),
+  .landing-hero-copy h1 > :is(span, em),
+  .landing-feature-copy .landing-tools li {
+    transition: opacity var(--duration-text) var(--ease-soft),
+      translate var(--duration-text) var(--ease-soft);
+    transition-delay: calc(var(--landing-order, 0) * var(--motion-step));
+  }
+
+  .landing-sequence > h2 { --landing-order: 1; }
+  .landing-sequence > .landing-copy { --landing-order: 2; }
+  .landing-sequence > .landing-action { --landing-order: 3; }
+  .landing-hero-copy h1 > :is(span, em) { display: inline-block; }
+  .landing-hero-copy h1 > :nth-child(1) { --landing-order: 1; }
+  .landing-hero-copy h1 > :nth-child(3) { --landing-order: 2; }
+  .landing-hero-copy h1 > em { --landing-order: 3; }
+  .landing-hero-copy > .landing-copy { --landing-order: 4; }
+  .landing-hero-copy > .landing-action { --landing-order: 5; }
+
+  .landing-sequence[data-state="above"] { --landing-rise: -12px; }
+
+  .landing-sequence:not([data-state="in"], :focus-within) > :not(.landing-tools, #hero-title),
+  .landing-hero-copy:not([data-state="in"], :focus-within) h1 > :is(span, em),
+  .landing-feature-copy:not([data-state="in"], :focus-within) .landing-tools li {
+    opacity: 0;
+    translate: 0 var(--landing-rise);
+    transition: none;
+  }
+
+  .landing-sequence:focus-within > *,
+  .landing-hero-copy:focus-within h1 > *,
+  .landing-feature-copy:focus-within .landing-tools li { transition: none; }
+
+  .landing-hero-art > div {
+    transition: scale var(--duration-model) var(--ease-soft);
+  }
+
+  .landing-hero-art:not([data-state="in"]) > div { scale: .97; transition: none; }
+
+  .landing :is(.landing-hero-art, .landing-profile, .landing-region-stage):not([data-state="in"]) {
+    transition: none;
+  }
+
+  .landing-tools a svg { transition: translate 160ms var(--ease-soft); }
+  .landing-tools a:focus-visible svg { translate: 4px 0; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .landing-tools a:hover svg { translate: 4px 0; }
+  }
+
   @media (min-width: 820px) {
-    .landing { --landing-rise: 22px; }
+    .landing { --landing-rise: 20px; }
   }
-  .landing .reveal:focus-within { opacity: 1; transform: none; transition: none; }
 }
 
-@keyframes landing-rise {
-  from { opacity: 0; transform: translateY(var(--landing-rise)); }
-}
+.landing :is(button, .landing-action) { touch-action: manipulation; }

@@ -1,6 +1,6 @@
 import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
-import SegmentedPill from '../ui/SegmentedPill'
+import SystemToggle from '../ui/SystemToggle'
 import CroppedFigure from './CroppedFigure'
 import { SYSTEM_POSE } from '../../config/figures'
 
@@ -32,13 +32,13 @@ export default function SystemsSection({ system, onSystemChange }) {
           their names, functions, locations, and more.
         </Reveal>
         <Reveal delay={240}>
-          <Button to="/explore">Explore the 3D model</Button>
+          <Button to="/choose-model">Explore the 3D model</Button>
         </Reveal>
       </div>
 
       <Reveal distance={12} delay={100} style={{ "--reveal-duration": "var(--duration-model)" }} className="relative flex flex-col items-center self-end">
-        <SegmentedPill system={system} onChange={onSystemChange} className="relative z-10 mb-4 self-start app:absolute app:right-0 app:top-12 app:mb-0" />
-        {/* Both figures share one cell; the two figures crossfade */}
+        <SystemToggle system={system} onChange={onSystemChange} className="relative z-10 mb-4 self-start app:absolute app:right-0 app:top-12 app:mb-0" />
+        {/* Both figures share one cell; the two figures slide past each other */}
         <div className="grid w-full justify-items-center">
           {Object.keys(SYSTEM_POSE).map((id) => {
             const active = system === id
@@ -46,7 +46,8 @@ export default function SystemsSection({ system, onSystemChange }) {
               <div
                 key={id}
                 aria-hidden={!active}
-                className={`col-start-1 row-start-1 w-full app:w-auto motion-safe:transition-[opacity,scale] motion-safe:duration-(--duration-model) motion-safe:ease-soft ${active ? 'opacity-100' : 'pointer-events-none opacity-0 motion-safe:scale-[.98]'}`}
+                data-system={id}
+                className="landing-model-slide col-start-1 row-start-1 w-full app:w-auto"
               >
                 <CroppedFigure pose={SYSTEM_POSE[id]} className="w-full max-w-sm app:h-[clamp(22rem,33vw,34rem)] app:w-auto app:shrink-0 app:max-w-none" />
               </div>

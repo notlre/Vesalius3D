@@ -11,19 +11,23 @@ import { useEffect, useRef, useState } from 'react'
  */
 export default function Reveal({ as: Tag = 'div', from = 'up', distance = 24, delay = 0, once = false, className = '', style, children, ...rest }) {
   const ref = useRef(null)
-  const [state, setState] = useState('below')
+  const [state, setState] = useState(() => typeof IntersectionObserver === 'undefined' ? 'in' : 'below')
 
   useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // In once mostly visible, out only when fully gone, so it never flickers half-way
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+        // A tall section can be on screen without ever reaching a fixed visible percentage.
+        if (entry.isIntersecting) {
           setState('in')
           if (once) observer.disconnect()
+        } else {
+          const top = entry.rootBounds?.top ?? 0
+          setState(entry.boundingClientRect.bottom <= top ? 'above' : 'below')
         }
-        else if (!entry.isIntersecting) setState(entry.boundingClientRect.top < 0 ? 'above' : 'below')
       },
-      { threshold: [0, 0.15], rootMargin: '-72px 0px 0px 0px' }, // the sticky header covers the top
+      { threshold: 0, rootMargin: '-72px 0px 0px 0px' }, // the sticky header covers the top
     )
     observer.observe(ref.current)
     return () => observer.disconnect()

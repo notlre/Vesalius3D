@@ -3,7 +3,7 @@ import { GithubIcon } from '../ui/Icons'
 
 const LINKS = [
   { label: 'Home', to: '/' },
-  { label: 'Explore', to: '/explore' },
+  { label: 'Explore', to: '/choose-model' },
   { label: 'Features', to: '/#features' },
   { label: 'About', to: '/about' },
 ]

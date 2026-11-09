@@ -6,14 +6,14 @@ import { CloseIcon, MenuIcon } from "../ui/Icons";
 
 const LINKS = [
   { label: "Home", to: "/", id: "home" },
-  { label: "Explore", to: "/explore", id: "explore" },
+  { label: "Explore", to: "/choose-model", id: "explore" },
   { label: "Features", to: "/#features", id: "features" },
   { label: "About", to: "/about", id: "about" },
 ];
 
 // Which nav item is active for the current URL
 function activeId({ pathname, hash }) {
-  if (pathname.startsWith("/explore")) return "explore";
+  if (pathname === "/choose-model" || pathname.startsWith("/explore")) return "explore";
   if (pathname.startsWith("/about")) return "about";
   if (pathname === "/") return hash === "#features" ? "features" : "home";
   return null;
@@ -22,7 +22,7 @@ function activeId({ pathname, hash }) {
 /** Sticky site header. Desktop: wordmark, centred links, actions. Phones: wordmark and menu button. */
 export default function Header() {
   const location = useLocation();
-  const home = location.pathname === "/";
+  const home = location.pathname === "/" || location.pathname === "/choose-model";
   const current = activeId(location);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -76,7 +76,7 @@ export default function Header() {
 
           <div className="hidden items-center gap-4 justify-self-end app:flex">
             <ThemeToggle />
-            <Button to="/explore" size="sm" className={home ? "landing-action" : ""}>
+            <Button to="/choose-model" size="sm" className={home ? "landing-action" : ""}>
               Get started
             </Button>
           </div>
@@ -118,7 +118,7 @@ export default function Header() {
         </nav>
         <div className="mt-4 flex items-center justify-between">
           {!home && <ThemeToggle />}
-          <Button to="/explore" size="md" className={home ? "landing-action" : ""} onClick={() => setMenuOpen(false)}>
+          <Button to="/choose-model" size="md" className={home ? "landing-action" : ""} onClick={() => setMenuOpen(false)}>
             Get started
           </Button>
         </div>

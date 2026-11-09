@@ -12,13 +12,13 @@ const TOOLS = [
 export default function FeaturesBand() {
   return (
     <section id="features" className="landing-section landing-split landing-features" aria-labelledby="features-title">
-      <Reveal once distance={16}>
+      <Reveal className="landing-sequence landing-feature-copy">
         <p className="landing-kicker">Key features</p>
         <h2 id="features-title" className="landing-title">More than a <em>3D model</em></h2>
         <ul className="landing-tools">
           {TOOLS.map(([name, text], index) => (
-            <li key={name}>
-              <Link to="/explore?system=muscular">
+            <li key={name} style={{ "--landing-order": index + 2 }}>
+              <Link to="/choose-model">
                 <span className="landing-tool-number" aria-hidden="true">0{index + 1}</span>
                 <span><strong>{name}</strong><small>{text}</small></span>
                 <ArrowRightIcon size={18} />
@@ -27,7 +27,7 @@ export default function FeaturesBand() {
           ))}
         </ul>
       </Reveal>
-      <Reveal once distance={20} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-art landing-profile">
+      <Reveal distance={20} style={{ "--reveal-duration": "var(--duration-model)" }} className="landing-art landing-profile">
         <img src={POSES.profile.src} alt={POSES.profile.alt} width="1024" height="1536" loading="lazy" decoding="async" />
       </Reveal>
     </section>

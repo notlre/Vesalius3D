@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
-import SegmentedPill from '../components/ui/SegmentedPill'
+import SystemToggle from '../components/ui/SystemToggle'
 import RegionList from '../components/explore/RegionList'
 import ThemeToggle from '../components/ui/ThemeToggle'
 import LoadingScreen from '../components/viewer/LoadingScreen'
@@ -55,7 +55,7 @@ export default function Explore() {
           aria-label="Vesalius3D home"
           className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
         >
-          VESALIUS3D
+          Vesalius<span className="landing-brand-accent">3D</span>
         </Link>
         <ThemeToggle />
       </div>
@@ -87,7 +87,7 @@ export default function Explore() {
       </Suspense>
 
       <div className="app:col-span-2 min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-3 min-[1100px]:[&>*]:pointer-events-auto">
-        <SegmentedPill system={system} onChange={setSystem} />
+        <SystemToggle system={system} onChange={setSystem} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 min-[1100px]:contents">
@@ -97,9 +97,8 @@ export default function Explore() {
 
         <div
           data-explore-panel
-          data-open={panelOpen}
           inert={!panelOpen}
-          className={`grid min-h-0 self-start motion-safe:transition-[grid-template-rows,opacity,translate] motion-safe:duration-(--duration-text) motion-safe:ease-soft motion-reduce:transition-none min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0 motion-safe:min-[1100px]:translate-x-4'}`}
+          className={`grid min-h-0 self-start motion-safe:transition-[grid-template-rows] motion-safe:duration-(--duration-text) motion-safe:ease-soft motion-reduce:transition-none min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
         >
           <div className="min-h-0 overflow-hidden">
             {hasRegion && (

@@ -15,12 +15,12 @@ export default function RegionList({ system, region, onSelect }) {
       {regionData.regions.map(({ id, [system]: text }, index) => {
         const active = region === id
         return (
-          <li key={id} style={{ animationDelay: `calc(${index + 2} * var(--motion-step))` }} className="motion-text motion-safe:animate-info-in shrink-0 app:shrink">
+          <li key={id} style={{ animationDelay: `${index * 45}ms` }} className="motion-text motion-safe:animate-region-in shrink-0 app:shrink">
             <button
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(id)}
-              className={`relative flex h-10 w-full items-center gap-3 rounded-xl pl-2 pr-5 text-left font-sans text-[13px] transition-colors before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-acc before:transition-opacity app:h-11 app:text-sm ${
+              className={`relative flex h-10 w-full items-center gap-3 rounded-xl pl-2 pr-5 text-left font-sans text-[13px] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-acc app:h-11 app:text-sm ${
                 active
                   ? 'bg-linear-to-r from-acc/25 via-acc/10 to-transparent font-semibold text-ink before:opacity-100'
                   : 'font-medium text-mut before:opacity-0 hover:bg-linear-to-r hover:from-line hover:to-transparent hover:text-ink'

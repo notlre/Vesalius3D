@@ -77,7 +77,7 @@ function tintRegion(pieces, region, selected) {
     const tinted = piece.part.region === region
     for (const material of piece.materials) {
       material.emissive.setHex(tinted ? 0xe89a38 : 0)
-      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.32 : 0.12) : 0
+      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.52 : 0.23) : 0
     }
   }
 }
@@ -96,14 +96,6 @@ function readHoveredRegion(pointer, built, canvas, camera) {
   pointer.raycaster.setFromCamera(pointer.ndc, camera)
   const hit = pointer.raycaster.intersectObjects(built.pickMeshes, false)[0]
   return hit ? built.hits.get(hit.object)?.region ?? null : null
-}
-
-function opacityFor(piece, region, selected) {
-  const { part } = piece
-  const base = part.kind === 'fascia' ? 0.55 : 1
-  if (!region) return base
-  if (part.region !== region) return base * (selected === null ? 0.1 : 0.06)
-  return selected === null || part.id === selected ? base : base * 0.22
 }
 
 function applyOpacity(piece, modelOpacity) {
@@ -139,19 +131,19 @@ function outlineMaterial() {
     `,
     fragmentShader: `
       void main() {
-        gl_FragColor = vec4(1.0, 0.68, 0.18, 1.0);
+        gl_FragColor = vec4(1.0, 0.75, 0.22, 1.0);
       }
     `,
   })
 }
 
-function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
+function updateOutline(built, selectedPart, outlinedRegion, showFascia) {
   built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
   built.outlineMeshes.length = 0
-  if (selectedPart === null && !hoveredRegion) return
+  if (selectedPart === null && !outlinedRegion) return
 
   for (const { part, meshes } of built.pieces) {
-    if (part.id !== selectedPart && part.region !== hoveredRegion) continue
+    if (part.id !== selectedPart && part.region !== outlinedRegion) continue
     if (!showFascia && part.kind === 'fascia') continue
     for (const { mesh } of meshes) {
       // Mask the interior of the whole highlighted silhouette, including translucent pieces.
@@ -167,7 +159,7 @@ function updateOutline(built, selectedPart, hoveredRegion, showFascia) {
   }
 }
 
-function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
+function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
       const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
@@ -176,7 +168,7 @@ function updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion
       for (const { mesh, raycast } of piece.meshes) {
         mesh.raycast = pickable ? raycast : noRaycast
       }
-      piece.targetOpacity = pickable ? opacityFor(piece, framedRegion, framedPart) : 0
+      piece.targetOpacity = pickable ? (piece.part.kind === 'fascia' ? 0.55 : 1) : 0
     }
   }
 
@@ -346,9 +338,11 @@ export default function ModelView({
     const hover = input?.region ?? null
     const tint = framedRegion ?? hover
     if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
-    if (selectionChanged || hover !== previous?.hover) updateOutline(built, framedPart, hover, showFascia)
+    if (selectionChanged || hover !== previous?.hover) {
+      updateOutline(built, framedPart, framedPart === null ? tint : null, showFascia)
+    }
     if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = hover ? 3 : 6
+      const thickness = framedPart !== null ? 9 : framedRegion ? 7 : 4
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
     }
@@ -361,7 +355,7 @@ export default function ModelView({
     }
 
     const instant = syncMaterials.current || reduced
-    moving.current = updateModel(built, framedRegion, framedPart, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
+    moving.current = updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
     visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover }
     syncMaterials.current = false
   })
