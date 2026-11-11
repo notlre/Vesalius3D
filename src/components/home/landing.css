@@ -78,47 +78,15 @@
   line-height: 1.55;
 }
 .landing-hero .landing-kicker { font-size: .8125rem; }
-.landing-hero .landing-action { font-size: .9375rem; }
 .landing-copy {
   max-width: 42ch;
   margin-block: 1rem 1.5rem;
   color: var(--landing-muted);
 }
 
-.landing-action {
-  min-height: 44px;
-  max-width: 100%;
-  gap: .7rem;
-  padding-inline: 1.2rem;
-  border: 0;
-  background: color-mix(in srgb, var(--landing-gold) 12%, transparent);
-  color: var(--landing-ink);
-  white-space: normal;
-  text-transform: none;
-  letter-spacing: normal;
-  line-height: 1.15;
-  transition: color 170ms, background-color 170ms, transform 170ms;
-}
-
-.landing-action > span {
-  flex: none;
-  width: 1.3rem;
-  height: 1.3rem;
-  border: 0;
-  background: transparent;
-  color: var(--landing-gold);
-  transition: transform 170ms;
-}
-
-.landing-action:is(:hover, :focus-visible) {
-  background: var(--landing-gold);
-  color: var(--landing-bg);
-  opacity: 1;
-}
-
-.landing-action:is(:hover, :focus-visible) > span { color: inherit; transform: translateX(3px); }
-@media (prefers-reduced-motion: no-preference) {
-  .landing-action:active { transform: scale(.98); transition-duration: 0s; }
+.landing .landing-action {
+  --ink: var(--landing-ink);
+  --line: var(--landing-line);
 }
 
 .landing-art { position: relative; isolation: isolate; }
