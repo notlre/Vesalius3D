@@ -1,0 +1,114 @@
+import { validateRequest } from './_lib/validate.js'
+import { reserveRequest } from './_lib/limits.js'
+import { embed, gemini, ServiceError, TEXT_MODEL } from './_lib/gemini.js'
+import { loadKnowledge, retrieve } from './_lib/retrieve.js'
+import { makePrompt, NOT_COVERED, validateAnswer } from './_lib/prompt.js'
+import { answerPrefix, geminiEvents } from './_lib/stream.js'
+import { partById } from './_lib/catalog.js'
+
+const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
+const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
+const fixedReply = (answer) => new Response(encode({ type: 'result', value: { answer, sources: [], focus: null } }), { headers })
+const schema = {
+  type: 'OBJECT',
+  properties: {
+    medical: { type: 'BOOLEAN' },
+    answer: { type: 'STRING' },
+    citations: { type: 'ARRAY', items: { type: 'INTEGER' } },
+    focus: { type: 'INTEGER', description: 'Cited excerpt number to show, or 0 for no viewer action.' },
+  },
+  required: ['medical', 'answer', 'citations', 'focus'], propertyOrdering: ['medical', 'answer', 'citations', 'focus'],
+}
+
+export async function handleChat(request) {
+  if (request.method !== 'POST') return Response.json({ error: 'Use POST.' }, { status: 405, headers: { Allow: 'POST' } })
+  let release
+  const controller = new AbortController()
+  const signal = AbortSignal.any([controller.signal, request.signal, AbortSignal.timeout(55000)])
+  const finish = async () => {
+    const current = release
+    release = null
+    if (current) await current().catch(() => console.error('chat: quota lease release failed'))
+  }
+  try {
+    if (process.env.CHAT_ENABLED === 'false') throw new ServiceError('Chat is temporarily paused.')
+    const origin = request.headers.get('origin')
+    if (origin && origin !== new URL(request.url).origin) throw new ServiceError('Invalid request origin.', 403)
+    const { messages, context } = await validateRequest(request)
+    const kb = await loadKnowledge()
+    release = await reserveRequest(request)
+    const question = messages.at(-1).content
+    const selected = context.partId == null ? null : partById(context.system, context.partId)
+    // Only add viewer context to referring questions, so unrelated questions cannot inherit anatomy relevance.
+    const referring = /\b(this|that|it|these|those|selected|left one|right one)\b/i.test(question)
+    const previous = messages.filter(({ role }) => role === 'user').at(-2)?.content
+    const query = [question, referring ? selected?.label ?? previous ?? context.region : ''].filter(Boolean).join(' | ')
+    const vector = await embed(query, signal)
+    const matches = retrieve(kb, vector, { system: context.system, question, side: referring ? selected?.side : undefined })
+    if (!matches.length) {
+      await finish()
+      return fixedReply(NOT_COVERED)
+    }
+    const upstream = await gemini('streamGenerateContent', {
+      systemInstruction: { parts: [{ text: makePrompt(matches, context) }] },
+      contents: messages.map(({ role, content }) => ({
+        role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }],
+      })),
+      generationConfig: { temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema },
+    }, { model: process.env.GEMINI_MODEL || TEXT_MODEL, signal, stream: true })
+
+    const stream = new ReadableStream({
+      async start(output) {
+        let raw = ''
+        let visible = ''
+        let complete = false
+        try {
+          for await (const event of geminiEvents(upstream.body)) {
+            if (signal.aborted) throw new Error('Request ended')
+            const candidate = event.candidates?.[0]
+            if (candidate?.finishReason && candidate.finishReason !== 'STOP') throw new Error('Incomplete answer')
+            for (const part of candidate?.content?.parts ?? []) {
+              if (!part.thought) raw += part.text ?? ''
+            }
+            if (raw.length > 20000) throw new Error('Answer too large')
+            const next = answerPrefix(raw)
+            if (/^\s*\{\s*"medical"\s*:\s*false\b/.test(raw) && next.startsWith(visible) && next.length > visible.length) {
+              output.enqueue(encode({ type: 'text', value: next.slice(visible.length) }))
+              visible = next
+            }
+            complete ||= candidate?.finishReason === 'STOP'
+          }
+          if (!complete) throw new Error('Incomplete stream')
+          const result = validateAnswer(JSON.parse(raw), matches)
+          // Viewer actions require an explicit location request, even if the model requests a focus.
+          if (!/\b(where|show|locate|find|see|point)\b/i.test(question)) result.focus = null
+          if (result.focus?.partId != null && !/\b(left|right)\b/i.test(result.answer)) {
+            const focused = partById(result.focus.system, result.focus.partId)
+            if (['left', 'right'].includes(focused.side)) result.answer += ` Showing ${focused.label}.`
+          }
+          output.enqueue(encode({ type: 'result', value: result }))
+        } catch {
+          controller.abort()
+          if (!request.signal.aborted) {
+            try { output.enqueue(encode({ type: 'error', value: 'The answer could not be completed. Please try again.' })) } catch { /* Reader closed. */ }
+          }
+          console.error('chat: generation failed')
+        } finally {
+          await finish()
+          try { output.close() } catch { /* Reader closed. */ }
+        }
+      },
+      cancel() { controller.abort(); return finish() },
+    })
+    return new Response(stream, { headers })
+  } catch (error) {
+    controller.abort()
+    await finish()
+    const status = error instanceof ServiceError ? error.status : 503
+    const message = error instanceof ServiceError ? error.message : 'Chat is temporarily unavailable. Please try again.'
+    console.error(`chat: request failed (${status})`)
+    return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store', ...(status === 429 ? { 'Retry-After': '60' } : {}) } })
+  }
+}
+
+export default { fetch: handleChat }

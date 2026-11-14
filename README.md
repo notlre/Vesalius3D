@@ -102,6 +102,56 @@ npm run dev -- --force
 
 **"Unsupported engine" warning:** your Node version is too old. Install Node 24 (or run `nvm use`).
 
+## Ask Vesalius development
+
+The chat endpoint runs through Vercel. Put these server-only values in
+`.env.local` and the Vercel Development, Preview, and Production environments.
+
+```dotenv
+GEMINI_API_KEY=...
+UPSTASH_REDIS_REST_URL=...
+UPSTASH_REDIS_REST_TOKEN=...
+```
+
+Run `npx vercel@latest dev` to serve the frontend and `/api/chat` together.
+Plain `npm run dev` serves the frontend only. The verified default text model
+is `gemini-3.1-flash-lite`; `GEMINI_MODEL` can override it. The embedding model
+is `gemini-embedding-001` with 768 dimensions.
+
+```powershell
+npm run build:kb -- --dry
+npm run build:kb
+npm run test:chat
+npm run check:retrieval
+```
+
+The dry run makes no API calls. Building the knowledge base embeds changed
+website content and atomically saves progress to `api/_lib/kb.json`. Re-run
+after content edits, then commit the completed generated file. A partial or
+outdated index makes the endpoint unavailable until the build finishes.
+Vercel deployment builds do not call the embedding API.
+
+Sources are the site's own definitions and region descriptions. Reference links
+are background reading, not downloaded textbook content. PDFs are not indexed.
+Chat history stays in page memory. Gemini's unpaid data handling is explained
+inside the chat and on About.
+
+Redis reserves quotas before any provider call, with separate counters per
+Vercel environment. Defaults are 20 attempts per IP per UTC hour, 200 total per
+UTC day, 10 total per minute, and two simultaneous requests. Fixed windows can
+allow bursts around boundaries. Hashed IP counters expire, and failed attempts
+count toward the limits. Requests stop if Redis is unavailable.
+
+Set `CHAT_ENABLED=false` in Vercel and redeploy to pause chat. Free-tier provider
+quotas may stop requests sooner than these application limits. They do not
+guarantee service availability. Prompt rules and relevance checks reduce
+unsupported answers but cannot guarantee factual accuracy or prevent every
+prompt injection.
+
+Before public release, verify Vercel's trusted forwarding headers, test the
+deployed API and SPA refresh routes, and test on a real phone. The chatbot is
+configured for the project's adult college audience.
+
 ## Credits and licence
 
 3D models: source and licence still to be added before launch.

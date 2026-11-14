@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import regionData from '../data/regions.json'
+import { partById } from '../utils/parts'
 
 const SYSTEMS = ['skeletal', 'muscular']
 const REGION_IDS = regionData.regions.map((r) => r.id)
@@ -27,12 +28,15 @@ export function useExploreState() {
 
   const raw = params.get('region')
   const hasRegion = REGION_IDS.includes(raw)
+  const requested = location.state?.chatFocus
+  const focusedPart = requested?.system === system && requested?.region === raw
+    && Number.isInteger(requested.partId) ? partById(system, requested.partId) : null
   // Region shown in the right panel
   const region = hasRegion ? raw : DEFAULT_REGION
   const [selection, setSelection] = useState(() => ({
     key: location.key,
     panelOpen: hasRegion && !location.state?.collapseExplorePanel,
-    part: null,
+    part: focusedPart,
     isolated: false,
     dismissed: Boolean(location.state?.dismissExploreRegion),
   }))
@@ -40,7 +44,7 @@ export function useExploreState() {
     setSelection({
       key: location.key,
       panelOpen: hasRegion && !location.state?.collapseExplorePanel,
-      part: null,
+      part: focusedPart,
       isolated: false,
       dismissed: Boolean(location.state?.dismissExploreRegion),
     })
@@ -92,6 +96,20 @@ export function useExploreState() {
     })
   }, [])
 
+  const focusAnatomy = useCallback((target) => {
+    if (!target || !SYSTEMS.includes(target.system) || !REGION_IDS.includes(target.region)) return
+    const piece = target.partId == null ? null : partById(target.system, target.partId)
+    if (target.partId != null && (!piece || piece.region !== target.region)) return
+    if (piece?.kind === 'fascia') setShowFascia(true)
+    // Carry the full focus through navigation so URL changes cannot clear the selected part.
+    if (target.system !== system || target.region !== raw) {
+      update({ system: target.system, region: target.region }, { state: { chatFocus: target } })
+    } else {
+      setSelection((current) => ({ ...current, panelOpen: true, part: piece, dismissed: false, isolated: false }))
+    }
+    setResetToken((value) => value + 1)
+  }, [system, raw, update])
+
   const toggleFascia = useCallback(() => {
     setShowFascia((current) => !current)
     setSelection((current) => current.part?.kind === 'fascia'
@@ -125,6 +143,7 @@ export function useExploreState() {
     setSystem,
     selectRegion,
     selectPart,
+    focusAnatomy,
     resetView,
   }
 }
