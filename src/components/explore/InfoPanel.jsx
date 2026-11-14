@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
 import skeletalDescriptions from '../../data/skeletalDescriptions.json'
+import muscularDescriptions from '../../data/muscularDescriptions.json'
 import { partsOf } from '../../utils/parts'
+
+const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
 
 function AskVesalius({ system }) {
   const [open, setOpen] = useState(false)
@@ -63,10 +66,9 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
   const selectedRow = useRef(null)
   const selectedId = part?.id
   const text = regionData.regions.find((r) => r.id === region)[system]
-  const description = system === 'skeletal' && part
-    ? skeletalDescriptions.parts[part.structure]
-    : null
-  const source = description && skeletalDescriptions.sources[description.source]
+  const content = descriptions[system]
+  const description = part ? content.parts[part.structure] : null
+  const source = description && content.sources[description.source]
   const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
   const shown = q ? all.filter(({ id, label }) => id === selectedId || label.toLowerCase().includes(q)) : all
