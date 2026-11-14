@@ -86,6 +86,17 @@ export default function About() {
               <p>
                 Vesalius3D does not provide medical advice, diagnosis, or a substitute for clinical training.
               </p>
+              <p>
+                Ask Vesalius is an anatomy study helper for adults. It retrieves this site's descriptions and can give
+                incomplete or incorrect answers. Reference links identify background reading; linked pages are not
+                automatically included in its knowledge base.
+              </p>
+              <p>
+                Questions, recent conversation context, and the selected anatomy are sent to Google's Gemini API.
+                Its unpaid service may use inputs and responses to improve Google products and may involve human review.
+                Avoid personal or sensitive information. Vesalius3D keeps chat history in memory until you clear it
+                or leave the page. Temporary usage counters, including a hashed network identifier, help limit abuse.
+              </p>
             </Reveal>
           </div>
           <Reveal as="aside" once distance={16} delay={160} className="about-credit-note" aria-labelledby="credits-title">

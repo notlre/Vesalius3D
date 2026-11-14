@@ -1,4 +1,4 @@
-import index from '../data/parts.index.json'
+import index from '../data/parts.index.json' with { type: 'json' }
 
 const catalog = Object.fromEntries(Object.entries(index).map(([system, parts]) => {
   const names = new Map()

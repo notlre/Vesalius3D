@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/chat.js": {
+      "maxDuration": 60,
+      "includeFiles": "api/_lib/kb.json"
+    }
+  },
+  "rewrites": [
+    { "source": "/((?!api(?:/|$)|@|src(?:/|$)|node_modules(?:/|$)|.*\\.[^/]+$).*)", "destination": "/index.html" }
+  ]
+}

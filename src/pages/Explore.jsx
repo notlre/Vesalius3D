@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
+import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
 import RegionList from '../components/explore/RegionList'
 import ThemeToggle from '../components/ui/ThemeToggle'
@@ -26,8 +27,10 @@ export default function Explore() {
     setSystem,
     selectRegion,
     selectPart,
+    focusAnatomy,
     resetView,
   } = useExploreState()
+  const chat = useChat({ system, region: hasRegion ? region : null, partId: part?.id ?? null }, focusAnatomy)
 
   // Esc returns the camera to the whole body
   useEffect(() => {
@@ -105,7 +108,7 @@ export default function Explore() {
             {hasRegion && (
               <div className="max-app:pt-5 min-[1100px]:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} />
+                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} />
                 </Suspense>
               </div>
             )}

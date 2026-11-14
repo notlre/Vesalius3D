@@ -10,7 +10,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:kb": "node scripts/build-kb.mjs",
+    "check:retrieval": "node scripts/check-retrieval.mjs",
+    "test:chat": "node tests/chat.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

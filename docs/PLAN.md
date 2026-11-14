@@ -32,6 +32,10 @@ The landing page uses static 2D images (as in the design). Live 3D only runs on 
 - [ ] Phase 5: responsive pass
 - [ ] Phase 6: QA and deploy
 - [ ] v2: explode, part definitions, part list, chatbot, dark theme
+  - Ask Vesalius implementation uses Gemini, a generated JSON embedding index,
+    Redis quotas, streamed answers, citations, and validated viewer focus.
+    See README for setup and checks. Deployment verification and a real-phone
+    check remain release requirements.
 
 ---
 
