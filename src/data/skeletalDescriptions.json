@@ -1,0 +1,617 @@
+{
+  "sources": {
+    "skull": {
+      "title": "OpenStax \u00b7 The Skull",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull"
+    },
+    "spine": {
+      "title": "OpenStax \u00b7 The Vertebral Column",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-3-the-vertebral-column"
+    },
+    "thorax": {
+      "title": "OpenStax \u00b7 The Thoracic Cage",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/7-4-the-thoracic-cage"
+    },
+    "shoulder": {
+      "title": "OpenStax \u00b7 The Pectoral Girdle",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-1-the-pectoral-girdle"
+    },
+    "arm": {
+      "title": "OpenStax \u00b7 Bones of the Upper Limb",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-2-bones-of-the-upper-limb"
+    },
+    "pelvis": {
+      "title": "OpenStax \u00b7 The Pelvic Girdle and Pelvis",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-3-the-pelvic-girdle-and-pelvis"
+    },
+    "leg": {
+      "title": "OpenStax \u00b7 Bones of the Lower Limb",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb"
+    }
+  },
+  "parts": {
+    "Atlas (C1)": {
+      "description": "Ring-shaped first neck vertebra that supports the skull and helps the head nod.",
+      "details": {
+        "Joints": "Meets the occipital condyles above and the axis below.",
+        "Key feature": "Has no vertebral body; its ring surrounds the dens of C2."
+      },
+      "source": "spine"
+    },
+    "Axis (C2)": {
+      "description": "Second neck vertebra whose upward peg, the dens, provides a pivot for head rotation.",
+      "details": {
+        "Key feature": "The dens projects upward into the atlas.",
+        "Movement": "The atlas turns around the dens when the head rotates."
+      },
+      "source": "spine"
+    },
+    "Ethmoid bone": {
+      "description": "Light bone between the eyes that contributes to the nasal cavity, nasal septum, and eye sockets.",
+      "source": "skull"
+    },
+    "Frontal bone": {
+      "description": "Forms the forehead, the roofs of the eye sockets, and part of the front of the skull.",
+      "source": "skull"
+    },
+    "Hyoid bone": {
+      "description": "Small U-shaped neck bone that supports the tongue and anchors muscles used in swallowing.",
+      "details": {
+        "Support": "Suspended by muscles and ligaments rather than forming a joint with another bone."
+      },
+      "source": "skull"
+    },
+    "Incus": {
+      "description": "Middle-ear bone that passes sound vibrations from the malleus to the stapes.",
+      "source": "skull"
+    },
+    "Inferior nasal concha bone": {
+      "description": "Curved bone on the outer nasal wall that helps direct airflow over the nasal lining.",
+      "source": "skull"
+    },
+    "Lacrimal bone": {
+      "description": "Small bone on the inner wall of the eye socket beside the tear drainage pathway.",
+      "source": "skull"
+    },
+    "Malleus": {
+      "description": "Middle-ear bone attached to the eardrum that transmits vibrations to the incus.",
+      "source": "skull"
+    },
+    "Mandible": {
+      "description": "Lower jawbone that carries the lower teeth and moves during chewing and speech.",
+      "details": {
+        "Joints": "Meets the temporal bones at the temporomandibular joints.",
+        "Key features": "The body carries the teeth; the rami rise toward the jaw joints."
+      },
+      "source": "skull"
+    },
+    "Maxilla": {
+      "description": "Upper jawbone that supports the upper teeth and contributes to the hard palate and eye socket.",
+      "details": {
+        "Key features": "Contains the maxillary sinus and forms much of the hard palate.",
+        "Role": "Supports the midface and separates the mouth from the nasal cavity."
+      },
+      "source": "skull"
+    },
+    "Nasal bone": {
+      "description": "Small bone that forms part of the bridge of the nose.",
+      "source": "skull"
+    },
+    "Occipital bone": {
+      "description": "Forms the back and lower skull, surrounding the opening where the spinal cord meets the brain.",
+      "details": {
+        "Key features": "The foramen magnum admits the brainstem; the occipital condyles meet the atlas."
+      },
+      "source": "skull"
+    },
+    "Palatine bone": {
+      "description": "L-shaped bone that forms the rear of the hard palate and parts of the nasal cavity and eye socket.",
+      "source": "skull"
+    },
+    "Parietal bone": {
+      "description": "Broad skull bone that forms part of the roof and upper sides of the braincase.",
+      "source": "skull"
+    },
+    "Sinus of frontal bone": {
+      "description": "Air-filled space within the frontal bone above the eyes that opens into the nasal cavity.",
+      "source": "skull"
+    },
+    "Sinus of sphenoid bone": {
+      "description": "Air-filled space inside the sphenoid bone, deep behind the nasal cavity.",
+      "source": "skull"
+    },
+    "Sphenoid bone": {
+      "description": "Central skull-base bone that links several skull bones and contributes to the eye sockets.",
+      "details": {
+        "Key feature": "The sella turcica houses the pituitary gland."
+      },
+      "source": "skull"
+    },
+    "Stapes": {
+      "description": "Tiny stirrup-shaped middle-ear bone that transmits vibrations to the inner ear at the oval window.",
+      "source": "skull"
+    },
+    "Temporal bone": {
+      "description": "Forms part of the side and base of the skull and houses the hearing and balance organs.",
+      "details": {
+        "Joints": "Its mandibular fossa receives the mandibular condyle at the jaw joint."
+      },
+      "source": "skull"
+    },
+    "Vomer": {
+      "description": "Thin midline bone that forms the lower and rear portions of the bony nasal septum.",
+      "source": "skull"
+    },
+    "Zygomatic bone": {
+      "description": "Cheekbone that shapes the face and forms part of the outer wall of the eye socket.",
+      "source": "skull"
+    },
+    "Body of sternum": {
+      "description": "Long middle portion of the breastbone that helps anchor the rib cage at the front of the chest.",
+      "details": {
+        "Connections": "Receives the costal cartilages of ribs 2\u20137, with rib 2 joining at the manubrial boundary."
+      },
+      "source": "thorax"
+    },
+    "Clavicle": {
+      "description": "Collarbone that connects the sternum to the shoulder blade and braces the shoulder.",
+      "details": {
+        "Joints": "Joins the manubrium medially and the acromion of the scapula laterally."
+      },
+      "source": "shoulder"
+    },
+    "Manubrium of sternum": {
+      "description": "Broad upper portion of the breastbone that joins the clavicles and first rib cartilages.",
+      "source": "thorax"
+    },
+    "Scapula": {
+      "description": "Triangular shoulder blade that provides the shoulder socket and anchors muscles moving the shoulder and arm.",
+      "details": {
+        "Key features": "The glenoid cavity receives the humeral head; the spine, acromion, and coracoid provide attachments."
+      },
+      "source": "shoulder"
+    },
+    "Xiphoid process": {
+      "description": "Small lower tip of the breastbone that provides attachment for the diaphragm and abdominal tissues.",
+      "source": "thorax"
+    },
+    "Coccyx": {
+      "description": "Tailbone at the base of the spine that provides attachment for pelvic floor muscles and ligaments.",
+      "source": "spine"
+    },
+    "Hip bone": {
+      "description": "Large pelvic bone formed by the fused ilium, ischium, and pubis, linking the trunk to the thigh.",
+      "details": {
+        "Joints": "The acetabulum receives the femoral head; the bone also joins the sacrum and the opposite pubis.",
+        "Key features": "The iliac crest forms the upper rim; the ischial tuberosity bears weight while sitting."
+      },
+      "source": "pelvis"
+    },
+    "Sacrum": {
+      "description": "Triangular bone formed by five fused vertebrae that connects the spine to the pelvis.",
+      "details": {
+        "Joints": "Meets L5 above, the coccyx below, and both hip bones at the sacroiliac joints."
+      },
+      "source": "spine"
+    },
+    "Capitate bone": {
+      "description": "Largest wrist bone, located near the center of the wrist and aligned with the third metacarpal.",
+      "source": "arm"
+    },
+    "Hamate bone": {
+      "description": "Wrist bone on the little-finger side with a hook-shaped projection for ligament and muscle attachments.",
+      "source": "arm"
+    },
+    "Humerus": {
+      "description": "Upper-arm bone that connects the shoulder to the elbow and acts as a lever for arm movement.",
+      "details": {
+        "Joints": "Its head meets the scapula; its lower end meets the radius and ulna.",
+        "Key features": "The greater and lesser tubercles provide muscle attachments."
+      },
+      "source": "arm"
+    },
+    "Lunate bone": {
+      "description": "Moon-shaped wrist bone that joins the radius and helps transfer forces from the hand to the forearm.",
+      "source": "arm"
+    },
+    "Pisiform bone": {
+      "description": "Pea-shaped wrist bone within the flexor carpi ulnaris tendon on the little-finger side of the palm.",
+      "source": "arm"
+    },
+    "Radius": {
+      "description": "Forearm bone on the thumb side that rotates around the ulna and carries much of the load from the wrist.",
+      "details": {
+        "Movement": "Rotates around the ulna during pronation and supination.",
+        "Joints": "Meets the humerus, ulna, scaphoid, and lunate."
+      },
+      "source": "arm"
+    },
+    "Scaphoid bone": {
+      "description": "Boat-shaped wrist bone on the thumb side that links the two rows of wrist bones.",
+      "details": {
+        "Position": "Bridges the proximal and distal wrist rows on the thumb side."
+      },
+      "source": "arm"
+    },
+    "Trapezium bone": {
+      "description": "Wrist bone at the base of the thumb that forms the saddle joint used in thumb opposition.",
+      "source": "arm"
+    },
+    "Trapezoid bone": {
+      "description": "Small wrist bone between the scaphoid and second metacarpal that helps stabilize the index-finger base.",
+      "source": "arm"
+    },
+    "Triquetrum bone": {
+      "description": "Three-sided wrist bone on the little-finger side that lies behind the pisiform.",
+      "source": "arm"
+    },
+    "Ulna": {
+      "description": "Forearm bone on the little-finger side whose upper end forms the prominent point of the elbow.",
+      "details": {
+        "Key feature": "The olecranon forms the elbow tip and provides attachment for the triceps tendon.",
+        "Joints": "Meets the humerus and radius; a disc separates it from the wrist bones."
+      },
+      "source": "arm"
+    },
+    "Calcaneus": {
+      "description": "Heel bone that supports the rear of the foot and provides attachment for the Achilles tendon.",
+      "details": {
+        "Connections": "Receives the Achilles tendon at the back and meets the talus and cuboid."
+      },
+      "source": "leg"
+    },
+    "Cuboid bone": {
+      "description": "Outer midfoot bone between the heel and fourth and fifth metatarsals that helps support the lateral arch.",
+      "source": "leg"
+    },
+    "Femur": {
+      "description": "Thighbone that transmits body weight from the hip to the knee and provides leverage for walking.",
+      "details": {
+        "Joints": "Its head fits the acetabulum; its lower end meets the tibia and patella.",
+        "Key features": "The neck joins the head to the shaft; the trochanters anchor hip muscles."
+      },
+      "source": "leg"
+    },
+    "Fibula": {
+      "description": "Slender outer lower-leg bone that anchors muscles and helps stabilize the ankle.",
+      "details": {
+        "Key feature": "Its lateral malleolus forms the outer ankle.",
+        "Role": "Contributes to ankle stability while carrying much less weight than the tibia."
+      },
+      "source": "leg"
+    },
+    "Intermediate cuneiform bone": {
+      "description": "Middle wedge-shaped midfoot bone between the navicular and the second metatarsal.",
+      "source": "leg"
+    },
+    "Lateral cuneiform bone": {
+      "description": "Outer cuneiform bone that connects the navicular to the third metatarsal and helps support the foot arches.",
+      "source": "leg"
+    },
+    "Medial cuneiform bone": {
+      "description": "Inner cuneiform bone that joins the navicular to the first metatarsal and supports the medial foot arch.",
+      "source": "leg"
+    },
+    "Navicular bone": {
+      "description": "Boat-shaped inner midfoot bone between the talus and cuneiforms that helps maintain the medial arch.",
+      "source": "leg"
+    },
+    "Patella": {
+      "description": "Kneecap within the quadriceps tendon that protects the front of the knee and improves leverage during knee extension.",
+      "details": {
+        "Connections": "Links the quadriceps tendon above to the patellar ligament below.",
+        "Movement": "Glides within the groove on the front of the femur as the knee bends."
+      },
+      "source": "leg"
+    },
+    "Sesamoid bones of foot": {
+      "description": "Small bones embedded in tendons beneath the big-toe joint that help distribute pressure and guide tendon movement.",
+      "source": "leg"
+    },
+    "Talus": {
+      "description": "Ankle bone between the lower leg and heel that transfers body weight into the foot.",
+      "details": {
+        "Joints": "Meets the tibia and fibula above, the calcaneus below, and the navicular in front."
+      },
+      "source": "leg"
+    },
+    "Tibia": {
+      "description": "Large inner shinbone that carries most of the lower-leg load and forms parts of the knee and ankle.",
+      "details": {
+        "Key features": "The tibial tuberosity anchors the patellar ligament; the medial malleolus forms the inner ankle."
+      },
+      "source": "leg"
+    },
+    "Vertebra C3": {
+      "description": "Neck vertebra C3 supports the head and contributes to neck movement and the spinal canal.",
+      "source": "spine"
+    },
+    "Vertebra C4": {
+      "description": "Neck vertebra C4 supports the head and contributes to neck movement and the spinal canal.",
+      "source": "spine"
+    },
+    "Vertebra C5": {
+      "description": "Neck vertebra C5 supports the head and contributes to neck movement and the spinal canal.",
+      "source": "spine"
+    },
+    "Vertebra C6": {
+      "description": "Neck vertebra C6 supports the head and contributes to neck movement and the spinal canal.",
+      "source": "spine"
+    },
+    "Vertebra C7": {
+      "description": "Lowest neck vertebra, C7, marks the transition to the thoracic spine and usually has a prominent rear projection.",
+      "source": "spine"
+    },
+    "Vertebra T1": {
+      "description": "Thoracic vertebra T1 lies in the upper or middle back and articulates with the 1st pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T2": {
+      "description": "Thoracic vertebra T2 lies in the upper or middle back and articulates with the 2nd pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T3": {
+      "description": "Thoracic vertebra T3 lies in the upper or middle back and articulates with the 3rd pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T4": {
+      "description": "Thoracic vertebra T4 lies in the upper or middle back and articulates with the 4th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T5": {
+      "description": "Thoracic vertebra T5 lies in the upper or middle back and articulates with the 5th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T6": {
+      "description": "Thoracic vertebra T6 lies in the upper or middle back and articulates with the 6th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T7": {
+      "description": "Thoracic vertebra T7 lies in the upper or middle back and articulates with the 7th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T8": {
+      "description": "Thoracic vertebra T8 lies in the upper or middle back and articulates with the 8th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T9": {
+      "description": "Thoracic vertebra T9 lies in the upper or middle back and articulates with the 9th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T10": {
+      "description": "Thoracic vertebra T10 lies in the upper or middle back and articulates with the 10th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T11": {
+      "description": "Thoracic vertebra T11 lies in the upper or middle back and articulates with the 11th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra T12": {
+      "description": "Thoracic vertebra T12 lies in the upper or middle back and articulates with the 12th pair of ribs.",
+      "source": "spine"
+    },
+    "Vertebra L1": {
+      "description": "Lumbar vertebra L1 is a large lower-back vertebra that bears trunk weight and allows bending.",
+      "source": "spine"
+    },
+    "Vertebra L2": {
+      "description": "Lumbar vertebra L2 is a large lower-back vertebra that bears trunk weight and allows bending.",
+      "source": "spine"
+    },
+    "Vertebra L3": {
+      "description": "Lumbar vertebra L3 is a large lower-back vertebra that bears trunk weight and allows bending.",
+      "source": "spine"
+    },
+    "Vertebra L4": {
+      "description": "Lumbar vertebra L4 is a large lower-back vertebra that bears trunk weight and allows bending.",
+      "source": "spine"
+    },
+    "Vertebra L5": {
+      "description": "Lumbar vertebra L5 is a large lower-back vertebra that bears trunk weight and allows bending.",
+      "details": {
+        "Position": "L5 is the lowest lumbar vertebra and meets the sacrum at the lumbosacral junction."
+      },
+      "source": "spine"
+    },
+    "First rib": {
+      "description": "Rib 1 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Second rib": {
+      "description": "Rib 2 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Third rib": {
+      "description": "Rib 3 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Fourth rib": {
+      "description": "Rib 4 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Fifth rib": {
+      "description": "Rib 5 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Sixth rib": {
+      "description": "Rib 6 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Seventh rib": {
+      "description": "Rib 7 is a true rib that connects to the sternum through its own costal cartilage.",
+      "source": "thorax"
+    },
+    "Eighth rib": {
+      "description": "Rib 8 is a false rib whose cartilage joins the cartilage above, connecting indirectly to the sternum.",
+      "source": "thorax"
+    },
+    "Ninth rib": {
+      "description": "Rib 9 is a false rib whose cartilage joins the cartilage above, connecting indirectly to the sternum.",
+      "source": "thorax"
+    },
+    "Tenth rib": {
+      "description": "Rib 10 is a false rib whose cartilage joins the cartilage above, connecting indirectly to the sternum.",
+      "source": "thorax"
+    },
+    "Eleventh rib": {
+      "description": "Rib 11 is a floating rib attached to the spine at the back, with no attachment to the sternum.",
+      "source": "thorax"
+    },
+    "Twelfth rib": {
+      "description": "Rib 12 is a floating rib attached to the spine at the back, with no attachment to the sternum.",
+      "source": "thorax"
+    },
+    "First metacarpal bone": {
+      "description": "Palm bone at the base of the thumb that links the wrist to the digit.",
+      "source": "arm"
+    },
+    "First metatarsal bone": {
+      "description": "Long forefoot bone behind the big toe that helps support the foot during standing and walking.",
+      "source": "leg"
+    },
+    "Proximal phalanx of first finger of hand": {
+      "description": "Base bone of the thumb that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Distal phalanx of first finger of hand": {
+      "description": "Tip bone of the thumb that supports the fingertip and nail.",
+      "source": "arm"
+    },
+    "Proximal phalanx of first finger of foot": {
+      "description": "Base bone of the big toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Distal phalanx of first finger of foot": {
+      "description": "Tip bone of the big toe that supports the toe tip during balance and push-off.",
+      "source": "leg"
+    },
+    "Second metacarpal bone": {
+      "description": "Palm bone at the base of the index finger that links the wrist to the digit.",
+      "source": "arm"
+    },
+    "Second metatarsal bone": {
+      "description": "Long forefoot bone behind the second toe that helps support the foot during standing and walking.",
+      "source": "leg"
+    },
+    "Proximal phalanx of second finger of hand": {
+      "description": "Base bone of the index finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Middle phalanx of second finger of hand": {
+      "description": "Middle bone of the index finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Distal phalanx of second finger of hand": {
+      "description": "Tip bone of the index finger that supports the fingertip and nail.",
+      "source": "arm"
+    },
+    "Proximal phalanx of second finger of foot": {
+      "description": "Base bone of the second toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Middle phalanx of second finger of foot": {
+      "description": "Middle bone of the second toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Distal phalanx of second finger of foot": {
+      "description": "Tip bone of the second toe that supports the toe tip during balance and push-off.",
+      "source": "leg"
+    },
+    "Third metacarpal bone": {
+      "description": "Palm bone at the base of the middle finger that links the wrist to the digit.",
+      "source": "arm"
+    },
+    "Third metatarsal bone": {
+      "description": "Long forefoot bone behind the third toe that helps support the foot during standing and walking.",
+      "source": "leg"
+    },
+    "Proximal phalanx of third finger of hand": {
+      "description": "Base bone of the middle finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Middle phalanx of third finger of hand": {
+      "description": "Middle bone of the middle finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Distal phalanx of third finger of hand": {
+      "description": "Tip bone of the middle finger that supports the fingertip and nail.",
+      "source": "arm"
+    },
+    "Proximal phalanx of third finger of foot": {
+      "description": "Base bone of the third toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Middle phalanx of third finger of foot": {
+      "description": "Middle bone of the third toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Distal phalanx of third finger of foot": {
+      "description": "Tip bone of the third toe that supports the toe tip during balance and push-off.",
+      "source": "leg"
+    },
+    "Fourth metacarpal bone": {
+      "description": "Palm bone at the base of the ring finger that links the wrist to the digit.",
+      "source": "arm"
+    },
+    "Fourth metatarsal bone": {
+      "description": "Long forefoot bone behind the fourth toe that helps support the foot during standing and walking.",
+      "source": "leg"
+    },
+    "Proximal phalanx of fourth finger of hand": {
+      "description": "Base bone of the ring finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Middle phalanx of fourth finger of hand": {
+      "description": "Middle bone of the ring finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Distal phalanx of fourth finger of hand": {
+      "description": "Tip bone of the ring finger that supports the fingertip and nail.",
+      "source": "arm"
+    },
+    "Proximal phalanx of fourth finger of foot": {
+      "description": "Base bone of the fourth toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Middle phalanx of fourth finger of foot": {
+      "description": "Middle bone of the fourth toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Distal phalanx of fourth finger of foot": {
+      "description": "Tip bone of the fourth toe that supports the toe tip during balance and push-off.",
+      "source": "leg"
+    },
+    "Fifth metacarpal bone": {
+      "description": "Palm bone at the base of the little finger that links the wrist to the digit.",
+      "source": "arm"
+    },
+    "Fifth metatarsal bone": {
+      "description": "Long forefoot bone behind the little toe that helps support the foot during standing and walking.",
+      "source": "leg"
+    },
+    "Proximal phalanx of fifth finger of hand": {
+      "description": "Base bone of the little finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Middle phalanx of fifth finger of hand": {
+      "description": "Middle bone of the little finger that allows the digit to bend.",
+      "source": "arm"
+    },
+    "Distal phalanx of fifth finger of hand": {
+      "description": "Tip bone of the little finger that supports the fingertip and nail.",
+      "source": "arm"
+    },
+    "Proximal phalanx of fifth finger of foot": {
+      "description": "Base bone of the little toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Middle phalanx of fifth finger of foot": {
+      "description": "Middle bone of the little toe that allows the digit to bend.",
+      "source": "leg"
+    },
+    "Distal phalanx of fifth finger of foot": {
+      "description": "Tip bone of the little toe that supports the toe tip during balance and push-off.",
+      "source": "leg"
+    }
+  }
+}

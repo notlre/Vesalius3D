@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
+import skeletalDescriptions from '../../data/skeletalDescriptions.json'
+import muscularDescriptions from '../../data/muscularDescriptions.json'
 import { partsOf } from '../../utils/parts'
+
+const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
 
 function AskVesalius({ system }) {
   const [open, setOpen] = useState(false)
@@ -62,6 +66,9 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
   const selectedRow = useRef(null)
   const selectedId = part?.id
   const text = regionData.regions.find((r) => r.id === region)[system]
+  const content = descriptions[system]
+  const description = part ? content.parts[part.structure] : null
+  const source = description && content.sources[description.source]
   const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
   const shown = q ? all.filter(({ id, label }) => id === selectedId || label.toLowerCase().includes(q)) : all
@@ -108,23 +115,58 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         />
       </div>
 
-      <div className="viewer-scrollbar mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
-        <h2 className="m-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
-          {text.label}
-        </h2>
-        <p className="mb-0 mt-3 font-sans text-sm leading-[1.5] text-mut">
-          {text.description}
-        </p>
-        <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
-          {system === 'skeletal' ? 'Muscles acting here' : 'What they do'}
-        </p>
-        <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
-        <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
-          Worth knowing
-        </p>
-        <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
-          {text.facts.map((fact) => <li key={fact}>{fact}</li>)}
-        </ul>
+      <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
+        {text.label}
+      </h2>
+
+      <div key={selectedId ?? 'region'} className="viewer-scrollbar mt-5 min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
+        {part ? (
+          <section aria-labelledby="selected-part-heading">
+            <p className="m-0 font-sans text-xs uppercase tracking-wide text-acc">Selected part</p>
+            <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-semibold leading-snug text-ink">
+              {part.label}
+            </h3>
+            <p className="mb-0 mt-3 font-sans text-sm leading-[1.5] text-mut">
+              {description?.description ?? 'A description for this part is being prepared.'}
+            </p>
+            {description?.details && (
+              <dl className="mb-0 mt-4 space-y-3 font-sans text-sm leading-[1.5]">
+                {Object.entries(description.details).map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="font-medium text-ink">{label}</dt>
+                    <dd className="m-0 mt-1 text-mut">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {source && (
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-block font-sans text-xs text-mut underline underline-offset-2 hover:text-ink"
+              >
+                {source.title}
+              </a>
+            )}
+          </section>
+        ) : (
+          <>
+            <p className="m-0 font-sans text-sm leading-[1.5] text-mut">
+              {text.description}
+            </p>
+            <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+              {system === 'skeletal' ? 'Muscles acting here' : 'What they do'}
+            </p>
+            <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
+            <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+              Worth knowing
+            </p>
+            <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
+              {text.facts.map((fact) => <li key={fact}>{fact}</li>)}
+            </ul>
+          </>
+        )}
       </div>
 
       <div className="mt-6 flex items-baseline justify-between">

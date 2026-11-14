@@ -88,7 +88,7 @@ export function useExploreState() {
   const selectPart = useCallback((piece) => {
     setSelection((current) => {
       const part = current.part?.id === piece?.id ? null : piece
-      return { ...current, panelOpen: part !== null, part, dismissed: false }
+      return { ...current, panelOpen: true, part, dismissed: false }
     })
   }, [])
 

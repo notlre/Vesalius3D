@@ -1,0 +1,1402 @@
+{
+  "sources": {
+    "head": {
+      "title": "UAMS · Head and Neck Muscles",
+      "url": "https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-head-and-neck/"
+    },
+    "back": {
+      "title": "UAMS · Back Muscles",
+      "url": "https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-back-region/"
+    },
+    "trunk": {
+      "title": "OpenStax · Abdominal Wall and Thorax",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax"
+    },
+    "upper": {
+      "title": "UAMS · Upper Limb Muscles",
+      "url": "https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-upper-limb/"
+    },
+    "lower": {
+      "title": "UAMS · Lower Limb Muscles",
+      "url": "https://medicine.uams.edu/neuroscience/education/medical-school-courses/human-structure-module/anatomy-tables/muscle-tables/muscles-of-the-lower-limb/"
+    },
+    "larynx": {
+      "title": "StatPearls · Laryngeal Muscles",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK545265/"
+    },
+    "fascia": {
+      "title": "StatPearls · Fascia Layers",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK526038/"
+    },
+    "foot-fascia": {
+      "title": "StatPearls · Foot Fascia",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK526043/"
+    },
+    "wrist-fascia": {
+      "title": "StatPearls · Wrist Flexor Retinaculum",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK545198/"
+    },
+    "upper-fascia": {
+      "title": "Upper Limb Deep Fascia · Anatomy and Histology",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13578567/"
+    }
+  },
+  "parts": {
+    "Anterior belly of digastric muscle": {
+      "description": "Front digastric portion that raises the hyoid and helps lower the jaw.",
+      "source": "head"
+    },
+    "Ary-epiglottic part of oblique arytenoid muscle": {
+      "description": "Laryngeal fibers that narrow the laryngeal entrance during swallowing.",
+      "source": "larynx"
+    },
+    "Bucinator": {
+      "description": "Cheek muscle, commonly spelled buccinator, that presses food toward the teeth during chewing.",
+      "source": "head"
+    },
+    "Common tendinous ring": {
+      "description": "Fibrous ring at the rear of the eye socket anchoring the four rectus eye muscles.",
+      "source": "head"
+    },
+    "Corrugator supercilii": {
+      "description": "Eyebrow muscle that draws the brows inward and downward during frowning.",
+      "source": "head"
+    },
+    "Deep part of masseter": {
+      "description": "Deep jaw-muscle layer that elevates and stabilizes the mandible during chewing.",
+      "details": {
+        "Attachments": "Runs from the zygomatic arch to the upper outer mandibular ramus.",
+        "Role": "Works with the superficial layer to close and stabilize the jaw."
+      },
+      "source": "head"
+    },
+    "Depressor anguli oris": {
+      "description": "Facial muscle that pulls the mouth corner downward.",
+      "source": "head"
+    },
+    "Depressor labii inferioris": {
+      "description": "Facial muscle that lowers and turns out the lower lip.",
+      "source": "head"
+    },
+    "Depressor septi nasi": {
+      "description": "Small muscle beneath the nose that draws the nasal septum downward.",
+      "source": "head"
+    },
+    "Epicranial aponeurosis": {
+      "description": "Broad tendon sheet connecting the frontal and occipital scalp muscles.",
+      "source": "head"
+    },
+    "External part of thyro-arytenoid muscle": {
+      "description": "Outer thyroarytenoid portion that helps shorten and relax the vocal folds.",
+      "source": "larynx"
+    },
+    "Frontalis muscle": {
+      "description": "Forehead muscle that raises the eyebrows and produces horizontal forehead wrinkles.",
+      "source": "head"
+    },
+    "Genioglossus muscle": {
+      "description": "Fan-shaped muscle that protrudes the tongue and depresses its central portion.",
+      "source": "head"
+    },
+    "Geniohyoid muscle": {
+      "description": "Muscle above the mylohyoid that draws the hyoid forward and upward during swallowing.",
+      "source": "head"
+    },
+    "Hyoglossus muscle": {
+      "description": "Thin muscle from the hyoid to the tongue that helps depress the tongue.",
+      "source": "head"
+    },
+    "Iliocostalis colli muscle": {
+      "description": "Cervical iliocostalis portion that extends and laterally bends the neck.",
+      "source": "back"
+    },
+    "Inferior head of lateral pterygoid muscle": {
+      "description": "Lower chewing-muscle portion that advances the jaw and assists jaw opening.",
+      "source": "head"
+    },
+    "Inferior oblique muscle": {
+      "description": "Eye muscle that elevates the adducted eye and rotates its upper pole outward.",
+      "source": "head"
+    },
+    "Inferior pharyngeal constrictor": {
+      "description": "Lower throat muscle that compresses the pharynx to propel swallowed material toward the esophagus.",
+      "source": "head"
+    },
+    "Inferior rectus muscle": {
+      "description": "Eye muscle that mainly lowers the eye and also helps turn it inward.",
+      "source": "head"
+    },
+    "Intermediate tendon of digastric muscle": {
+      "description": "Tendon joining the digastric bellies, held near the hyoid by a fibrous sling.",
+      "source": "fascia"
+    },
+    "Interspinales colli muscles": {
+      "description": "Small muscles between adjacent cervical spinous processes that extend and stabilize the neck.",
+      "source": "back"
+    },
+    "Lateral crico-arytenoid muscle": {
+      "description": "Laryngeal muscle that rotates the arytenoid cartilage to bring the vocal folds together.",
+      "source": "larynx"
+    },
+    "Lateral rectus muscle": {
+      "description": "Eye muscle that turns the eye outward, away from the nose.",
+      "source": "head"
+    },
+    "Levator anguli oris": {
+      "description": "Facial muscle that lifts the mouth corner.",
+      "source": "head"
+    },
+    "Levator labii superioris": {
+      "description": "Facial muscle that raises the upper lip.",
+      "source": "head"
+    },
+    "Levator nasolabialis": {
+      "description": "Muscle beside the nose that raises the upper lip and helps widen the nostril.",
+      "source": "head"
+    },
+    "Levator palpebrae superioris": {
+      "description": "Muscle in the upper eye socket that lifts the upper eyelid.",
+      "source": "head"
+    },
+    "Longissimus capitis muscle": {
+      "description": "Posterior neck muscle that extends the head and turns it toward the same side.",
+      "source": "back"
+    },
+    "Longissimus colli muscle": {
+      "description": "Cervical longissimus portion that extends and laterally bends the neck.",
+      "source": "back"
+    },
+    "Longus capitis muscle": {
+      "description": "Deep anterior neck muscle that flexes the head at the upper cervical spine.",
+      "source": "head"
+    },
+    "Longus colli muscle": {
+      "description": "Deep muscle along the anterior cervical spine that flexes and stabilizes the neck.",
+      "source": "head"
+    },
+    "Masseteric fascia": {
+      "description": "Connective-tissue covering over the masseter on the side of the jaw.",
+      "source": "fascia"
+    },
+    "Medial pterygoid muscle": {
+      "description": "Deep chewing muscle that raises the jaw and helps move it forward and sideways.",
+      "source": "head"
+    },
+    "Medial rectus muscle": {
+      "description": "Eye muscle that turns the eye inward toward the nose.",
+      "source": "head"
+    },
+    "Mentalis muscle": {
+      "description": "Chin muscle that raises and protrudes the lower lip and wrinkles the chin skin.",
+      "source": "head"
+    },
+    "Middle pharyngeal constrictor": {
+      "description": "Middle throat muscle that compresses the pharynx during swallowing.",
+      "source": "head"
+    },
+    "Multifidus colli muscle": {
+      "description": "Deep cervical muscle bundles that stabilize vertebrae and assist neck extension and rotation.",
+      "source": "back"
+    },
+    "Mylohyoid muscle": {
+      "description": "Broad mouth-floor muscle that raises the hyoid and tongue during swallowing.",
+      "source": "head"
+    },
+    "Nasalis muscle": {
+      "description": "Nasal muscle whose different fibers compress or widen the nostrils.",
+      "source": "head"
+    },
+    "Oblique part of cricothyroid muscle": {
+      "description": "Oblique laryngeal fibers that help tilt the thyroid cartilage and tense the vocal folds.",
+      "source": "larynx"
+    },
+    "Obliquus inferior capitis muscle": {
+      "description": "Deep upper-neck muscle that rotates the atlas and head toward the same side.",
+      "source": "head"
+    },
+    "Obliquus superior capitis muscle": {
+      "description": "Deep muscle between atlas and skull that extends and laterally bends the head.",
+      "source": "head"
+    },
+    "Occipitalis muscle": {
+      "description": "Posterior scalp muscle that draws the scalp backward.",
+      "source": "head"
+    },
+    "Omohyoid muscle": {
+      "description": "Two-bellied neck muscle that depresses and stabilizes the hyoid.",
+      "source": "head"
+    },
+    "Orbicularis oris muscle": {
+      "description": "Muscle surrounding the mouth that closes and purses the lips.",
+      "source": "head"
+    },
+    "Orbital part of orbicularis oculi": {
+      "description": "Outer portion of orbicularis oculi used for forceful eye closure.",
+      "source": "head"
+    },
+    "Palatopharyngeus muscle": {
+      "description": "Muscle of the soft palate and throat that raises the pharynx during swallowing.",
+      "source": "head"
+    },
+    "Palpebral part of orbicularis oculi": {
+      "description": "Eyelid portion of orbicularis oculi used in gentle blinking.",
+      "source": "head"
+    },
+    "Platysma": {
+      "description": "Thin superficial neck muscle that tenses neck skin and helps depress the lower jaw and lip.",
+      "source": "head"
+    },
+    "Posterior belly of digastric muscle": {
+      "description": "Rear digastric portion that raises and draws the hyoid backward.",
+      "source": "head"
+    },
+    "Posterior crico-arytenoid muscle": {
+      "description": "Laryngeal muscle that opens the space between the vocal folds for breathing.",
+      "source": "larynx"
+    },
+    "Procerus muscle": {
+      "description": "Muscle over the nasal bridge that lowers the inner eyebrows and wrinkles the bridge.",
+      "source": "head"
+    },
+    "Rectus anterior capitis muscle": {
+      "description": "Small deep anterior upper-neck muscle that helps flex and stabilize the head.",
+      "source": "head"
+    },
+    "Rectus lateralis capitis muscle": {
+      "description": "Muscle between atlas and skull that steadies and laterally bends the head.",
+      "source": "head"
+    },
+    "Rectus posterior major capitis muscle": {
+      "description": "Deep muscle from axis to skull that extends and rotates the head toward the same side.",
+      "source": "head"
+    },
+    "Rectus posterior minor capitis muscle": {
+      "description": "Deep muscle from atlas to skull that extends and stabilizes the head.",
+      "source": "head"
+    },
+    "Risorius muscle": {
+      "description": "Facial muscle that draws the mouth corner sideways.",
+      "source": "head"
+    },
+    "Scalenus anterior muscle": {
+      "description": "Lateral neck muscle that bends the neck and can raise the first rib during inspiration.",
+      "source": "head"
+    },
+    "Scalenus medius muscle": {
+      "description": "Lateral neck muscle that bends the neck and helps raise the first rib.",
+      "source": "head"
+    },
+    "Scalenus posterior muscle": {
+      "description": "Lateral neck muscle that bends the neck and can elevate the second rib.",
+      "source": "head"
+    },
+    "Semispinalis colli muscle": {
+      "description": "Posterior neck muscle that extends the cervical spine and rotates it toward the opposite side.",
+      "source": "back"
+    },
+    "Spinalis capitis muscle": {
+      "description": "Medial back-muscle fibers extending toward the skull that assist head extension.",
+      "source": "back"
+    },
+    "Spinalis colli muscle": {
+      "description": "Medial cervical erector-spinae fibers that help extend the neck.",
+      "source": "back"
+    },
+    "Splenius capitis muscle": {
+      "description": "Posterior neck muscle that extends the head and turns it toward the same side.",
+      "source": "head"
+    },
+    "Splenius colli muscle": {
+      "description": "Posterior cervical muscle that extends the neck and bends or rotates it toward the same side.",
+      "source": "head"
+    },
+    "Sternocleidomastoid muscle": {
+      "description": "Prominent neck muscle that turns the head to the opposite side and tilts it toward the same side.",
+      "details": {
+        "Attachments": "Runs from the sternum and medial clavicle to the mastoid process and superior nuchal line.",
+        "Combined action": "Both sides can flex the neck; either side helps turn the face away from the contracting muscle."
+      },
+      "source": "head"
+    },
+    "Sternohyoid muscle": {
+      "description": "Strap muscle from sternum to hyoid that lowers the hyoid after swallowing.",
+      "source": "head"
+    },
+    "Sternothyroid muscle": {
+      "description": "Strap muscle from sternum to thyroid cartilage that lowers the larynx.",
+      "source": "head"
+    },
+    "Straight part of cricothyroid muscle": {
+      "description": "Straight laryngeal fibers that help tense and lengthen the vocal folds.",
+      "source": "larynx"
+    },
+    "Stylohyoid muscle": {
+      "description": "Slender muscle that lifts and draws the hyoid backward during swallowing.",
+      "source": "head"
+    },
+    "Stylopharyngeus muscle": {
+      "description": "Long throat muscle that elevates the pharynx and larynx during swallowing.",
+      "source": "head"
+    },
+    "Superficial investing cervical fascia": {
+      "description": "Outer deep-neck fascia enclosing the sternocleidomastoid and trapezius.",
+      "source": "fascia"
+    },
+    "Superficial layer of temporal fascia": {
+      "description": "Outer layer of the connective-tissue sheet covering the temporalis.",
+      "source": "fascia"
+    },
+    "Superficial part of masseter": {
+      "description": "Outer jaw-muscle layer that elevates the mandible and helps move it forward.",
+      "details": {
+        "Attachments": "Runs from the zygomatic arch to the outer angle and ramus of the mandible.",
+        "Role": "Provides force for jaw closure during chewing."
+      },
+      "source": "head"
+    },
+    "Superior head of lateral pterygoid muscle": {
+      "description": "Upper chewing-muscle portion that helps control the jaw-joint disc during jaw closure.",
+      "source": "head"
+    },
+    "Superior oblique muscle": {
+      "description": "Eye muscle that depresses the adducted eye and rotates its upper pole inward.",
+      "source": "head"
+    },
+    "Superior pharyngeal constrictor": {
+      "description": "Upper throat muscle that compresses the pharynx as swallowing begins.",
+      "source": "head"
+    },
+    "Superior rectus muscle": {
+      "description": "Eye muscle that mainly raises the eye and also helps turn it inward.",
+      "source": "head"
+    },
+    "Temporalis muscle": {
+      "description": "Fan-shaped temple muscle that raises the jaw; its posterior fibers pull the jaw backward.",
+      "details": {
+        "Attachments": "Runs from the temporal fossa to the coronoid process of the mandible.",
+        "Movement": "Anterior fibers close the jaw; posterior fibers help retract it."
+      },
+      "source": "head"
+    },
+    "Temporoparietalis muscle": {
+      "description": "Thin scalp muscle above the ear that can tense the scalp and move the auricle.",
+      "source": "head"
+    },
+    "Thyro-epiglottic part of thyro-arytenoid muscle": {
+      "description": "Fibers toward the epiglottis that help widen the laryngeal entrance.",
+      "source": "larynx"
+    },
+    "Thyrohyoid muscle": {
+      "description": "Short muscle that lowers the hyoid or raises the larynx when the hyoid is fixed.",
+      "source": "head"
+    },
+    "Transverse arytenoid muscle": {
+      "description": "Unpaired laryngeal muscle joining the arytenoid cartilages that helps close the posterior vocal opening.",
+      "source": "larynx"
+    },
+    "Trochlea of superior oblique muscle": {
+      "description": "Pulley at the inner upper eye socket that redirects the superior oblique tendon.",
+      "source": "head"
+    },
+    "Zygomaticus major muscle": {
+      "description": "Facial muscle that draws the mouth corner upward and outward when smiling.",
+      "source": "head"
+    },
+    "Zygomaticus minor muscle": {
+      "description": "Small facial muscle that raises the upper lip.",
+      "source": "head"
+    },
+    "Abdominal part of pectoralis major muscle": {
+      "description": "Lower chest-muscle fibers that help draw the upper arm inward and lower a raised arm.",
+      "details": {
+        "Attachments": "Arises from the external oblique aponeurosis and joins the common humeral insertion.",
+        "Role": "Contributes to the lower portion of the pectoralis major muscle."
+      },
+      "source": "upper"
+    },
+    "Ascending part of trapezius muscle": {
+      "description": "Lower trapezius fibers that depress the scapula and assist its upward rotation.",
+      "details": {
+        "Muscle group": "Lower portion of the trapezius.",
+        "Coordination": "Works with upper trapezius and serratus anterior during overhead arm movement."
+      },
+      "source": "upper"
+    },
+    "Clavicular head of pectoralis major muscle": {
+      "description": "Upper chest-muscle fibers that flex the shoulder and draw the arm across the body.",
+      "details": {
+        "Attachments": "Runs from the medial clavicle toward the upper humerus.",
+        "Movement": "Especially assists forward elevation of the arm at the shoulder."
+      },
+      "source": "upper"
+    },
+    "Clavipectoral fascia": {
+      "description": "Deep chest fascia surrounding subclavius and pectoralis minor beneath pectoralis major.",
+      "source": "fascia"
+    },
+    "Deep head of pronator teres": {
+      "description": "Ulnar head of pronator teres that helps turn the forearm palm-down.",
+      "source": "upper"
+    },
+    "Descending part of trapezius muscle": {
+      "description": "Upper trapezius fibers that elevate the scapula and assist upward rotation.",
+      "details": {
+        "Muscle group": "Upper portion of the trapezius.",
+        "Coordination": "Works with the lower trapezius and serratus anterior to rotate the scapula upward during arm elevation."
+      },
+      "source": "upper"
+    },
+    "Diaphragm": {
+      "description": "Dome-shaped muscle between chest and abdomen that contracts downward to draw air into the lungs.",
+      "details": {
+        "Attachments": "Arises from the lower ribs, sternum, and lumbar region and converges on a central tendon.",
+        "Breathing": "Contraction increases chest volume during inspiration; relaxation allows the dome to rise."
+      },
+      "source": "trunk"
+    },
+    "Diaphragmatic fascia": {
+      "description": "Connective-tissue covering supporting and separating surfaces of the diaphragm from nearby tissues.",
+      "source": "fascia"
+    },
+    "External intercostal muscles": {
+      "description": "Muscles between ribs that help elevate the rib cage during inspiration.",
+      "source": "trunk"
+    },
+    "Iliocostalis thoracis muscle": {
+      "description": "Thoracic erector-spinae muscle that extends and laterally bends the trunk.",
+      "source": "back"
+    },
+    "Infraspinatus muscle": {
+      "description": "Posterior rotator-cuff muscle that turns the arm outward and stabilizes the shoulder joint.",
+      "details": {
+        "Muscle group": "One of the four rotator-cuff muscles.",
+        "Attachments": "Runs from the infraspinous fossa to the greater tubercle of the humerus."
+      },
+      "source": "upper"
+    },
+    "Innermost intercostal muscles": {
+      "description": "Deepest intercostal layer that helps stabilize the spaces between ribs during breathing.",
+      "source": "trunk"
+    },
+    "Internal intercostal muscles": {
+      "description": "Intercostal layer whose bony portions depress ribs and cartilage-adjacent portions can elevate them.",
+      "source": "trunk"
+    },
+    "Interspinales thoracis muscles": {
+      "description": "Small, variably developed muscles between thoracic spinous processes that assist spinal extension and stability.",
+      "source": "back"
+    },
+    "Latissimus dorsi muscle": {
+      "description": "Broad back muscle that draws the upper arm backward, inward, and into internal rotation.",
+      "details": {
+        "Attachments": "Arises broadly from the lower trunk and pelvis and inserts on the humerus.",
+        "Movement": "Pulls the arm toward the body during climbing and pulling."
+      },
+      "source": "upper"
+    },
+    "Levator scapulae": {
+      "description": "Muscle from the upper neck to the scapula that raises the shoulder blade.",
+      "source": "upper"
+    },
+    "Levatores breves costarum": {
+      "description": "Short muscles from thoracic transverse processes to the next rib below that help elevate ribs.",
+      "source": "back"
+    },
+    "Levatores longi costarum": {
+      "description": "Longer lower-thoracic muscle slips spanning to a rib two levels below that help elevate it.",
+      "source": "back"
+    },
+    "Longissimus thoracis muscle": {
+      "description": "Long erector-spinae muscle that extends the back and bends the trunk toward the same side.",
+      "source": "back"
+    },
+    "Multifidus thoracis muscle": {
+      "description": "Deep thoracic muscle bundles that stabilize vertebrae and assist spinal extension and rotation.",
+      "source": "back"
+    },
+    "Pectoral fascia": {
+      "description": "Connective-tissue covering of pectoralis major on the front of the chest.",
+      "source": "fascia"
+    },
+    "Pectoralis minor muscle": {
+      "description": "Small chest muscle that draws the scapula forward and downward and helps stabilize it.",
+      "source": "upper"
+    },
+    "Rhomboid major muscle": {
+      "description": "Upper-back muscle that retracts and downwardly rotates the scapula.",
+      "source": "upper"
+    },
+    "Rhomboid minor muscle": {
+      "description": "Small upper-back muscle that retracts the scapula and holds it against the chest wall.",
+      "source": "upper"
+    },
+    "Rotatores": {
+      "description": "Small deep back muscles between nearby vertebrae that assist segmental stability and position sensing.",
+      "source": "back"
+    },
+    "Semispinalis thoracis muscle": {
+      "description": "Deep thoracic muscle that extends the spine and rotates it toward the opposite side.",
+      "source": "back"
+    },
+    "Serratus anterior muscle": {
+      "description": "Rib-side muscle that protracts and upwardly rotates the scapula while holding it against the chest.",
+      "details": {
+        "Attachments": "Runs from the upper ribs to the anterior surface of the medial scapular border.",
+        "Role": "Keeps the scapula against the chest wall during reaching and arm elevation."
+      },
+      "source": "upper"
+    },
+    "Serratus posterior superior muscle": {
+      "description": "Thin upper-back muscle attached to upper ribs, traditionally described as assisting rib elevation.",
+      "source": "back"
+    },
+    "Spinalis thoracis muscle": {
+      "description": "Medial erector-spinae muscle that helps extend the thoracic spine.",
+      "source": "back"
+    },
+    "Sternocostal head of pectoralis major muscle": {
+      "description": "Main chest-muscle portion that adducts and internally rotates the arm and lowers it from a flexed position.",
+      "details": {
+        "Attachments": "Arises from the sternum and upper costal cartilages and inserts on the humerus.",
+        "Movement": "Helps pull a raised arm downward and across the body."
+      },
+      "source": "upper"
+    },
+    "Subclavius muscle": {
+      "description": "Small muscle beneath the collarbone that stabilizes and depresses the clavicle.",
+      "source": "upper"
+    },
+    "Subscapularis muscle": {
+      "description": "Rotator-cuff muscle on the anterior scapula that internally rotates the arm and stabilizes the shoulder.",
+      "details": {
+        "Muscle group": "Anterior member of the rotator cuff.",
+        "Attachments": "Runs from the subscapular fossa to the lesser tubercle of the humerus."
+      },
+      "source": "upper"
+    },
+    "Superficial head of pronator teres": {
+      "description": "Humeral head of pronator teres that turns the forearm palm-down and assists elbow flexion.",
+      "source": "upper"
+    },
+    "Supraspinatus muscle": {
+      "description": "Rotator-cuff muscle above the scapular spine that assists early arm abduction and stabilizes the shoulder.",
+      "details": {
+        "Muscle group": "One of the four rotator-cuff muscles.",
+        "Attachments": "Runs from the supraspinous fossa to the greater tubercle of the humerus."
+      },
+      "source": "upper"
+    },
+    "Teres major muscle": {
+      "description": "Muscle from the lower scapula that extends, adducts, and internally rotates the upper arm.",
+      "source": "upper"
+    },
+    "Teres minor muscle": {
+      "description": "Small posterior rotator-cuff muscle that externally rotates the upper arm and stabilizes the shoulder.",
+      "details": {
+        "Muscle group": "One of the four rotator-cuff muscles.",
+        "Attachments": "Runs from the lateral scapular border to the greater tubercle of the humerus."
+      },
+      "source": "upper"
+    },
+    "Transverse part of trapezius muscle": {
+      "description": "Middle trapezius fibers that draw the shoulder blades toward the spine.",
+      "details": {
+        "Muscle group": "Middle portion of the trapezius.",
+        "Role": "Retracts the scapula and helps stabilize the shoulder girdle."
+      },
+      "source": "upper"
+    },
+    "Transversus thoracis muscle": {
+      "description": "Thin muscle inside the anterior chest wall that can weakly depress the costal cartilages.",
+      "source": "trunk"
+    },
+    "Anterior layer of thoracolumbar fascia": {
+      "description": "Fascial layer anterior to quadratus lumborum contributing to the posterior abdominal wall.",
+      "source": "fascia"
+    },
+    "Coccygeus muscle": {
+      "description": "Posterior pelvic-floor muscle that supports pelvic organs and helps stabilize the coccyx.",
+      "source": "trunk"
+    },
+    "Dorsal parts of lateral intertransversarii lumborum muscles": {
+      "description": "Small posterior lumbar muscles between adjacent transverse processes that steady and laterally bend the spine.",
+      "source": "back"
+    },
+    "External abdominal oblique muscle": {
+      "description": "Superficial abdominal muscle that compresses the abdomen and rotates the trunk toward the opposite side.",
+      "details": {
+        "Fiber direction": "Most fibers slope downward and toward the midline.",
+        "Combined action": "Both sides assist trunk flexion and abdominal compression."
+      },
+      "source": "trunk"
+    },
+    "External anal sphincter": {
+      "description": "Voluntary muscle around the anal canal that helps maintain continence.",
+      "source": "trunk"
+    },
+    "Iliococcygeus muscle": {
+      "description": "Part of levator ani supporting the pelvic organs and contributing to the pelvic floor.",
+      "source": "trunk"
+    },
+    "Iliocostalis lumborum muscle": {
+      "description": "Lateral lower-back erector-spinae muscle that extends and laterally bends the trunk.",
+      "source": "back"
+    },
+    "Inguinal ligament": {
+      "description": "Thickened lower edge of the external oblique aponeurosis running from the anterior hip prominence to the pubis.",
+      "source": "fascia"
+    },
+    "Internal abdominal oblique muscle": {
+      "description": "Middle abdominal layer that compresses the abdomen and rotates the trunk toward the same side.",
+      "details": {
+        "Position": "Lies between external oblique and transversus abdominis.",
+        "Combined action": "Both sides help flex the trunk and compress the abdominal contents."
+      },
+      "source": "trunk"
+    },
+    "Interspinales lumborum muscles": {
+      "description": "Small muscles between adjacent lumbar spinous processes that extend and stabilize the lower back.",
+      "source": "back"
+    },
+    "Investing abdominal fascia": {
+      "description": "Connective-tissue covering enclosing abdominal muscles and separating adjacent muscle layers.",
+      "source": "fascia"
+    },
+    "Linea alba": {
+      "description": "Midline fibrous seam where the broad abdominal muscle tendons join.",
+      "source": "fascia"
+    },
+    "Middle layer of thoracolumbar fascia": {
+      "description": "Fascial layer between deep back muscles and quadratus lumborum that provides muscle attachments.",
+      "source": "fascia"
+    },
+    "Multifidus lumborum muscle": {
+      "description": "Deep lower-back muscle bundles that stabilize lumbar segments and assist extension and rotation.",
+      "details": {
+        "Position": "Deep muscle bundles span several vertebral levels near the lumbar spine.",
+        "Role": "Contributes to control of small movements between vertebrae."
+      },
+      "source": "back"
+    },
+    "Posterior layer of thoracolumbar fascia": {
+      "description": "Strong fascial sheet over the lower-back muscles that transmits forces between trunk and limbs.",
+      "source": "fascia"
+    },
+    "Pubo-analis muscle": {
+      "description": "Medial pelvic-floor fibers running toward the anal region that support the anal canal.",
+      "source": "trunk"
+    },
+    "Pubococcygeus muscle": {
+      "description": "Levator ani portion extending from pubis toward coccyx that supports pelvic organs.",
+      "source": "trunk"
+    },
+    "Pyramidalis muscle": {
+      "description": "Small, variable triangular muscle low in the abdomen that tenses the linea alba.",
+      "source": "trunk"
+    },
+    "Quadratus lumborum muscle": {
+      "description": "Deep posterior abdominal muscle that bends the trunk sideways and steadies the twelfth rib.",
+      "details": {
+        "Attachments": "Connects the iliac crest with the twelfth rib and lumbar transverse processes.",
+        "Breathing": "Steadies the twelfth rib during diaphragmatic movement."
+      },
+      "source": "trunk"
+    },
+    "Rectus abdominis muscle": {
+      "description": "Paired anterior abdominal muscle that flexes the trunk and compresses the abdominal contents.",
+      "details": {
+        "Attachments": "Runs from the pubis to the xiphoid process and costal cartilages of ribs 5–7.",
+        "Key features": "Divided by tendinous intersections and enclosed within the rectus sheath."
+      },
+      "source": "trunk"
+    },
+    "Serratus posterior inferior muscle": {
+      "description": "Thin lower-back muscle attached to lower ribs, traditionally described as assisting rib depression.",
+      "source": "back"
+    },
+    "Tendinous arch of levator ani": {
+      "description": "Thickened pelvic fascia along obturator internus that provides an origin for levator ani.",
+      "source": "trunk"
+    },
+    "Transversalis fascia": {
+      "description": "Deep fascial lining of the abdominal wall beneath transversus abdominis.",
+      "source": "fascia"
+    },
+    "Transversus abdominis muscle": {
+      "description": "Deepest broad abdominal muscle that compresses the abdomen and helps stabilize the trunk.",
+      "details": {
+        "Fiber direction": "Fibers run mostly horizontally around the abdomen.",
+        "Role": "Helps regulate abdominal pressure during breathing and trunk stabilization."
+      },
+      "source": "trunk"
+    },
+    "Ventral parts of lateral intertransversarii lumborum muscles": {
+      "description": "Small anterior lumbar muscles between adjacent transverse processes that assist lateral bending and spinal stability.",
+      "source": "back"
+    },
+    "Abductor digiti minimi of hand": {
+      "description": "Little-finger muscle that draws the fifth finger away from the ring finger.",
+      "source": "upper"
+    },
+    "Abductor pollicis brevis": {
+      "description": "Thenar muscle that lifts the thumb away from the plane of the palm.",
+      "source": "upper"
+    },
+    "Abductor pollicis longus": {
+      "description": "Forearm muscle that moves the thumb away from the hand at its base.",
+      "source": "upper"
+    },
+    "Acromial part of deltoid muscle": {
+      "description": "Middle deltoid fibers that raise the arm sideways at the shoulder.",
+      "details": {
+        "Attachments": "Runs from the acromion to the deltoid tuberosity of the humerus.",
+        "Coordination": "Works with the rotator cuff during sideways arm elevation."
+      },
+      "source": "upper"
+    },
+    "Anconeus muscle": {
+      "description": "Small posterior elbow muscle that assists extension and stabilizes the elbow joint.",
+      "source": "upper"
+    },
+    "Antebrachial fascia": {
+      "description": "Deep connective-tissue sleeve enclosing the forearm muscles.",
+      "source": "upper-fascia"
+    },
+    "Brachial fascia": {
+      "description": "Deep connective-tissue sleeve surrounding the upper-arm muscles.",
+      "source": "upper-fascia"
+    },
+    "Brachialis muscle": {
+      "description": "Deep anterior arm muscle that flexes the elbow in different forearm positions.",
+      "details": {
+        "Attachments": "Runs from the anterior humerus to the ulna.",
+        "Movement": "Flexes the elbow whether the forearm is pronated or supinated."
+      },
+      "source": "upper"
+    },
+    "Brachioradialis muscle": {
+      "description": "Forearm muscle that flexes the elbow most effectively with the thumb facing upward.",
+      "source": "upper"
+    },
+    "Clavicular part of deltoid muscle": {
+      "description": "Anterior deltoid fibers that flex and internally rotate the upper arm.",
+      "details": {
+        "Attachments": "Runs from the lateral clavicle to the deltoid tuberosity.",
+        "Position": "Forms the anterior portion of the shoulder muscle."
+      },
+      "source": "upper"
+    },
+    "Coracobrachialis muscle": {
+      "description": "Upper-arm muscle that flexes and adducts the arm and helps stabilize the shoulder.",
+      "source": "upper"
+    },
+    "Cruciform part of fibrous sheath of digit of hand": {
+      "description": "Crossed fibrous bands keeping finger flexor tendons near the bones while allowing bending.",
+      "source": "upper-fascia"
+    },
+    "Deep head of flexor pollicis brevis": {
+      "description": "Deep thenar muscle portion that bends the thumb at its metacarpophalangeal joint.",
+      "source": "upper"
+    },
+    "Deltoid fascia": {
+      "description": "Connective-tissue covering enclosing the deltoid over the shoulder.",
+      "source": "upper-fascia"
+    },
+    "Dorsal fascia of hand": {
+      "description": "Connective-tissue covering on the back of the hand over the extensor tendons.",
+      "source": "upper-fascia"
+    },
+    "Dorsal interossei muscles of hand": {
+      "description": "Four muscles between metacarpals that spread the fingers relative to the middle finger.",
+      "source": "upper"
+    },
+    "Extensor carpi radialis brevis": {
+      "description": "Forearm muscle that extends the wrist and bends it toward the thumb side.",
+      "source": "upper"
+    },
+    "Extensor carpi radialis longus": {
+      "description": "Long forearm muscle that extends and radially deviates the wrist.",
+      "source": "upper"
+    },
+    "Extensor digiti minimi": {
+      "description": "Forearm muscle that extends the little finger.",
+      "source": "upper"
+    },
+    "Extensor digitorum": {
+      "description": "Posterior forearm muscle that extends the fingers and assists wrist extension.",
+      "source": "upper"
+    },
+    "Extensor indicis": {
+      "description": "Deep forearm muscle providing independent extension of the index finger.",
+      "source": "upper"
+    },
+    "Extensor pollicis brevis": {
+      "description": "Forearm muscle that mainly extends the thumb at its metacarpophalangeal joint.",
+      "source": "upper"
+    },
+    "Extensor pollicis longus": {
+      "description": "Forearm muscle that extends the tip joint of the thumb.",
+      "source": "upper"
+    },
+    "Extensor retinaculum of wrist": {
+      "description": "Fibrous band on the back of the wrist retaining extensor tendons near the joint.",
+      "source": "upper-fascia"
+    },
+    "Flexor carpi radialis": {
+      "description": "Forearm muscle that flexes the wrist and bends it toward the thumb side.",
+      "source": "upper"
+    },
+    "Flexor digiti minimi of hand": {
+      "description": "Hypothenar muscle that bends the little finger at its metacarpophalangeal joint.",
+      "source": "upper"
+    },
+    "Flexor digitorum profundus": {
+      "description": "Deep forearm muscle that bends the fingertip joints of the four fingers.",
+      "details": {
+        "Attachments": "Its four tendons reach the distal phalanges of the fingers.",
+        "Coordination": "Works with the superficial flexor and intrinsic hand muscles during gripping."
+      },
+      "source": "upper"
+    },
+    "Flexor pollicis longus": {
+      "description": "Deep forearm muscle that bends the thumb at its interphalangeal joint.",
+      "source": "upper"
+    },
+    "Flexor retinaculum of wrist": {
+      "description": "Strong palmar wrist band forming the carpal tunnel roof and retaining flexor tendons.",
+      "details": {
+        "Key feature": "Forms the roof of the carpal tunnel.",
+        "Contents beneath": "The median nerve and nine flexor tendons pass through the tunnel."
+      },
+      "source": "wrist-fascia"
+    },
+    "Humeral head of extensor carpi ulnaris": {
+      "description": "Humeral portion of a forearm muscle that extends and ulnarly deviates the wrist.",
+      "source": "upper"
+    },
+    "Humeral head of flexor carpi ulnaris": {
+      "description": "Humeral portion of a forearm muscle that flexes and ulnarly deviates the wrist.",
+      "source": "upper"
+    },
+    "Humero-ulnar head of flexor digitorum superficialis": {
+      "description": "Main proximal portion of a forearm muscle that bends the middle joints of the four fingers.",
+      "source": "upper"
+    },
+    "Lateral head of triceps brachii": {
+      "description": "Outer triceps portion that extends the elbow.",
+      "details": {
+        "Attachments": "Arises from the posterior humerus above the radial groove and joins the olecranon insertion.",
+        "Joint coverage": "Crosses the elbow."
+      },
+      "source": "upper"
+    },
+    "Lateral intermuscular septum of arm": {
+      "description": "Fibrous partition at the outer humerus separating anterior and posterior arm compartments.",
+      "source": "upper-fascia"
+    },
+    "Long head of biceps brachii": {
+      "description": "Biceps portion arising above the shoulder socket that flexes the elbow and turns the palm upward.",
+      "details": {
+        "Attachments": "Arises near the supraglenoid tubercle; its tendon passes through the shoulder joint.",
+        "Insertion": "Joins the common biceps insertion at the radial tuberosity and bicipital aponeurosis."
+      },
+      "source": "upper"
+    },
+    "Long head of triceps brachii": {
+      "description": "Triceps portion arising from the scapula that extends the elbow and assists shoulder extension and adduction.",
+      "details": {
+        "Attachments": "Runs from the infraglenoid tubercle of the scapula to the common triceps tendon at the olecranon.",
+        "Joint coverage": "Crosses both the shoulder and elbow."
+      },
+      "source": "upper"
+    },
+    "Lumbrical muscles of hand": {
+      "description": "Small muscles from deep flexor tendons that bend the knuckles while straightening the finger joints.",
+      "source": "upper"
+    },
+    "Medial head of triceps brachii": {
+      "description": "Deep triceps portion that contributes to elbow extension.",
+      "details": {
+        "Attachments": "Arises from the posterior humerus below the radial groove and joins the olecranon insertion.",
+        "Position": "Lies deep to much of the other two triceps heads."
+      },
+      "source": "upper"
+    },
+    "Medial intermuscular septum of arm": {
+      "description": "Fibrous partition at the inner humerus separating anterior and posterior arm compartments.",
+      "source": "upper-fascia"
+    },
+    "Oblique head of adductor pollicis": {
+      "description": "Oblique deep-palm muscle portion that draws the thumb toward the hand during gripping.",
+      "source": "upper"
+    },
+    "Opponens digiti minimi muscle of hand": {
+      "description": "Hypothenar muscle that draws the fifth metacarpal forward to help cup the palm.",
+      "source": "upper"
+    },
+    "Opponens pollicis muscle": {
+      "description": "Thenar muscle that rotates and draws the first metacarpal across the palm for thumb opposition.",
+      "source": "upper"
+    },
+    "Palmar aponeurosis": {
+      "description": "Strong triangular fascial sheet in the palm protecting deeper structures and anchoring the skin.",
+      "source": "upper-fascia"
+    },
+    "Palmar interossei muscles": {
+      "description": "Small muscles between metacarpals that draw the fingers toward the middle finger.",
+      "source": "upper"
+    },
+    "Palmaris longus muscle": {
+      "description": "Variable forearm muscle that weakly flexes the wrist and tenses the palmar aponeurosis.",
+      "source": "upper"
+    },
+    "Pronator quadratus": {
+      "description": "Square deep forearm muscle near the wrist that turns the forearm palm-down.",
+      "source": "upper"
+    },
+    "Radial head of flexor digitorum superficialis": {
+      "description": "Radial portion of a forearm muscle that bends the middle joints of the four fingers.",
+      "source": "upper"
+    },
+    "Scapular spinal part of deltoid muscle": {
+      "description": "Posterior deltoid fibers that extend and externally rotate the upper arm.",
+      "details": {
+        "Attachments": "Runs from the scapular spine to the deltoid tuberosity.",
+        "Position": "Forms the posterior portion of the shoulder muscle."
+      },
+      "source": "upper"
+    },
+    "Short head of biceps brachii": {
+      "description": "Biceps portion arising from the coracoid process that flexes the elbow and supinates the forearm.",
+      "details": {
+        "Attachments": "Arises from the coracoid process and joins the common biceps insertion on the radius.",
+        "Muscle group": "Works with the long head during elbow flexion and forearm supination."
+      },
+      "source": "upper"
+    },
+    "Superficial head of flexor pollicis brevis": {
+      "description": "Superficial thenar muscle portion that bends the thumb at its metacarpophalangeal joint.",
+      "source": "upper"
+    },
+    "Superficial transverse metacarpal ligament": {
+      "description": "Transverse fibers in the finger webs that bind the skin and superficial soft tissues.",
+      "source": "upper-fascia"
+    },
+    "Supinator": {
+      "description": "Deep forearm muscle that rotates the radius to turn the palm upward.",
+      "source": "upper"
+    },
+    "Transverse head of adductor pollicis": {
+      "description": "Transverse deep-palm muscle portion that draws the thumb inward for pinching.",
+      "source": "upper"
+    },
+    "Ulnar head of extensor carpi ulnaris": {
+      "description": "Ulnar portion of a forearm muscle that extends and ulnarly deviates the wrist.",
+      "source": "upper"
+    },
+    "Ulnar head of flexor carpi ulnaris": {
+      "description": "Ulnar portion of a forearm muscle that flexes and ulnarly deviates the wrist.",
+      "source": "upper"
+    },
+    "Abductor digiti minimi of foot": {
+      "description": "Outer sole muscle that moves the little toe away from the other toes.",
+      "source": "lower"
+    },
+    "Abductor hallucis": {
+      "description": "Medial sole muscle that moves the big toe away from the second toe and supports the medial arch.",
+      "source": "lower"
+    },
+    "Adductor brevis": {
+      "description": "Short medial-thigh muscle that draws the thigh inward and assists hip flexion.",
+      "source": "lower"
+    },
+    "Adductor longus": {
+      "description": "Medial-thigh muscle that draws the thigh toward the midline.",
+      "source": "lower"
+    },
+    "Adductor magnus": {
+      "description": "Large medial-thigh muscle that adducts the hip; its posterior hamstring portion also extends the hip.",
+      "details": {
+        "Muscle group": "Has adductor and hamstring portions with different attachments.",
+        "Movement": "The adductor portion draws the thigh inward; the hamstring portion contributes to hip extension."
+      },
+      "source": "lower"
+    },
+    "Adductor minimus": {
+      "description": "Upper portion of adductor magnus, sometimes distinguished separately, that assists thigh adduction.",
+      "source": "lower"
+    },
+    "Anterior intermuscular septum of leg": {
+      "description": "Fibrous partition separating the anterior and lateral lower-leg compartments.",
+      "source": "fascia"
+    },
+    "Calcaneal tendon": {
+      "description": "Achilles tendon carrying force from gastrocnemius and soleus to the heel during push-off.",
+      "details": {
+        "Connections": "Connects the gastrocnemius and soleus muscles to the posterior calcaneus.",
+        "Role": "Transfers calf force during walking, running, and rising onto the toes."
+      },
+      "source": "lower"
+    },
+    "Crural fascia": {
+      "description": "Deep connective-tissue sleeve enclosing the lower-leg muscles.",
+      "source": "fascia"
+    },
+    "Dorsal interossei muscles of foot": {
+      "description": "Four muscles between metatarsals that spread the toes relative to the second toe.",
+      "source": "lower"
+    },
+    "Extensor digitorum brevis": {
+      "description": "Small muscle on the top of the foot that helps extend toes two through four.",
+      "source": "lower"
+    },
+    "Extensor digitorum longus": {
+      "description": "Anterior lower-leg muscle that extends toes two through five and lifts the foot at the ankle.",
+      "source": "lower"
+    },
+    "Extensor hallucis brevis": {
+      "description": "Small muscle on the top of the foot that extends the big toe at its base joint.",
+      "source": "lower"
+    },
+    "Extensor hallucis longus": {
+      "description": "Anterior lower-leg muscle that extends the big toe and helps lift the foot.",
+      "source": "lower"
+    },
+    "Fascia lata": {
+      "description": "Deep fascia enclosing the thigh muscles and contributing to the iliotibial tract.",
+      "source": "fascia"
+    },
+    "Fibularis brevis muscle": {
+      "description": "Lateral lower-leg muscle that turns the sole outward and assists pointing the foot downward.",
+      "source": "lower"
+    },
+    "Fibularis longus muscle": {
+      "description": "Lateral lower-leg muscle that everts the foot and supports its arches through a tendon crossing the sole.",
+      "source": "lower"
+    },
+    "Fibularis tertius muscle": {
+      "description": "Variable anterior lower-leg muscle that lifts the foot and assists eversion.",
+      "source": "lower"
+    },
+    "Flexor digiti minimi of foot": {
+      "description": "Small sole muscle that bends the little toe at its base joint.",
+      "source": "lower"
+    },
+    "Flexor digitorum brevis": {
+      "description": "Superficial sole muscle that bends the middle joints of toes two through five.",
+      "source": "lower"
+    },
+    "Flexor digitorum longus": {
+      "description": "Deep lower-leg muscle that bends the tip joints of toes two through five.",
+      "source": "lower"
+    },
+    "Flexor hallucis longus": {
+      "description": "Deep lower-leg muscle that bends the big-toe tip and assists push-off.",
+      "source": "lower"
+    },
+    "Flexor retinaculum of ankle": {
+      "description": "Fibrous band behind the inner ankle retaining flexor tendons and forming the tarsal tunnel roof.",
+      "source": "foot-fascia"
+    },
+    "Gluteus maximus muscle": {
+      "description": "Large buttock muscle that extends and externally rotates the hip, especially during rising and climbing.",
+      "details": {
+        "Attachments": "Arises from the posterior pelvis and sacral region and inserts into the iliotibial tract and femur.",
+        "Activity": "Especially active during rising from a chair, climbing, and forceful hip extension."
+      },
+      "source": "lower"
+    },
+    "Gluteus medius muscle": {
+      "description": "Lateral hip muscle that abducts the thigh and keeps the pelvis level during single-leg stance.",
+      "details": {
+        "Attachments": "Runs from the outer ilium to the greater trochanter.",
+        "Walking": "On the supporting side, helps prevent the opposite side of the pelvis from dropping."
+      },
+      "source": "lower"
+    },
+    "Gluteus minimus muscle": {
+      "description": "Deep lateral hip muscle that abducts and internally rotates the thigh and stabilizes the pelvis.",
+      "details": {
+        "Attachments": "Runs from the outer ilium to the greater trochanter.",
+        "Position": "Lies beneath gluteus medius."
+      },
+      "source": "lower"
+    },
+    "Gracilis muscle": {
+      "description": "Thin medial-thigh muscle that adducts the hip and helps flex the knee.",
+      "source": "lower"
+    },
+    "Iliacus muscle": {
+      "description": "Fan-shaped muscle inside the pelvis that joins psoas major to flex the hip.",
+      "details": {
+        "Attachments": "Runs from the iliac fossa toward the lesser trochanter.",
+        "Muscle group": "Joins psoas major to form iliopsoas."
+      },
+      "source": "lower"
+    },
+    "Iliopectineal arch": {
+      "description": "Thickened fascial band beneath the inguinal ligament separating muscular and vascular passageways.",
+      "source": "fascia"
+    },
+    "Iliopsoas fascia": {
+      "description": "Connective-tissue sheath covering the psoas and iliacus muscles.",
+      "source": "fascia"
+    },
+    "Iliotibial tract": {
+      "description": "Thickened lateral fascia lata transmitting hip-muscle forces and helping stabilize the knee.",
+      "source": "lower"
+    },
+    "Inferior extensor retinaculum of ankle": {
+      "description": "Y-shaped fibrous band on the anterior ankle retaining the extensor tendons.",
+      "source": "foot-fascia"
+    },
+    "Inferior fibular retinaculum": {
+      "description": "Lower fibrous band on the outer heel that retains the fibularis tendons.",
+      "source": "foot-fascia"
+    },
+    "Inferior gemellus muscle": {
+      "description": "Small deep hip muscle below obturator internus that assists external rotation and joint stability.",
+      "source": "lower"
+    },
+    "Lateral femoral intermuscular septum": {
+      "description": "Fibrous partition along the outer femur separating anterior and posterior thigh compartments.",
+      "source": "fascia"
+    },
+    "Lateral head of flexor hallucis brevis": {
+      "description": "Lateral sole-muscle portion that bends the big toe at its base joint.",
+      "source": "lower"
+    },
+    "Lateral head of gastrocnemius": {
+      "description": "Outer calf-muscle head that points the foot downward and assists knee flexion.",
+      "details": {
+        "Attachments": "Arises above the lateral femoral condyle and joins the calcaneal tendon.",
+        "Joint coverage": "Crosses both knee and ankle."
+      },
+      "source": "lower"
+    },
+    "Lateral patellar retinaculum": {
+      "description": "Fibrous expansion beside the outer kneecap that helps guide and stabilize the patella.",
+      "source": "fascia"
+    },
+    "Long head of biceps femoris": {
+      "description": "Hamstring portion arising from the pelvis that extends the hip and flexes the knee.",
+      "details": {
+        "Attachments": "Runs from the ischial tuberosity toward the fibular head.",
+        "Movement": "Also turns the flexed lower leg outward."
+      },
+      "source": "lower"
+    },
+    "Lumbrical muscles of foot": {
+      "description": "Small sole muscles that bend the toe base joints while helping straighten the interphalangeal joints.",
+      "source": "lower"
+    },
+    "Medial femoral intermuscular septum": {
+      "description": "Fibrous partition along the inner femur separating anterior and medial thigh compartments.",
+      "source": "fascia"
+    },
+    "Medial head of flexor hallucis brevis": {
+      "description": "Medial sole-muscle portion that bends the big toe at its base joint.",
+      "source": "lower"
+    },
+    "Medial head of gastrocnemius": {
+      "description": "Inner calf-muscle head that points the foot downward and assists knee flexion.",
+      "details": {
+        "Attachments": "Arises above the medial femoral condyle and joins the calcaneal tendon.",
+        "Joint coverage": "Crosses both knee and ankle."
+      },
+      "source": "lower"
+    },
+    "Medial patellar retinaculum": {
+      "description": "Fibrous expansion beside the inner kneecap that helps guide and stabilize the patella.",
+      "source": "fascia"
+    },
+    "Oblique head of adductor hallucis": {
+      "description": "Oblique sole-muscle portion that draws the big toe toward the second toe and supports the forefoot.",
+      "source": "lower"
+    },
+    "Obturator externus": {
+      "description": "Deep muscle over the outer obturator membrane that externally rotates and steadies the hip.",
+      "source": "lower"
+    },
+    "Obturator internus": {
+      "description": "Deep hip muscle whose tendon leaves the pelvis to externally rotate and stabilize the thigh.",
+      "source": "lower"
+    },
+    "Opponens digiti minimi muscle of foot": {
+      "description": "Small, variable muscle along the fifth metatarsal that helps draw the outer foot border inward.",
+      "source": "lower"
+    },
+    "Pectineus muscle": {
+      "description": "Short upper medial-thigh muscle that flexes and adducts the hip.",
+      "source": "lower"
+    },
+    "Piriformis fascia": {
+      "description": "Connective-tissue covering over piriformis on the posterior pelvic wall.",
+      "source": "fascia"
+    },
+    "Piriformis muscle": {
+      "description": "Deep buttock muscle that externally rotates the extended hip and abducts the flexed thigh.",
+      "source": "lower"
+    },
+    "Plantar aponeurosis": {
+      "description": "Strong fibrous sheet beneath the foot supporting the longitudinal arch and protecting deeper tissues.",
+      "details": {
+        "Attachments": "Extends from the heel toward the toes.",
+        "Mechanics": "Tension increases as the toes extend, helping stiffen the arch during push-off."
+      },
+      "source": "foot-fascia"
+    },
+    "Plantar interossei muscles": {
+      "description": "Small muscles between metatarsals that draw toes three through five toward the second toe.",
+      "source": "lower"
+    },
+    "Plantaris muscle": {
+      "description": "Small, variable posterior knee muscle with a long tendon that weakly assists knee flexion and ankle plantarflexion.",
+      "source": "lower"
+    },
+    "Popliteal fascia": {
+      "description": "Deep connective-tissue covering over the back of the knee.",
+      "source": "fascia"
+    },
+    "Popliteus muscle": {
+      "description": "Small muscle behind the knee that helps unlock the extended knee and stabilize the joint.",
+      "source": "lower"
+    },
+    "Posterior intermuscular septum of leg": {
+      "description": "Fibrous partition separating the lateral and posterior lower-leg compartments.",
+      "source": "fascia"
+    },
+    "Psoas major": {
+      "description": "Deep muscle from lumbar spine to femur that flexes the hip and helps control trunk position.",
+      "details": {
+        "Attachments": "Runs from the lumbar vertebrae to the lesser trochanter.",
+        "Muscle group": "Forms iliopsoas with iliacus and crosses the front of the hip."
+      },
+      "source": "lower"
+    },
+    "Quadratus femoris muscle": {
+      "description": "Short deep hip muscle that externally rotates and helps adduct the thigh.",
+      "source": "lower"
+    },
+    "Quadratus plantae muscle": {
+      "description": "Sole muscle pulling on flexor digitorum longus tendons to assist and align toe flexion.",
+      "source": "lower"
+    },
+    "Rectus femoris muscle": {
+      "description": "Quadriceps muscle crossing hip and knee that extends the knee and flexes the hip.",
+      "details": {
+        "Muscle group": "One of the four quadriceps muscles.",
+        "Attachments": "Runs from the anterior pelvis into the quadriceps tendon, which connects through the patella and patellar ligament to the tibia."
+      },
+      "source": "lower"
+    },
+    "Sartorius muscle": {
+      "description": "Long thigh muscle that flexes, abducts, and externally rotates the hip and flexes the knee.",
+      "source": "lower"
+    },
+    "Semimembranosus muscle": {
+      "description": "Medial hamstring that extends the hip, flexes the knee, and internally rotates the flexed leg.",
+      "details": {
+        "Attachments": "Runs from the ischial tuberosity to the posterior medial tibial condyle.",
+        "Position": "Lies deep to semitendinosus."
+      },
+      "source": "lower"
+    },
+    "Semitendinosus muscle": {
+      "description": "Superficial medial hamstring that extends the hip, flexes the knee, and internally rotates the flexed leg.",
+      "details": {
+        "Attachments": "Runs from the ischial tuberosity to the upper medial tibia.",
+        "Key feature": "Its long distal tendon contributes to the pes anserinus."
+      },
+      "source": "lower"
+    },
+    "Short head of biceps femoris": {
+      "description": "Hamstring portion arising from the femur that flexes the knee without crossing the hip.",
+      "details": {
+        "Attachments": "Runs from the posterior femur toward the fibular head.",
+        "Joint coverage": "Crosses the knee only, unlike the long head."
+      },
+      "source": "lower"
+    },
+    "Soleus muscle": {
+      "description": "Deep calf muscle that plantarflexes the ankle and helps maintain standing posture.",
+      "details": {
+        "Attachments": "Runs from the posterior tibia and fibula into the calcaneal tendon.",
+        "Joint coverage": "Crosses the ankle but does not cross the knee."
+      },
+      "source": "lower"
+    },
+    "Superficial transverse metatarsal ligament": {
+      "description": "Transverse fibers in the toe webs binding the skin and superficial soft tissues.",
+      "source": "foot-fascia"
+    },
+    "Superior extensor retinaculum of ankle": {
+      "description": "Fibrous band above the ankle holding anterior leg extensor tendons close to the bones.",
+      "source": "foot-fascia"
+    },
+    "Superior fibular retinaculum": {
+      "description": "Fibrous band behind the outer ankle retaining the fibularis tendons in their groove.",
+      "source": "foot-fascia"
+    },
+    "Superior gemellus muscle": {
+      "description": "Small deep hip muscle above obturator internus assisting external rotation and joint stability.",
+      "source": "lower"
+    },
+    "Tendon of extensor digitorum longus": {
+      "description": "Tendon tissue carrying force from extensor digitorum longus to straighten the lesser toes.",
+      "source": "lower"
+    },
+    "Tensor fasciae latae": {
+      "description": "Lateral hip muscle that tenses the iliotibial tract and assists hip flexion, abduction, and internal rotation.",
+      "source": "lower"
+    },
+    "Tibialis anterior muscle": {
+      "description": "Front-of-shin muscle that lifts the foot and turns the sole inward.",
+      "details": {
+        "Attachments": "Runs from the anterior lateral tibia to the medial cuneiform and first metatarsal.",
+        "Walking": "Helps clear the toes during swing and controls lowering of the foot after heel contact."
+      },
+      "source": "lower"
+    },
+    "Tibialis posterior muscle": {
+      "description": "Deep posterior lower-leg muscle that inverts the foot and supports the medial longitudinal arch.",
+      "details": {
+        "Attachments": "Its tendon passes behind the medial ankle to the navicular and other midfoot bones.",
+        "Role": "Provides dynamic support to the medial foot arch."
+      },
+      "source": "lower"
+    },
+    "Transverse head of adductor hallucis": {
+      "description": "Transverse sole-muscle portion drawing the big toe inward and helping support the forefoot.",
+      "source": "lower"
+    },
+    "Transverse intermuscular septum of leg": {
+      "description": "Deep fascial partition separating superficial and deep posterior lower-leg muscle groups.",
+      "source": "fascia"
+    },
+    "Vastus intermedius muscle": {
+      "description": "Deep anterior thigh quadriceps muscle beneath rectus femoris that extends the knee.",
+      "details": {
+        "Muscle group": "Deep component of quadriceps.",
+        "Position": "Lies on the anterior femur beneath rectus femoris."
+      },
+      "source": "lower"
+    },
+    "Vastus lateralis muscle": {
+      "description": "Large outer-thigh quadriceps muscle that extends the knee.",
+      "details": {
+        "Muscle group": "Lateral component of quadriceps.",
+        "Attachments": "Runs from the femur into the quadriceps tendon and extensor mechanism of the knee."
+      },
+      "source": "lower"
+    },
+    "Vastus medialis muscle": {
+      "description": "Inner-thigh quadriceps muscle that extends the knee and contributes to patellar stability.",
+      "details": {
+        "Muscle group": "Medial component of quadriceps.",
+        "Role": "Its distal fibers contribute to medial control of patellar tracking."
+      },
+      "source": "lower"
+    }
+  }
+}
