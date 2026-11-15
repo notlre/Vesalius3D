@@ -7,6 +7,7 @@ import RegionList from '../components/explore/RegionList'
 import ThemeToggle from '../components/ui/ThemeToggle'
 import LoadingScreen from '../components/viewer/LoadingScreen'
 import Rings from '../components/viewer/Rings'
+import './explore.css'
 
 const Viewer = lazy(() => import('../components/viewer/Viewer'))
 const InfoPanel = lazy(() => import('../components/explore/InfoPanel'))
@@ -95,7 +96,7 @@ export default function Explore() {
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 min-[1100px]:contents">
-        <div className="min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-start-1 min-[1100px]:row-start-4 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:[&_button]:pointer-events-auto min-[1100px]:[&_button]:bg-pan/90">
+        <div className="min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-start-1 min-[1100px]:row-start-4 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:[&_button]:pointer-events-auto">
           <RegionList system={system} region={framedRegion} onSelect={selectRegion} />
         </div>
 
@@ -108,7 +109,7 @@ export default function Explore() {
             {hasRegion && (
               <div className="max-app:pt-5 min-[1100px]:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} />
+                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} />
                 </Suspense>
               </div>
             )}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
 import skeletalDescriptions from '../../data/skeletalDescriptions.json'
 import muscularDescriptions from '../../data/muscularDescriptions.json'
@@ -71,7 +71,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         />
       </div>
 
-      <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-bold leading-[1.05] tracking-tight text-ink">
+      <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-normal leading-[1.1] tracking-tight text-ink">
         {text.label}
       </h2>
 
@@ -79,15 +79,15 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         <div key={selectedId ?? 'region'} className="viewer-scrollbar min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
           {part ? (
             <section aria-labelledby="selected-part-heading">
-              <p className="m-0 font-sans text-xs uppercase tracking-wide text-acc">Selected part</p>
-              <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-semibold leading-snug text-ink">
+              <p className="m-0 viewer-section-label">Selected part</p>
+              <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-ink">
                 {part.label}
               </h3>
-              <p className="mb-0 mt-3 font-sans text-sm leading-[1.5] text-mut">
+              <p className="mb-0 mt-3 font-sans text-base leading-[1.65] text-mut">
                 {description?.description ?? 'A description for this part is being prepared.'}
               </p>
               {description?.details && (
-                <dl className="mb-0 mt-4 space-y-3 font-sans text-sm leading-[1.5]">
+                <dl className="mb-0 mt-4 space-y-3 font-sans text-base leading-[1.65]">
                   {Object.entries(description.details).map(([label, value]) => (
                     <div key={label}>
                       <dt className="font-medium text-ink">{label}</dt>
@@ -109,17 +109,17 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
             </section>
           ) : (
             <>
-              <p className="m-0 font-sans text-sm leading-[1.5] text-mut">
+              <p className="m-0 font-sans text-base leading-[1.65] text-mut">
                 {text.description}
               </p>
-              <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+              <p className="mb-0 mt-4 viewer-section-label">
                 {system === 'skeletal' ? 'Muscles acting here' : 'What they do'}
               </p>
-              <p className="mb-0 mt-2 font-sans text-sm leading-[1.5] text-mut">{text.detail}</p>
-              <p className="mb-0 mt-4 font-sans text-xs uppercase tracking-wide text-acc">
+              <p className="mb-0 mt-2 font-sans text-base leading-[1.65] text-mut">{text.detail}</p>
+              <p className="mb-0 mt-4 viewer-section-label">
                 Worth knowing
               </p>
-              <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-sm leading-[1.5] text-mut">
+              <ul className="mt-2 mb-0 list-disc pl-4 font-sans text-base leading-[1.65] text-mut">
                 {text.facts.map((fact) => <li key={fact}>{fact}</li>)}
               </ul>
             </>
@@ -127,7 +127,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         </div>
 
         <div className="mt-6 flex shrink-0 items-baseline justify-between">
-          <p className="m-0 font-sans text-xs uppercase tracking-wide text-acc">
+          <p className="m-0 viewer-section-label">
             Parts · {q ? `${shown.length} of ${all.length}` : all.length}
           </p>
           {part && (
@@ -154,11 +154,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => onSelectPart(piece)}
-                  className={`relative w-full rounded-lg py-2 pl-3 pr-3 text-left font-sans text-[13px] leading-snug transition-colors before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-acc before:transition-opacity ${
-                    active
-                      ? 'bg-linear-to-r from-acc/25 via-acc/10 to-transparent font-semibold text-ink before:opacity-100'
-                      : 'text-mut before:opacity-0 hover:bg-linear-to-r hover:from-line hover:to-transparent hover:text-ink'
-                  }`}
+                  className="viewer-part-button"
                 >
                   {piece.label}
                 </button>
@@ -177,18 +173,35 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus }) {
+export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true }) {
+  const [chatOpen, setChatOpen] = useState(false)
+  const chatTrigger = useRef(null)
+  const closeChat = useCallback(() => setChatOpen(false), [])
+  const contextLabel = part?.label ?? regionData.regions.find((item) => item.id === region)[system].label
+
   return (
-    <aside className="viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 min-[1100px]:h-full min-[1100px]:overflow-y-auto">
-      <RegionBody
-        key={`${system}-${region}`}
-        system={system}
-        region={region}
-        part={part}
-        showFascia={showFascia}
-        onSelectPart={onSelectPart}
-      />
-      {chat && <ChatPanel chat={chat} onFocus={onFocus} />}
-    </aside>
+    <div className="info-panel-stack" data-chat-open={chatOpen}>
+      <aside inert={chatOpen} aria-hidden={chatOpen} data-covered={chatOpen} className="anatomy-panel viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 min-[1100px]:h-full min-[1100px]:overflow-y-auto">
+        <RegionBody
+          key={`${system}-${region}`}
+          system={system}
+          region={region}
+          part={part}
+          showFascia={showFascia}
+          onSelectPart={onSelectPart}
+        />
+        {chat && (
+          <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={() => setChatOpen(true)}>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
+              <path d="M7 10h8M7 14h5" />
+            </svg>
+            <span>Ask Vesalius</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+          </button>
+        )}
+      </aside>
+      {chat && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} triggerRef={chatTrigger} />}
+    </div>
   )
 }

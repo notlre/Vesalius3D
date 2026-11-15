@@ -1,109 +1,178 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import './chat.css'
 
 const STARTERS = ['What does the atlas do?', 'Where is the femur?', 'Which muscles move the thumb?']
-const buttonClass = 'min-h-11 rounded-xl border border-line px-3 font-sans text-xs text-mut transition-colors hover:bg-line hover:text-ink disabled:cursor-wait disabled:opacity-50'
 
-export default function ChatPanel({ chat, onFocus }) {
-  const [open, setOpen] = useState(false)
+function AnswerText({ message, onFocus }) {
+  return message.content.split(/(\[\d+\])/g).map((text, index) => {
+    const source = message.complete && message.sources?.find((item) => `[${item.number}]` === text)
+    return source
+      ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus(source.target)}>{text}</button>
+      : text
+  })
+}
+
+export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, system, triggerRef }) {
   const [draft, setDraft] = useState('')
   const panelId = useId()
   const input = useRef(null)
   const transcript = useRef(null)
+  const followAnswer = useRef(true)
   const { messages, loading, error, send, stop, clear } = chat
 
   useEffect(() => {
+    if (!open) return
+    const trigger = triggerRef.current
+    input.current?.focus({ preventScroll: true })
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      onClose()
+    }
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true)
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true })
+    }
+  }, [open, onClose, triggerRef])
+
+  useEffect(() => {
     const element = transcript.current
-    if (element && element.scrollHeight - element.scrollTop - element.clientHeight < 140) {
+    if (open && messages.length && element && followAnswer.current) {
       element.scrollTop = element.scrollHeight
     }
-  }, [messages])
+  }, [messages, open])
 
   const submit = (event) => {
     event.preventDefault()
     if (loading || !draft.trim()) return
+    followAnswer.current = true
     send(draft)
     setDraft('')
     input.current?.focus()
   }
 
   return (
-    <div className="shrink-0 rounded-2xl border border-line">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
-        className="flex min-h-12 w-full items-center justify-between gap-3 px-4 text-left font-sans text-[15px] font-medium text-ink"
+    <section
+      id="vesalius-chat"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={panelId + '-title'}
+      aria-hidden={!open}
+      inert={!open}
+      data-open={open}
+      className="vesalius-chat"
+    >
+      <header className="chat-header">
+        <div className="chat-title-row">
+          <span className="chat-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
+              <path d="M7 10h8M7 14h5" />
+            </svg>
+          </span>
+          <div className="chat-heading">
+            <p className="chat-eyebrow">Your anatomy study partner</p>
+            <h2 id={panelId + '-title'} className="sr-only">Ask Vesalius</h2>
+          </div>
+          <button type="button" onClick={onClose} className="chat-icon-button" aria-label="Close chat and return to anatomy" title="Return to anatomy">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div className="chat-context-row">
+          <p className="chat-context"><span>{system === 'skeletal' ? 'Skeletal' : 'Muscular'}</span> · {contextLabel}</p>
+          <button type="button" disabled={loading || !messages.length} onClick={clear} className="chat-text-button">Clear chat</button>
+        </div>
+      </header>
+
+      <div
+        ref={transcript}
+        role="log"
+        aria-label="Anatomy conversation"
+        aria-live="off"
+        tabIndex={0}
+        onScroll={(event) => {
+          const element = event.currentTarget
+          followAnswer.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80
+        }}
+        className="chat-transcript viewer-scrollbar"
       >
-        <span>Ask Vesalius</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={open ? '' : '-rotate-90'}>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </button>
-      <div id={panelId} hidden={!open} className="viewer-scrollbar max-h-[60dvh] overflow-y-auto px-3 pb-3">
-        <p className="m-0 mb-3 font-sans text-xs leading-relaxed text-mut">
-          Anatomy study help for adults. Questions go to Gemini’s free service and may be reviewed or used to improve Google products.
-          Avoid personal or sensitive information. Answers can be incomplete.
-        </p>
-        <div ref={transcript} role="log" aria-label="Anatomy conversation" aria-live="off" tabIndex={0} className="viewer-scrollbar max-h-[28dvh] space-y-3 overflow-y-auto overscroll-contain">
-          {messages.map((message) => (
-            <div key={message.id} className={message.role === 'user' ? 'rounded-xl bg-bg p-3' : 'px-1 py-2'}>
-              <p className="m-0 mb-1 font-sans text-xs font-semibold text-ink">{message.role === 'user' ? 'You' : 'Vesalius'}</p>
-              <p className="m-0 whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-ink">
-                {message.content || 'Looking through the anatomy sources…'}
-              </p>
-              {message.complete && message.sources?.length > 0 && (
-                <ul aria-label="Answer sources" className="m-0 mt-2 flex list-none flex-wrap gap-2 p-0">
+        {!messages.length && (
+          <div className="chat-welcome">
+            <h3>Understand what you’re seeing.</h3>
+            <p>Explore a structure, compare anatomy, or find a part in the viewer.</p>
+            <div className="chat-starters">
+              {STARTERS.map((question) => (
+                <button key={question} type="button" disabled={loading} onClick={() => { followAnswer.current = true; send(question) }}>
+                  <span>{question}</span>
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {messages.map((message) => (
+          <article key={message.id} className={`chat-message chat-message--${message.role}`}>
+            <p className="chat-speaker">{message.role === 'user' ? 'You' : 'Vesalius'}</p>
+            <div className="chat-message-body">
+              {message.content
+                ? <AnswerText message={message} onFocus={onFocus} />
+                : <span className="chat-pending">Looking through the anatomy sources…</span>}
+            </div>
+            {message.complete && message.sources?.length > 0 && (
+              <div className="chat-sources">
+                <p className="chat-eyebrow">From the atlas</p>
+                <ul aria-label="Answer sources">
                   {message.sources.map((source) => (
-                    <li key={source.number} className="flex max-w-full flex-wrap items-center gap-2">
-                      <button type="button" onClick={() => onFocus(source.target)} className={buttonClass}>
-                        [{source.number}] {source.title.replace('Vesalius3D · ', '')}
+                    <li key={source.number}>
+                      <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
+                        <span className="chat-source-number">{source.number}</span>
+                        {source.title.replace('Vesalius3D · ', '')}
                       </button>
                       {source.reference && (
-                        <a href={source.reference.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-sans text-xs text-mut underline underline-offset-2 hover:text-ink">
-                          Reference
-                        </a>
+                        <a href={source.reference.url} target="_blank" rel="noreferrer" className="chat-reference">Reference</a>
                       )}
                     </li>
                   ))}
                 </ul>
-              )}
-              {message.complete && message.focus && (
-                <button type="button" className={buttonClass + ' mt-2'} onClick={() => onFocus(message.focus)}>Show again</button>
-              )}
-            </div>
-          ))}
-        </div>
-        <p role="status" className="sr-only">{loading ? 'Vesalius is answering.' : messages.at(-1)?.role === 'assistant' ? messages.at(-1).content : ''}</p>
-        {!messages.length && (
-          <div className="mb-3 flex flex-wrap gap-2">
-            {STARTERS.map((question) => <button key={question} type="button" disabled={loading} onClick={() => send(question)} className={buttonClass}>{question}</button>)}
-          </div>
-        )}
-        <form onSubmit={submit} className="mt-3">
-          <label htmlFor={panelId + '-question'} className="mb-1 block font-sans text-xs font-medium text-ink">Ask an anatomy question</label>
+              </div>
+            )}
+            {message.complete && message.focus && (
+              <button type="button" className="chat-text-button chat-show-again" onClick={() => onFocus(message.focus)}>Show again in viewer</button>
+            )}
+          </article>
+        ))}
+        <details className="chat-privacy">
+          <summary>Privacy &amp; study limits</summary>
+          <p>For adults. Avoid personal details. Questions go to Gemini’s free service and may be reviewed or used to improve Google products. Answers may be wrong.</p>
+        </details>
+      </div>
+
+      <p role="status" className="sr-only">{loading ? 'Vesalius is answering.' : messages.at(-1)?.role === 'assistant' ? messages.at(-1).content : ''}</p>
+      <footer className="chat-composer viewer-scrollbar">
+        {error && <p role="alert" className="chat-error">{error}</p>}
+        <form onSubmit={submit}>
+          <label htmlFor={panelId + '-question'} className="sr-only">Your question</label>
+          <div className="chat-input-pill">
           <textarea
             ref={input}
             id={panelId + '-question'}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             maxLength={500}
-            rows={2}
-            placeholder="What does this part do?"
+            rows={1}
+            placeholder="Ask Vesalius"
             onKeyDown={(event) => {
               if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
             }}
-            className="w-full resize-none rounded-xl border border-line bg-bg p-3 font-sans text-sm text-ink placeholder:text-mut"
           />
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {loading ? <button type="button" onClick={stop} className={buttonClass}>Stop answer</button>
-              : <button type="submit" disabled={!draft.trim()} className={buttonClass}>Send question</button>}
-            <button type="button" disabled={loading || !messages.length} onClick={clear} className={buttonClass}>Clear chat</button>
-            <span className="ml-auto font-sans text-xs tabular-nums text-mut">{draft.length}/500</span>
+            {loading
+              ? <button type="button" onClick={stop} className="chat-send-button" aria-label="Stop answer" title="Stop answer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg></button>
+              : <button type="submit" disabled={!draft.trim()} className="chat-send-button" aria-label="Send question" title="Send question"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6Z" /><path d="m11 13 10-10" /></svg></button>}
           </div>
         </form>
-        {error && <p role="alert" className="mb-0 mt-2 font-sans text-sm text-ink">{error}</p>}
-      </div>
-    </div>
+      </footer>
+    </section>
   )
 }

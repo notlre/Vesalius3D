@@ -34,6 +34,15 @@ The landing page uses static 2D images (as in the design). Live 3D only runs on 
 - [ ] v2: explode, part definitions, part list, chatbot, dark theme
   - Ask Vesalius implementation uses Gemini, a generated JSON embedding index,
     Redis quotas, streamed answers, citations, and validated viewer focus.
+    Its accent trigger opens a dedicated chat surface over the anatomy panel,
+    with transform/opacity transitions, reduced-motion support, Escape dismissal,
+    and focus return. Smaller screens use a viewport-sized sheet.
+    The reference layout uses a compact tagline header, outlined starter
+    questions, a pill composer with a paper-plane send control, and expandable
+    privacy details inside the conversation area.
+    Landing and Explore share warm neutral text/surfaces and theme-aware gold
+    tokens. Viewer region pills, readable definitions, chat accents, and 3D
+    selection outlines follow those same tokens.
     See README for setup and checks. Deployment verification and a real-phone
     check remain release requirements.
 

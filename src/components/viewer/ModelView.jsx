@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  BackSide, Box3, DoubleSide, MathUtils, Matrix3, Mesh, MeshBasicMaterial,
+  BackSide, Box3, Color, DoubleSide, MathUtils, Matrix3, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, NotEqualStencilFunc, Raycaster, ReplaceStencilOp, ShaderMaterial, Vector2, Vector3,
 } from 'three'
 import { partById } from '../../utils/parts'
@@ -89,11 +89,11 @@ function buildPieces(scene, parser, system) {
   return { pieces, hits, pickMeshes, piecesById, piecesByRegion, meshesByRegion }
 }
 
-function tintRegion(pieces, region, selected) {
+function tintRegion(pieces, region, selected, accent) {
   for (const piece of pieces) {
     const tinted = piece.part.region === region
     for (const material of piece.materials) {
-      material.emissive.setHex(tinted ? 0xe89a38 : 0)
+      material.emissive.copy(accent).multiplyScalar(tinted ? 1 : 0)
       material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.52 : 0.23) : 0
     }
   }
@@ -138,7 +138,7 @@ function outlineMaterial() {
     stencilRef: 1,
     stencilFunc: NotEqualStencilFunc,
     stencilWriteMask: 0,
-    uniforms: { pixelSize: { value: [0, 0] } },
+    uniforms: { pixelSize: { value: [0, 0] }, accent: { value: new Color() } },
     vertexShader: `
       uniform vec2 pixelSize;
       void main() {
@@ -149,8 +149,9 @@ function outlineMaterial() {
       }
     `,
     fragmentShader: `
+      uniform vec3 accent;
       void main() {
-        gl_FragColor = vec4(1.0, 0.75, 0.22, 1.0);
+        gl_FragColor = vec4(accent, 1.0);
       }
     `,
   })
@@ -281,6 +282,19 @@ export default function ModelView({
     const built = buildPieces(scene, parser, system)
     built.outline = outlineMaterial()
     built.hoverOutline = outlineMaterial()
+    built.accent = new Color()
+    const syncBrand = () => {
+      const accent = getComputedStyle(canvas).getPropertyValue('--acc').trim()
+      built.accent.set(accent)
+      built.outline.uniforms.accent.value.set(accent).convertLinearToSRGB()
+      built.hoverOutline.uniforms.accent.value.set(accent).convertLinearToSRGB()
+      syncMaterials.current = true
+    }
+    syncBrand()
+    const themeObserver = new MutationObserver(syncBrand)
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
+    colorScheme.addEventListener('change', syncBrand)
     built.outlineMask = new MeshBasicMaterial({
       side: DoubleSide, colorWrite: false, depthWrite: false,
       stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
@@ -308,6 +322,8 @@ export default function ModelView({
     })
     onReady?.(system)
     return () => {
+      themeObserver.disconnect()
+      colorScheme.removeEventListener('change', syncBrand)
       built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
       built.outline.dispose()
       built.hoverOutline.dispose()
@@ -367,7 +383,7 @@ export default function ModelView({
     const hoveredPart = framedRegion && picked && picked.id !== framedPart
       && (showFascia || picked.kind !== 'fascia') ? picked.id : null
     const tint = framedRegion ?? hover
-    if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart)
+    if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart, built.accent)
     if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
       const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
       updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
