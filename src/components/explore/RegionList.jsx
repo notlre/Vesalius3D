@@ -3,8 +3,7 @@ import regionData from '../../data/regions.json'
 const thumb = (system, id) => `/images/thumbs/${system}-${id}.webp`
 
 /**
- * The five regions. A column of fading rows on tablet and desktop,
- * a horizontal strip on phones. The selected row has an accent fade and bar.
+ * The five regions. Floating pill controls match the landing page's region labels.
  */
 export default function RegionList({ system, region, onSelect }) {
   return (
@@ -20,11 +19,7 @@ export default function RegionList({ system, region, onSelect }) {
               type="button"
               aria-pressed={active}
               onClick={() => onSelect(id)}
-              className={`relative flex h-10 w-full items-center gap-3 rounded-xl pl-2 pr-5 text-left font-sans text-[13px] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-acc app:h-11 app:text-sm ${
-                active
-                  ? 'bg-linear-to-r from-acc/25 via-acc/10 to-transparent font-semibold text-ink before:opacity-100'
-                  : 'font-medium text-mut before:opacity-0 hover:bg-linear-to-r hover:from-line hover:to-transparent hover:text-ink'
-              }`}
+              className="explore-region-button"
             >
               <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-line app:size-8">
                 <img

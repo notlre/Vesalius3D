@@ -6,17 +6,10 @@
 
 :has(> .landing) {
   --landing-bg: var(--anatomy-bg);
-  --landing-ink: #191b1e;
-  --landing-muted: #555a63;
-  --landing-gold: #895b17;
-  --landing-line: #895b174d;
-}
-
-[data-theme="dark"] :has(> .landing) {
-  --landing-ink: #f6f5f3;
-  --landing-muted: #b8b9bf;
-  --landing-gold: #ffca67;
-  --landing-line: #ffca6752;
+  --landing-ink: var(--brand-ink);
+  --landing-muted: var(--brand-muted);
+  --landing-gold: var(--brand-gold);
+  --landing-line: var(--brand-line);
 }
 
 :has(> .landing) > :is(header, footer) {

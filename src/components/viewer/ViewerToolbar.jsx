@@ -25,7 +25,7 @@ function Tool({ label, pressed, disabled, onClick, children }) {
       aria-pressed={pressed}
       disabled={disabled}
       onClick={onClick}
-      className={`grid size-10 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
+      className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
         pressed ? 'bg-ink text-bg' : 'text-mut enabled:hover:bg-line enabled:hover:text-ink'
       }`}
     >

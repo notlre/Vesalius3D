@@ -2,8 +2,8 @@
   position: relative;
   min-height: 0;
   --chat-duration: 140ms;
-  --chat-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --chat-accent-ink: #211608;
+  --chat-ease: var(--ease-soft);
+  --chat-accent-ink: var(--brand-on-gold);
 }
 
 .info-panel-stack[data-chat-open="true"]{
@@ -412,7 +412,7 @@
   padding: 6px 8px 6px 20px;
   background: color-mix(in srgb, var(--ink) 6%, var(--pan));
 }
-.chat-input-pill:focus-within { outline: 2px solid var(--mut); outline-offset: 2px; }
+.chat-input-pill:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 .chat-input-pill textarea:focus-visible { outline: none; }
 .chat-heading > .chat-eyebrow { font-size: 11px; letter-spacing: 0.1em; }
 .chat-privacy summary { cursor: pointer; }
