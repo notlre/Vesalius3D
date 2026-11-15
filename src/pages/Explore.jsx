@@ -108,7 +108,7 @@ export default function Explore() {
             {hasRegion && (
               <div className="max-app:pt-5 min-[1100px]:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} />
+                  <InfoPanel system={system} region={region} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} />
                 </Suspense>
               </div>
             )}
