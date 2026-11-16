@@ -43,7 +43,7 @@ export default function Explore() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [resetView])
 
-  const viewerLayout = 'h-[clamp(20rem,60vh,32rem)] app:col-span-2 min-[1100px]:col-span-2 min-[1100px]:col-start-2 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:h-auto min-[1100px]:min-h-0'
+  const viewerLayout = 'explore-viewer h-[clamp(20rem,60vh,32rem)] app:col-span-2 viewer:col-span-2 viewer:col-start-2 viewer:row-span-4 viewer:row-start-1 viewer:h-auto viewer:min-h-0'
 
   // Phones: one column (logo, text, 3D view, system switch, regions, panel).
   // Tablet: the same, with the regions and the panel side by side at the bottom.
@@ -55,11 +55,11 @@ export default function Explore() {
       data-viewer-page
       data-panel-open={panelOpen}
       style={{ '--model-highlight': highlightColor }}
-      className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-x-8 gap-y-5 py-5 [--explore-panel-width:clamp(18rem,26vw,27rem)] motion-safe:animate-explore-in app:grid-cols-2 min-[1100px]:isolate min-[1100px]:h-dvh min-[1100px]:flex-none min-[1100px]:grid-cols-[clamp(15rem,20vw,22rem)_minmax(0,1fr)_var(--explore-panel-width)] min-[1100px]:grid-rows-[auto_auto_auto_minmax(0,1fr)] min-[1100px]:overflow-hidden min-[1100px]:py-6"
+      className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-x-8 gap-y-5 py-5 [--explore-panel-width:clamp(18rem,26vw,27rem)] motion-safe:animate-explore-in app:grid-cols-2 viewer:isolate viewer:h-dvh viewer:flex-none viewer:grid-cols-[clamp(15rem,20vw,22rem)_minmax(0,1fr)_var(--explore-panel-width)] viewer:grid-rows-[auto_auto_auto_minmax(0,1fr)] viewer:overflow-hidden viewer:py-6"
     >
       <h1 className="sr-only">Explore the human body in 3D</h1>
 
-      <div className="flex items-center gap-4 app:col-span-2 min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-1 min-[1100px]:[&>*]:pointer-events-auto">
+      <div className="explore-heading flex items-center gap-4 app:col-span-2 viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-1 viewer:[&>*]:pointer-events-auto">
         <Link
           to="/"
           aria-label="Vesalius3D home"
@@ -73,7 +73,7 @@ export default function Explore() {
         </Link>
       </div>
 
-      <p className="motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-base leading-[1.4] text-mut app:col-span-2 app:text-[clamp(0.95rem,1.2vw,1.1rem)] min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-2">
+      <p className="explore-intro motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-base leading-[1.4] text-mut app:col-span-2 app:text-[clamp(0.95rem,1.2vw,1.1rem)] viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-2">
         A digital anatomy textbook. Pick a region on the model or from the list.
       </p>
 
@@ -100,12 +100,12 @@ export default function Explore() {
         />
       </Suspense>
 
-      <div className="app:col-span-2 min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-span-1 min-[1100px]:col-start-1 min-[1100px]:row-start-3 min-[1100px]:[&>*]:pointer-events-auto">
+      <div className="explore-system app:col-span-2 viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-3 viewer:[&>*]:pointer-events-auto">
         <SystemToggle system={system} onChange={setSystem} />
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 min-[1100px]:contents">
-        <div className="min-[1100px]:pointer-events-none min-[1100px]:z-10 min-[1100px]:col-start-1 min-[1100px]:row-start-4 min-[1100px]:min-h-0 min-[1100px]:overflow-y-auto min-[1100px]:[&_button]:pointer-events-auto">
+      <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 viewer:contents">
+        <div className="explore-controls viewer:pointer-events-none viewer:z-10 viewer:col-start-1 viewer:row-start-4 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
           <RegionList system={system} region={framedRegion} onSelect={selectRegion} />
           <fieldset className="viewer-highlights">
             <legend>Model highlight</legend>
@@ -128,10 +128,10 @@ export default function Explore() {
           data-explore-panel
           data-open={panelOpen}
           inert={!panelOpen}
-          className={`explore-panel-reveal grid min-h-0 self-start min-[1100px]:z-10 min-[1100px]:col-start-3 min-[1100px]:row-span-4 min-[1100px]:row-start-1 min-[1100px]:grid-rows-[minmax(0,1fr)] min-[1100px]:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
+          className={`explore-panel-reveal grid min-h-0 self-start viewer:z-10 viewer:col-start-3 viewer:row-span-4 viewer:row-start-1 viewer:grid-rows-[minmax(0,1fr)] viewer:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
         >
           <div className="min-h-0 overflow-hidden">
-            <div className="max-app:pt-5 min-[1100px]:h-full">
+            <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
                   <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} />
                 </Suspense>

@@ -60,7 +60,7 @@ export default function CameraRig({
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
   const { width, height } = useThree((s) => s.size)
-  const desktop = width >= 1100
+  const desktop = window.matchMedia('(min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px)').matches
   const projectFrame = useRef(null)
   const fit = useRef(null)
   const goal = useRef(null)

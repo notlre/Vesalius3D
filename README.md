@@ -237,6 +237,12 @@ Your Node version is too old. Install Node 24 or run `nvm use`.
 
 </details>
 
+## Orientation checks
+
+Run `npm run test:orientation` after `npm install`. The Playwright suite uses installed Google Chrome and starts its own local Vite server. It checks small and large touch phones, compact tablets, iPad Mini, a large touch tablet, and the desktop viewer. Phone/tablet tests rotate portrait to landscape and back across Home, model choice, About, and Explore, including selected-part and open-chat state.
+
+Screenshots and failure traces are written to ignored `test-results/`. Browser emulation does not replace checks on a real phone, especially its keyboard and browser chrome.
+
 ## Credits and License
 
 - **3D models:** source and licence to be added before launch.

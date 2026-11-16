@@ -30,3 +30,8 @@ api/_lib/kb.json.tmp
 
 .vercel
 .env*
+
+# Playwright local test artifacts
+test-results/
+playwright-report/
+.playwright/

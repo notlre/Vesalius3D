@@ -119,7 +119,7 @@ export default function Viewer({
 
   return (
     <div
-      className={`relative max-[1100px]:overflow-hidden max-[1100px]:rounded-[1.1rem] min-[1100px]:pointer-events-none [&_[role=status]_button]:pointer-events-auto ${className}`}
+      className={`relative overflow-hidden rounded-[1.1rem] viewer:overflow-visible viewer:rounded-none viewer:pointer-events-none [&_[role=status]_button]:pointer-events-auto ${className}`}
     >
       <div className="viewer-plane-content pointer-events-none absolute inset-0">
         <Rings />
@@ -155,7 +155,7 @@ export default function Viewer({
       }>
         {/* OrbitControls sets touch-action inline on the Canvas event wrapper. */}
         <div
-          className={`pointer-events-auto absolute inset-0 z-0 max-[1100px]:[&>div]:touch-pan-y! min-[1100px]:fixed motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${canvasReady ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-auto absolute inset-0 z-0 [&>div]:touch-pan-y! viewer:[&>div]:touch-none! viewer:fixed motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${canvasReady ? 'opacity-100' : 'opacity-0'}`}
           onPointerDownCapture={({ pointerId, clientX, clientY }) => {
             const input = gesture.current
             input.moved = input.pointers.size > 0

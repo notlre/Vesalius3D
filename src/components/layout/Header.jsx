@@ -45,7 +45,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
         <div className="gutter grid h-(--header-h) grid-cols-[1fr_auto] items-center app:grid-cols-[1fr_auto_1fr]">
           <Link
             to="/"
@@ -57,7 +57,7 @@ export default function Header() {
 
           <nav
             aria-label="Main"
-            className="hidden h-full items-stretch gap-[clamp(1.5rem,3.6vw,3.25rem)] app:flex"
+            className="site-nav hidden h-full items-stretch gap-[clamp(1.5rem,3.6vw,3.25rem)] app:flex"
           >
             {LINKS.map(({ label, to, id }) => (
               <Link
@@ -75,21 +75,21 @@ export default function Header() {
             ))}
           </nav>
 
-          <div className="hidden items-center gap-4 justify-self-end app:flex">
+          <div className="site-header-actions hidden items-center gap-4 justify-self-end app:flex">
             <ThemeToggle />
             <Button to="/choose-model" size="sm" className={home ? "landing-action" : ""}>
               Get started
             </Button>
           </div>
 
-          {home && <div className="col-start-2 row-start-1 mr-12 justify-self-end app:hidden"><ThemeToggle /></div>}
+          {home && <div className="site-mobile-theme col-start-2 row-start-1 mr-12 justify-self-end app:hidden"><ThemeToggle /></div>}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="col-start-2 row-start-1 -mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
+            className="site-menu-toggle col-start-2 row-start-1 -mr-2 grid size-11 place-items-center justify-self-end text-ink app:hidden"
           >
             {menuOpen ? <CloseIcon /> : <MenuIcon />}
           </button>
@@ -100,7 +100,7 @@ export default function Header() {
       <div
         id="mobile-menu"
         hidden={!menuOpen}
-        className="gutter fixed inset-x-0 bottom-0 top-(--header-h) z-30 flex flex-col gap-2 overflow-y-auto bg-bg pb-8 pt-4 app:hidden"
+        className="site-mobile-menu gutter fixed inset-x-0 bottom-0 top-(--header-h) z-30 flex flex-col gap-2 overflow-y-auto bg-bg pb-8 pt-4 app:hidden"
       >
         <nav aria-label="Main" className="flex flex-col">
           {LINKS.map(({ label, to, id }) => (

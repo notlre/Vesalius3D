@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@custom-variant viewer {
+  @media (min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px) { @slot; }
+}
+
 /* ------------------------------------------------------------------
    Design tokens (from the Figma mockup, see README section 4)
    Light is the default. Dark applies when:

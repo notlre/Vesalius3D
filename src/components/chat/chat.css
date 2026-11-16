@@ -385,13 +385,14 @@
 }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px) {
   .info-panel-stack{
   height: 100%;
 }
   .vesalius-chat{
   position: absolute;
   inset: 0;
+  width: auto;
   z-index: 20;
 }
 }

@@ -76,7 +76,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
       </h2>
 
       <div ref={detailsBody} className="viewer-scrollbar mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div key={selectedId ?? 'region'} className="viewer-scrollbar min-[1100px]:max-h-[32dvh] min-[1100px]:shrink-0 min-[1100px]:overflow-y-auto">
+        <div key={selectedId ?? 'region'} className="viewer-scrollbar viewer:max-h-[32dvh] viewer:shrink-0 viewer:overflow-y-auto">
           {part ? (
             <section aria-labelledby="selected-part-heading">
               <p className="m-0 viewer-section-label">Selected part</p>
@@ -143,7 +143,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 
         <ul
           aria-label={`${text.label} parts`}
-          className="viewer-scrollbar m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 min-[1100px]:min-h-32 min-[1100px]:max-h-none min-[1100px]:flex-1"
+          className="viewer-scrollbar m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 viewer:min-h-32 viewer:max-h-none viewer:flex-1"
         >
           {shown.map((piece) => {
             const active = part?.id === piece.id
@@ -181,7 +181,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
 
   return (
     <div className="info-panel-stack" data-chat-open={chatOpen}>
-      <aside inert={chatOpen} aria-hidden={chatOpen} data-covered={chatOpen} className="anatomy-panel viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 min-[1100px]:h-full min-[1100px]:overflow-y-auto">
+      <aside inert={chatOpen} aria-hidden={chatOpen} data-covered={chatOpen} className="anatomy-panel viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 viewer:h-full viewer:overflow-y-auto">
         {region ? <RegionBody
           key={`${system}-${region}`}
           system={system}
