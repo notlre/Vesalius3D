@@ -177,19 +177,30 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
   const [chatOpen, setChatOpen] = useState(false)
   const chatTrigger = useRef(null)
   const closeChat = useCallback(() => setChatOpen(false), [])
-  const contextLabel = part?.label ?? regionData.regions.find((item) => item.id === region)[system].label
+  const contextLabel = part?.label ?? regionData.regions.find((item) => item.id === region)?.[system].label ?? 'Whole body'
 
   return (
     <div className="info-panel-stack" data-chat-open={chatOpen}>
       <aside inert={chatOpen} aria-hidden={chatOpen} data-covered={chatOpen} className="anatomy-panel viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 min-[1100px]:h-full min-[1100px]:overflow-y-auto">
-        <RegionBody
+        {region ? <RegionBody
           key={`${system}-${region}`}
           system={system}
           region={region}
           part={part}
           showFascia={showFascia}
           onSelectPart={onSelectPart}
-        />
+        /> : (
+          <section className="flex-1" aria-labelledby="model-overview-title">
+            <p className="viewer-section-label mt-0">Inside the atlas</p>
+            <h2 id="model-overview-title" className="text-3xl font-normal tracking-tight text-ink">{system === 'skeletal' ? 'The skeletal system' : 'The muscular system'}</h2>
+            <p className="text-base leading-relaxed text-mut">{system === 'skeletal'
+              ? 'The skeleton supports the body, protects internal organs, and provides attachment points for muscles. Bones and joints work together to make movement possible.'
+              : 'Skeletal muscles contract to move bones, maintain posture, and stabilize joints. Tendons connect muscles to bones, while fascia surrounds and separates structures.'}</p>
+            <p className="viewer-section-label mt-6">Explore this model</p>
+            <p className="text-base leading-relaxed text-mut">{system === 'skeletal' ? '216 skeletal structures' : '563 muscular-system parts'} across five regions. Select a region to see its structures, then choose a part for its description.</p>
+            <p className="text-sm leading-relaxed text-mut">Drag to rotate. Use the toolbar to zoom, reset the view, or show labels.</p>
+          </section>
+        )}
         {chat && (
           <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={() => setChatOpen(true)}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

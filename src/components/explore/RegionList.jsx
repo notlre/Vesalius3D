@@ -21,7 +21,7 @@ export default function RegionList({ system, region, onSelect }) {
               onClick={() => onSelect(id)}
               className="explore-region-button"
             >
-              <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-line app:size-8">
+              <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-ink app:size-8">
                 <img
                   src={thumb(system, id)}
                   alt=""

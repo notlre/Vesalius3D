@@ -89,16 +89,6 @@ function buildPieces(scene, parser, system) {
   return { pieces, hits, pickMeshes, piecesById, piecesByRegion, meshesByRegion }
 }
 
-function tintRegion(pieces, region, selected, accent) {
-  for (const piece of pieces) {
-    const tinted = piece.part.region === region
-    for (const material of piece.materials) {
-      material.emissive.copy(accent).multiplyScalar(tinted ? 1 : 0)
-      material.emissiveIntensity = tinted ? (piece.part.id === selected ? 0.52 : 0.23) : 0
-    }
-  }
-}
-
 function readHoveredPart(pointer, built, canvas, camera, region) {
   if (!pointer.inside) return null
   // Coalesce pointer events so the muscular model isn't raycast for every event.
@@ -180,7 +170,7 @@ function updateOutline(built, selectedPart, hoveredPart, outlinedRegion, showFas
   }
 }
 
-function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
+function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
       const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
@@ -191,7 +181,8 @@ function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, se
       }
       const baseOpacity = piece.part.kind === 'fascia' ? 0.55 : 1
       const outsideRegion = framedRegion && piece.part.region !== framedRegion
-      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : 1) : 0
+      const surroundingPart = framedPart != null && piece.part.id !== framedPart
+      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : surroundingPart ? 0.88 : 1) : 0
     }
   }
 
@@ -221,6 +212,7 @@ function updateModel(built, framedRegion, showFascia, isolatedRegion, amount, se
 
 export default function ModelView({
   system,
+  highlightColor,
   url,
   active,
   hold,
@@ -282,19 +274,6 @@ export default function ModelView({
     const built = buildPieces(scene, parser, system)
     built.outline = outlineMaterial()
     built.hoverOutline = outlineMaterial()
-    built.accent = new Color()
-    const syncBrand = () => {
-      const accent = getComputedStyle(canvas).getPropertyValue('--acc').trim()
-      built.accent.set(accent)
-      built.outline.uniforms.accent.value.set(accent).convertLinearToSRGB()
-      built.hoverOutline.uniforms.accent.value.set(accent).convertLinearToSRGB()
-      syncMaterials.current = true
-    }
-    syncBrand()
-    const themeObserver = new MutationObserver(syncBrand)
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-    const colorScheme = window.matchMedia('(prefers-color-scheme: dark)')
-    colorScheme.addEventListener('change', syncBrand)
     built.outlineMask = new MeshBasicMaterial({
       side: DoubleSide, colorWrite: false, depthWrite: false,
       stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
@@ -322,8 +301,6 @@ export default function ModelView({
     })
     onReady?.(system)
     return () => {
-      themeObserver.disconnect()
-      colorScheme.removeEventListener('change', syncBrand)
       built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
       built.outline.dispose()
       built.hoverOutline.dispose()
@@ -345,6 +322,14 @@ export default function ModelView({
   useLayoutEffect(() => {
     syncMaterials.current = true
   }, [active])
+
+  useLayoutEffect(() => {
+    const built = model.current
+    if (!built) return
+    built.outline.uniforms.accent.value.set(highlightColor).convertLinearToSRGB()
+    built.hoverOutline.uniforms.accent.value.set(highlightColor).convertLinearToSRGB()
+    syncMaterials.current = true
+  }, [highlightColor, scene])
 
   useFrame(({ size, camera }, delta) => {
     const built = model.current
@@ -383,17 +368,16 @@ export default function ModelView({
     const hoveredPart = framedRegion && picked && picked.id !== framedPart
       && (showFascia || picked.kind !== 'fascia') ? picked.id : null
     const tint = framedRegion ?? hover
-    if (selectionChanged || tint !== previous?.tint) tintRegion(built.pieces, tint, framedPart, built.accent)
     if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
       const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
       updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
     }
     if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = framedPart !== null ? 9 : framedRegion ? 7 : 4
+      const thickness = framedPart !== null ? 4 : framedRegion ? 3 : 2
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
-      built.hoverOutline.uniforms.pixelSize.value[0] = 4 / size.width
-      built.hoverOutline.uniforms.pixelSize.value[1] = 4 / size.height
+      built.hoverOutline.uniforms.pixelSize.value[0] = 2 / size.width
+      built.hoverOutline.uniforms.pixelSize.value[1] = 2 / size.height
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
@@ -405,7 +389,7 @@ export default function ModelView({
     }
 
     const instant = syncMaterials.current || reduced
-    moving.current = updateModel(built, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
+    moving.current = updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
     visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
     syncMaterials.current = false
   })

@@ -25,6 +25,7 @@ class ViewerBoundary extends Component {
  */
 export default function Viewer({
   system,
+  highlightColor,
   framedRegion,
   isolatedRegion,
   onToggleIsolation,
@@ -118,11 +119,37 @@ export default function Viewer({
 
   return (
     <div
-      ref={frame}
       className={`relative max-[1100px]:overflow-hidden max-[1100px]:rounded-[1.1rem] min-[1100px]:pointer-events-none [&_[role=status]_button]:pointer-events-auto ${className}`}
     >
-      <Rings />
-      <div ref={labelLayer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
+      <div className="viewer-plane-content pointer-events-none absolute inset-0">
+        <Rings />
+      </div>
+      <div ref={frame} className="viewer-plane-content pointer-events-none absolute inset-0 z-10">
+        <div ref={labelLayer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
+        <ViewerToolbar
+          onReset={onReset}
+          onZoom={(factor) => setCommand({ factor })}
+          zoomLocked={zoomLocked}
+          onToggleZoomLock={() => {
+            setCommand(null)
+            setZoomLocked((locked) => !locked)
+          }}
+          spreadKey={spreadKey}
+          canSpread={Boolean(framedRegion)}
+          isolated={Boolean(isolatedRegion)}
+          onToggleIsolation={onToggleIsolation}
+          onSpread={(value) => {
+            spread.current.value = value
+            spread.current.changing = true
+          }}
+          onSpreadCommit={commitSpread}
+          labels={labels}
+          onToggleLabels={() => setLabels((value) => !value)}
+          showFascia={showFascia}
+          onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
+        />
+
+      </div>
       <ViewerBoundary key={canvasKey} fallback={
         <LoadingScreen system={system} error onRetry={canvasKey > 0 ? retryCanvas : undefined} />
       }>
@@ -161,6 +188,7 @@ export default function Viewer({
             <Scene
               urls={{ skeletal: skeletal.blobUrl, muscular: muscular.blobUrl }}
               system={system}
+              highlightColor={highlightColor}
               modelReady={modelReady}
               framedRegion={framedRegion}
               isolatedRegion={isolatedRegion}
@@ -193,28 +221,7 @@ export default function Viewer({
           onRetry={contextStatus === 'failed' ? retryCanvas : undefined}
         />
       </ViewerBoundary>
-      <ViewerToolbar
-        onReset={onReset}
-        onZoom={(factor) => setCommand({ factor })}
-        zoomLocked={zoomLocked}
-        onToggleZoomLock={() => {
-          setCommand(null)
-          setZoomLocked((locked) => !locked)
-        }}
-        spreadKey={spreadKey}
-        canSpread={Boolean(framedRegion)}
-        isolated={Boolean(isolatedRegion)}
-        onToggleIsolation={onToggleIsolation}
-        onSpread={(value) => {
-          spread.current.value = value
-          spread.current.changing = true
-        }}
-        onSpreadCommit={commitSpread}
-        labels={labels}
-        onToggleLabels={() => setLabels((value) => !value)}
-        showFascia={showFascia}
-        onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
-      />
+
     </div>
   )
 }

@@ -1,5 +1,4 @@
 import Reveal from '../components/ui/Reveal'
-import { ArrowRightIcon, GithubIcon } from '../components/ui/Icons'
 import '../components/home/landing.css'
 import './about.css'
 
@@ -73,7 +72,7 @@ export default function About() {
 
       <section className="about-section" aria-labelledby="limits-title">
         <p className="about-section-number" aria-hidden="true">03</p>
-        <div className="about-section-copy about-limit-grid">
+        <div className="about-section-copy">
           <div>
             <Reveal once distance={16}>
               <p className="landing-kicker">Designed with limits in view</p>
@@ -99,37 +98,9 @@ export default function About() {
               </p>
             </Reveal>
           </div>
-          <Reveal as="aside" once distance={16} delay={160} className="about-credit-note" aria-labelledby="credits-title">
-            <h3 id="credits-title">Credits and sources</h3>
-            <p>Model and image attribution is being verified and will be published here before release.</p>
-          </Reveal>
         </div>
       </section>
 
-      <section className="about-section about-development" aria-labelledby="development-title">
-        <p className="about-section-number" aria-hidden="true">04</p>
-        <div className="about-section-copy">
-          <Reveal once distance={16}>
-            <p className="landing-kicker">Open development</p>
-            <h2 id="development-title">Built in the browser, improved in public.</h2>
-          </Reveal>
-          <Reveal once distance={16} delay={80}>
-            <p>
-              Vesalius3D is built with React and Three.js. Its source, development progress, and issue tracker are available on GitHub.
-            </p>
-            <a
-              className="about-github"
-              href="https://github.com/notlre/Vesalius3D"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <GithubIcon size={20} />
-              <span>View the project on GitHub</span>
-              <ArrowRightIcon size={18} />
-            </a>
-          </Reveal>
-        </div>
-      </section>
     </main>
   )
 }
