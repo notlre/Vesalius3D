@@ -61,6 +61,7 @@ export default function CameraRig({
   const controls = useThree((s) => s.controls)
   const { width, height } = useThree((s) => s.size)
   const desktop = width >= 1100
+  const projectFrame = useRef(null)
   const fit = useRef(null)
   const goal = useRef(null)
   const pending = useRef(true)
@@ -69,6 +70,7 @@ export default function CameraRig({
   const lockedDistance = useRef(null)
 
   useLayoutEffect(() => {
+    projectFrame.current = null
     if (width <= 0 || height <= 0) {
       fit.current = null
       return
@@ -90,10 +92,9 @@ export default function CameraRig({
       if (previousRect && rect.width === previousRect.width && rect.height === previousRect.height
         && rect.left === previousRect.left && rect.top === previousRect.top) return
       previousRect = rect
-      // Docked DevTools can make the grid taller than the drawable viewport.
-      const left = Math.max(0, rect.left)
+      const left = rect.left
       const top = Math.max(0, rect.top)
-      const visibleWidth = Math.min(width, rect.right) - left
+      const visibleWidth = rect.width
       const visibleHeight = Math.min(height, rect.bottom) - top
       if (visibleWidth <= 0 || visibleHeight <= 0) {
         fitCanvas()
@@ -108,13 +109,16 @@ export default function CameraRig({
         width,
         height,
       )
-      fit.current = { aspect: visibleWidth / height, heightFraction: visibleHeight / height }
-      pending.current = autoFit.current
+      const nextFit = { aspect: visibleWidth / height, heightFraction: visibleHeight / height }
+      if (fit.current?.aspect !== nextFit.aspect || fit.current?.heightFraction !== nextFit.heightFraction) {
+        pending.current = autoFit.current
+      }
+      fit.current = nextFit
     }
     updateProjection()
-    const observer = new ResizeObserver(updateProjection)
-    observer.observe(element)
-    return () => observer.disconnect()
+    // CSS transforms do not trigger ResizeObserver; follow the animated frame each render.
+    projectFrame.current = updateProjection
+    return () => { projectFrame.current = null }
   }, [camera, desktop, frame, height, width])
 
   // A new request: work out the goal as soon as the model's bounds are known
@@ -171,6 +175,7 @@ export default function CameraRig({
   }, [controls])
 
   useFrame((_, delta) => {
+    projectFrame.current?.()
     const instant = reducedMotion()
     if (!controls || !fit.current || spread.current.changing) return
 

@@ -6,6 +6,7 @@ import ModelView from './ModelView'
 export default function Scene({
   urls,
   system,
+  highlightColor,
   modelReady,
   framedRegion,
   isolatedRegion,
@@ -74,6 +75,7 @@ export default function Scene({
             <Suspense key={name} fallback={null}>
               <ModelView
                 system={name}
+                highlightColor={highlightColor}
                 url={url}
                 active={name === system && modelReady}
                 hold={!modelReady}

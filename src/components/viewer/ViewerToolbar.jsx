@@ -26,7 +26,7 @@ function Tool({ label, pressed, disabled, onClick, children }) {
       disabled={disabled}
       onClick={onClick}
       className={`grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:opacity-40 ${
-        pressed ? 'bg-ink text-bg' : 'text-mut enabled:hover:bg-line enabled:hover:text-ink'
+        pressed ? 'bg-ink text-bg' : 'text-mut enabled:hover:bg-line enabled:hover:text-acc'
       }`}
     >
       {children}
@@ -107,16 +107,16 @@ export default function ViewerToolbar({
             onPointerCancel={onSpreadCommit}
             onKeyUp={onSpreadCommit}
             onBlur={onSpreadCommit}
-            className="w-20 accent-acc disabled:opacity-40"
+            className="w-20 accent-ink disabled:opacity-40"
           />
         </label>
         <label className="flex min-h-9 items-center gap-1.5">
-          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="accent-acc" />
+          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="accent-ink" />
           Labels
         </label>
         {onToggleFascia && (
           <label className="flex min-h-9 items-center gap-1.5">
-            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="accent-acc" />
+            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="accent-ink" />
             Show fascia
           </label>
         )}

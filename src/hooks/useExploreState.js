@@ -133,6 +133,7 @@ export function useExploreState() {
     region,
     hasRegion,
     panelOpen,
+    togglePanel: () => setSelection((current) => ({ ...current, panelOpen: !current.panelOpen })),
     framedRegion,
     isolatedRegion: isolated ? framedRegion : null,
     toggleIsolation,

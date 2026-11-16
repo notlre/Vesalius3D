@@ -99,14 +99,11 @@
   line-height: 1.02;
 }
 
-.about-section-copy > .reveal + .reveal,
-.about-limit-grid > div > .reveal + .reveal {
+.about-section-copy > .reveal + .reveal {
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.about-section-copy p:not(.landing-kicker),
-.about-credit-note p,
-.about-development p {
+.about-section-copy p:not(.landing-kicker) {
   max-width: 55ch;
   color: var(--landing-muted);
   font-size: clamp(1rem, 1.3vw, 1.125rem);
@@ -154,47 +151,6 @@
   line-height: 1.5;
 }
 
-.about-limit-grid {
-  display: grid;
-  gap: clamp(2rem, 5vw, 5rem);
-}
-
-.about-credit-note {
-  align-self: end;
-  max-width: 26rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--landing-gold);
-}
-
-.about-credit-note h3 {
-  margin: 0 0 .6rem;
-  font-size: .875rem;
-  font-weight: 650;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-}
-
-.about-github {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: .75rem;
-  margin-top: 1.5rem;
-  color: var(--landing-ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--landing-gold);
-  text-decoration-thickness: 1px;
-  text-underline-offset: .35rem;
-  touch-action: manipulation;
-}
-
-.about-github:focus-visible {
-  border-radius: .125rem;
-  outline: 2px solid var(--landing-gold);
-  outline-offset: 4px;
-}
-
 @media (min-width: 820px) {
   .about-hero-grid {
     grid-template-columns: minmax(0, 1fr) minmax(14rem, .38fr);
@@ -208,9 +164,6 @@
     grid-template-columns: minmax(5rem, .2fr) minmax(0, 1fr);
   }
 
-  .about-limit-grid {
-    grid-template-columns: minmax(0, 1.25fr) minmax(15rem, .75fr);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -222,27 +175,4 @@
     scale: .98;
   }
 
-  .about-github,
-  .about-github svg:last-child {
-    transition: color 160ms var(--ease-soft), translate 160ms var(--ease-soft);
-  }
-
-  .about-github:active {
-    scale: .98;
-    transition-duration: 0s;
-  }
-
-  .about-github:focus-visible svg:last-child {
-    translate: 4px 0;
-  }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .about-github:hover {
-    color: var(--landing-gold);
-  }
-
-  .about-github:hover svg:last-child {
-    translate: 4px 0;
-  }
 }
