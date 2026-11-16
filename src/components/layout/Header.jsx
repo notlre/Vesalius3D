@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import Button from "../ui/Button";
+import Wordmark from "../ui/Wordmark";
 import ThemeToggle from "../ui/ThemeToggle";
 import { CloseIcon, MenuIcon } from "../ui/Icons";
 
@@ -51,7 +52,7 @@ export default function Header() {
             onClick={() => setMenuOpen(false)}
             className="justify-self-start font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
           >
-            {home ? <>Vesalius<span className="landing-brand-accent">3D</span></> : "VESALIUS3D"}
+            <Wordmark />
           </Link>
 
           <nav

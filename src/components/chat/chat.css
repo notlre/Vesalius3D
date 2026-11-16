@@ -25,12 +25,14 @@
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 12px 16px;
-  background: var(--acc);
-  color: var(--brand-on-gold);
+  background: var(--bg);
+  color: var(--ink);
   text-align: left;
   touch-action: manipulation;
   transition: background-color 160ms ease, transform 140ms var(--chat-ease);
 }
+
+.ask-vesalius-trigger > svg:first-child { color: var(--acc); }
 
 .ask-vesalius-trigger > span{
   flex: 1;
@@ -89,8 +91,8 @@
   flex-shrink: 0;
   place-items: center;
   border-radius: 13px;
-  background: var(--ink);
-  color: var(--chat-accent-ink);
+  background: var(--bg);
+  color: var(--acc);
 }
 .chat-heading{
   min-width: 0;
@@ -364,7 +366,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ask-vesalius-trigger:hover{
-  background: color-mix(in srgb, var(--ink) 88%, var(--bg));
+  background: color-mix(in srgb, var(--ink) 5%, var(--bg));
 }
   .chat-icon-button:hover, .chat-starters button:hover, .chat-source-button:hover{
   background: var(--bg);

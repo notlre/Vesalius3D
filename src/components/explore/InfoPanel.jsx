@@ -71,7 +71,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
         />
       </div>
 
-      <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-normal leading-[1.1] tracking-tight text-acc">
+      <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-normal leading-[1.1] tracking-tight text-ink">
         {text.label}
       </h2>
 
@@ -80,7 +80,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
           {part ? (
             <section aria-labelledby="selected-part-heading">
               <p className="m-0 viewer-section-label">Selected part</p>
-              <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-acc">
+              <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-ink">
                 {part.label}
               </h3>
               <p className="mb-0 mt-3 font-sans text-base leading-[1.65] text-mut">
@@ -192,7 +192,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
         /> : (
           <section className="flex-1" aria-labelledby="model-overview-title">
             <p className="viewer-section-label mt-0">Inside the atlas</p>
-            <h2 id="model-overview-title" className="text-3xl font-normal tracking-tight text-acc">{system === 'skeletal' ? 'The skeletal system' : 'The muscular system'}</h2>
+            <h2 id="model-overview-title" className="text-3xl font-normal tracking-tight text-ink">{system === 'skeletal' ? 'The skeletal system' : 'The muscular system'}</h2>
             <p className="text-base leading-relaxed text-mut">{system === 'skeletal'
               ? 'The skeleton supports the body, protects internal organs, and provides attachment points for muscles. Bones and joints work together to make movement possible.'
               : 'Skeletal muscles contract to move bones, maintain posture, and stabilize joints. Tendons connect muscles to bones, while fascia surrounds and separates structures.'}</p>

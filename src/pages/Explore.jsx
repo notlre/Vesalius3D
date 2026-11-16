@@ -5,6 +5,7 @@ import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
 import RegionList from '../components/explore/RegionList'
 import ThemeToggle from '../components/ui/ThemeToggle'
+import Wordmark from '../components/ui/Wordmark'
 import LoadingScreen from '../components/viewer/LoadingScreen'
 import Rings from '../components/viewer/Rings'
 import './explore.css'
@@ -62,9 +63,9 @@ export default function Explore() {
         <Link
           to="/"
           aria-label="Vesalius3D home"
-          className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-acc app:text-2xl"
+          className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
         >
-          Vesalius<span className="landing-brand-accent">3D</span>
+          <Wordmark />
         </Link>
         <ThemeToggle />
         <Link to="/" aria-label="Back to home" title="Back to home" className="viewer-icon-button">

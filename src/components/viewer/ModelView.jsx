@@ -373,11 +373,11 @@ export default function ModelView({
       updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
     }
     if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = framedPart !== null ? 9 : framedRegion ? 7 : 4
+      const thickness = framedPart !== null ? 4 : framedRegion ? 3 : 2
       built.outline.uniforms.pixelSize.value[0] = thickness / size.width
       built.outline.uniforms.pixelSize.value[1] = thickness / size.height
-      built.hoverOutline.uniforms.pixelSize.value[0] = 4 / size.width
-      built.hoverOutline.uniforms.pixelSize.value[1] = 4 / size.height
+      built.hoverOutline.uniforms.pixelSize.value[0] = 2 / size.width
+      built.hoverOutline.uniforms.pixelSize.value[1] = 2 / size.height
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount

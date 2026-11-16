@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { GithubIcon } from '../ui/Icons'
+import Wordmark from '../ui/Wordmark'
 
 const LINKS = [
   { label: 'Home', to: '/' },
@@ -14,7 +15,7 @@ export default function Footer({ compact = false }) {
     <footer className="gutter border-t border-line py-6">
       <div className={compact ? "flex min-h-11 items-center justify-center" : "flex flex-wrap items-center justify-between gap-x-8 gap-y-5 max-app:flex-col"}>
         {!compact && <Link to="/" className="justify-self-start font-sans text-xl font-bold tracking-tight text-ink">
-          Vesalius<span className="landing-brand-accent">3D</span>
+          <Wordmark />
         </Link>}
 
         {!compact && <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-[clamp(1.5rem,3.6vw,3.25rem)] gap-y-2">
