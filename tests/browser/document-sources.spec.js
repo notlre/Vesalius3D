@@ -1,4 +1,32 @@
 import { test, expect } from '@playwright/test'
+import { buildChunks } from '../../api/_lib/catalog.js'
+import { validateAnswer } from '../../api/_lib/prompt.js'
+
+test('region facts merge into one internal citation alongside an external PDF', async ({ page }) => {
+  const chunks = buildChunks()
+  const head = chunks.find((chunk) => chunk.kind === 'region' && chunk.system === 'skeletal' && chunk.region === 'head-and-neck')
+  const fact = chunks.find((chunk) => chunk.kind === 'fact' && chunk.system === head.system && chunk.region === head.region)
+  const document = chunks.find((chunk) => chunk.kind === 'document')
+  const result = validateAnswer({ answer: 'Region [1]. More information [1, 3]. PDF evidence [4].', citations: [1, 3, 4], focus: 0 },
+    [{ chunk: head }, { chunk: head }, { chunk: fact }, { chunk: document }])
+  await page.route('**/api/chat', (route) => route.fulfill({
+    contentType: 'application/x-ndjson', body: JSON.stringify({ type: 'result', value: result }) + '\n',
+  }))
+  await page.goto('/explore?region=head-and-neck')
+  await page.getByRole('button', { name: 'Ask Vesalius', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Your question' }).fill('What bones is this composed of?')
+  await page.getByRole('button', { name: 'Send question' }).click()
+  const sources = page.getByRole('list', { name: 'Answer sources' })
+  await expect(sources.getByRole('listitem')).toHaveCount(2)
+  await expect(sources.getByRole('button')).toHaveText('1Head & Neck')
+  await expect(sources.getByRole('link')).toHaveAttribute('href', document.source.url)
+  await expect(sources.locator('a[href*="/explore"]')).toHaveCount(0)
+  const tabs = page.context().pages().length
+  await sources.getByRole('button').click()
+  expect(page.context().pages()).toHaveLength(tabs)
+  await expect(page).toHaveURL(/region=head-and-neck/)
+  await expect(page.getByRole('log').locator('.chat-message-body').last()).toHaveText('Region [1]. More information [1]. PDF evidence [2].')
+})
 
 test('region changes keep the transcript but exclude stale selection history', async ({ page }) => {
   const requests = []
@@ -29,7 +57,7 @@ test('PDF citations open the document instead of selecting viewer anatomy', asyn
     contentType: 'application/x-ndjson',
     body: JSON.stringify({ type: 'result', value: {
       answer: 'Endomysium surrounds a muscle fiber. [1]', focus: null,
-      sources: [{ number: 1, title: 'The Muscular System · PDF p. 5', url, target: null }],
+      sources: [{ number: 1, type: 'document', title: 'The Muscular System · PDF p. 5', url, target: null }],
     } }) + '\n',
   }))
   await page.goto('/explore')

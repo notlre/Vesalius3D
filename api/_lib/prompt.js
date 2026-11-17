@@ -1,4 +1,5 @@
 import { partById } from './catalog.js'
+import { formatCitations } from './citations.js'
 
 export const NOT_COVERED = 'The website sources do not cover that question. I can help explain the skeletal and muscular anatomy described here.'
 export const MEDICAL_REPLY = 'I can explain anatomy, but I cannot assess symptoms or recommend treatment. Please consult a qualified healthcare professional for personal medical concerns.'
@@ -32,17 +33,13 @@ export function validateAnswer(value, matches) {
   const citations = [...new Set(value.citations)]
   const answer = value.answer.replace(/\[(\d+(?:\s*,\s*\d+)+)\]/g, (_, numbers) => numbers.split(',').map((number) => `[${Number(number.trim())}]`).join(' '))
   const mentioned = [...answer.matchAll(/\[(\d+)\]/g)].map((match) => Number(match[1]))
-  if (!citations.length || mentioned.some((n) => !citations.includes(n))) {
+  if (!citations.length || !mentioned.length || mentioned.some((n) => !citations.includes(n))) {
     return { answer: NOT_COVERED, sources: [], focus: null }
   }
-  const sources = citations.map((number) => {
-    const chunk = matches[number - 1].chunk
-    return { number, title: chunk.title, ...chunk.source, reference: chunk.reference,
-      target: ['part', 'region'].includes(chunk.kind) ? { system: chunk.system, region: chunk.region, partId: chunk.partId ?? null } : null }
-  })
-  const chunk = citations.includes(value.focus) ? matches[value.focus - 1]?.chunk : null
+  const formatted = formatCitations(answer, matches)
+  const chunk = mentioned.includes(value.focus) ? matches[value.focus - 1]?.chunk : null
   return {
-    answer, sources,
+    answer: formatted.answer, sources: formatted.sources,
     focus: chunk && ['part', 'region'].includes(chunk.kind) ? { system: chunk.system, region: chunk.region, partId: chunk.partId ?? null } : null,
   }
 }
