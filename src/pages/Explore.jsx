@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
 import { useChat } from '../hooks/useChat'
@@ -16,8 +16,6 @@ const InfoPanel = lazy(() => import('../components/explore/InfoPanel'))
 export default function Explore() {
   const {
     system,
-    region,
-    hasRegion,
     panelOpen,
     togglePanel,
     framedRegion,
@@ -33,8 +31,15 @@ export default function Explore() {
     focusAnatomy,
     resetView,
   } = useExploreState()
-  const [highlightColor, setHighlightColor] = useState('#ffca67')
-  const chat = useChat({ system, region: hasRegion ? region : null, partId: part?.id ?? null }, focusAnatomy)
+  // Keep the accent tied to the active system instead of exposing another
+  // control users have to learn.
+  const highlightColor = system === 'muscular' ? '#ffca67' : '#a855f7'
+  const panelTrigger = useRef(null)
+  const closePanel = () => {
+    togglePanel()
+    requestAnimationFrame(() => panelTrigger.current?.focus())
+  }
+  const chat = useChat({ system, region: framedRegion, partId: part?.id ?? null }, focusAnatomy)
 
   // Esc returns the camera to the whole body
   useEffect(() => {
@@ -107,36 +112,29 @@ export default function Explore() {
       <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 viewer:contents">
         <div className="explore-controls viewer:pointer-events-none viewer:z-10 viewer:col-start-1 viewer:row-start-4 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
           <RegionList system={system} region={framedRegion} onSelect={selectRegion} />
-          <fieldset className="viewer-highlights">
-            <legend>Model highlight</legend>
-            <div className="flex flex-wrap gap-2">
-              {[['Gold', '#ffca67'], ['Bright purple', '#a855f7'], ['Cyan', '#22d3ee']].map(([label, color]) => (
-                <button key={color} type="button" aria-label={`${label} highlight`} aria-pressed={highlightColor === color} onClick={() => setHighlightColor(color)} className="viewer-color-option" style={{ '--swatch': color }}>
-                  <span aria-hidden="true">{highlightColor === color ? '✓' : ''}</span><span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <button type="button" className="viewer-panel-toggle" aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" /></svg>
-            <span>{panelOpen ? 'Hide information' : 'Model information'}</span>
-          </button>
         </div>
+
+        <div className="explore-panel-dock viewer:z-10 viewer:col-start-3 viewer:row-span-4 viewer:row-start-1">
+          <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" /></svg>
+            <span>Open panel</span>
+          </button>
 
         <div
           id="model-information"
           data-explore-panel
           data-open={panelOpen}
           inert={!panelOpen}
-          className={`explore-panel-reveal grid min-h-0 self-start viewer:z-10 viewer:col-start-3 viewer:row-span-4 viewer:row-start-1 viewer:grid-rows-[minmax(0,1fr)] viewer:self-stretch ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
+          className={`explore-panel-reveal grid min-h-0 self-start viewer:h-full viewer:grid-rows-[minmax(0,1fr)] ${panelOpen ? 'grid-rows-[1fr] opacity-100' : 'pointer-events-none grid-rows-[0fr] opacity-0'}`}
         >
           <div className="min-h-0 overflow-hidden">
             <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} />
+                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} onClose={closePanel} />
                 </Suspense>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </main>

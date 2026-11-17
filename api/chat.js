@@ -5,6 +5,7 @@ import { loadKnowledge, retrieve } from './_lib/retrieve.js'
 import { makePrompt, NOT_COVERED, validateAnswer } from './_lib/prompt.js'
 import { answerPrefix, geminiEvents } from './_lib/stream.js'
 import { partById } from './_lib/catalog.js'
+import { resolveSubject } from './_lib/subject.js'
 
 const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
@@ -38,19 +39,19 @@ export async function handleChat(request) {
     const kb = await loadKnowledge()
     release = await reserveRequest(request)
     const question = messages.at(-1).content
-    const selected = context.partId == null ? null : partById(context.system, context.partId)
-    // Only add viewer context to referring questions, so unrelated questions cannot inherit anatomy relevance.
-    const referring = /\b(this|that|it|these|those|selected|left one|right one)\b/i.test(question)
-    const previous = messages.filter(({ role }) => role === 'user').at(-2)?.content
-    const query = [question, referring ? selected?.label ?? previous ?? context.region : ''].filter(Boolean).join(' | ')
-    const vector = await embed(query, signal)
-    const matches = retrieve(kb, vector, { system: context.system, question, side: referring ? selected?.side : undefined })
+    const subject = resolveSubject(question, context, kb.chunks, messages)
+    if (subject.clarification) {
+      await finish()
+      return fixedReply(subject.clarification)
+    }
+    const vector = await embed(subject.query, signal)
+    const matches = retrieve(kb, vector, { system: context.system, question, anchor: subject.anchor, side: subject.anchor?.side })
     if (!matches.length) {
       await finish()
       return fixedReply(NOT_COVERED)
     }
     const upstream = await gemini('streamGenerateContent', {
-      systemInstruction: { parts: [{ text: makePrompt(matches, context) }] },
+      systemInstruction: { parts: [{ text: makePrompt(matches, context, subject.anchor) }] },
       contents: messages.map(({ role, content }) => ({
         role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }],
       })),

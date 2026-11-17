@@ -12,7 +12,17 @@ const chunks = buildChunks()
 assert.equal(chunks.filter((chunk) => chunk.system === 'skeletal' && chunk.kind === 'part').length, 216)
 assert.equal(chunks.filter((chunk) => chunk.system === 'muscular' && chunk.kind === 'part').length, 563)
 assert.equal(new Set(chunks.map(({ id }) => id)).size, chunks.length)
-assert.ok(chunks.every(({ text, source }) => text.trim() && source.title && source.url.startsWith('/explore?')))
+assert.ok(chunks.every(({ text, source, kind }) => text.trim() && source.title && source.url.startsWith(kind === 'document' ? 'https://' : '/explore?')))
+const documents = chunks.filter(({ kind }) => kind === 'document')
+assert.equal(new Set(documents.map(({ documentId }) => documentId)).size, 5)
+assert.ok(documents.every(({ page, source, fileHash }) => page > 0 && source.url.endsWith(`#page=${page}`) && fileHash.length === 64))
+const documentAnswer = validateAnswer({ answer: 'Muscles produce movement. [1]', citations: [1], focus: 1 }, [{ chunk: documents[0] }])
+assert.equal(documentAnswer.focus, null)
+assert.equal(documentAnswer.sources[0].target, null)
+assert.equal(validateAnswer({ answer: 'Evidence [1, 2]', citations: [1, 2], focus: 0 }, [{ chunk: documents[0] }, { chunk: documents[1] }]).answer, 'Evidence [1] [2]')
+assert.equal(validateAnswer({ answer: 'Fake [1, 99]', citations: [1], focus: 0 }, [{ chunk: documents[0] }]).answer, NOT_COVERED)
+assert.ok(!documents.some(({ documentId, page }) => documentId === 'muscle-essentials' && page === 38))
+assert.ok(!documents.some(({ documentId, page }) => documentId === 'tiu-musculoskeletal' && [5,12].includes(page)))
 
 const request = (body, headers = {}) => new Request('http://localhost/api/chat', {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
@@ -75,6 +85,12 @@ const retrieved = retrieve(kb, kb.vectors[femurIndex], { system: 'skeletal', que
 assert.equal(retrieved[0].chunk.structure, 'Femur')
 assert.equal(retrieved[0].chunk.side, 'left')
 assert.equal(retrieved.filter(({ chunk }) => chunk.structure === 'Femur').length, 1)
+for (const documentId of new Set(documents.map((chunk) => chunk.documentId))) {
+  const i = kb.chunks.findIndex((chunk) => chunk.documentId === documentId)
+  const results = retrieve(kb, kb.vectors[i], { system: kb.chunks[i].system })
+  assert.ok(results.some(({ chunk }) => chunk.documentId === documentId))
+  assert.ok(new Set(results.filter(({ chunk }) => chunk.kind === 'document').map(({ chunk }) => `${chunk.documentId}:${chunk.page}`)).size === results.filter(({ chunk }) => chunk.kind === 'document').length)
+}
 console.log('Chat checks passed: coverage, validation, citations, focus targets, stream boundaries, and knowledge integrity.')
 
 // Exercise the normal HTTP handler with deterministic provider and quota responses.
@@ -114,6 +130,14 @@ try {
   assert.equal(output.at(-1).type, 'result')
   assert.equal(output.at(-1).value.focus.partId, matches[0].chunk.partId)
   assert.deepEqual(calls, ['EVAL', 'embed', 'generate', 'ZREM'])
+  calls.length = 0
+  const ambiguous = await handleChat(request({ messages: [{ role: 'user', content: 'what is this parts function?' }], context: { system: 'skeletal', region: 'head-and-neck' } }))
+  const clarification = []
+  await readEvents(ambiguous.body, (event) => clarification.push(event))
+  assert.match(clarification[0].value.answer, /no individual part/)
+  assert.deepEqual(clarification[0].value.sources, [])
+  assert.equal(clarification[0].value.focus, null)
+  assert.deepEqual(calls, ['EVAL', 'ZREM'])
   allowQuota = false
   calls.length = 0
   assert.equal((await handleChat(request(valid))).status, 429)
@@ -121,7 +145,7 @@ try {
   allowQuota = true
   covered = false
   calls.length = 0
-  const refusal = await handleChat(request(valid))
+  const refusal = await handleChat(request({ ...valid, messages: [{ role: 'user', content: 'Who won the NBA finals?' }] }))
   assert.ok((await refusal.text()).includes(NOT_COVERED))
   assert.ok(!calls.includes('generate'))
   assert.equal((await handleChat(request(valid, { Origin: 'https://untrusted.test' }))).status, 403)

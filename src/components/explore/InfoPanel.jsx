@@ -3,6 +3,7 @@ import regionData from '../../data/regions.json'
 import skeletalDescriptions from '../../data/skeletalDescriptions.json'
 import muscularDescriptions from '../../data/muscularDescriptions.json'
 import { partsOf } from '../../utils/parts'
+import { searchParts } from '../../utils/searchParts'
 import ChatPanel from '../chat/ChatPanel'
 
 const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
@@ -19,7 +20,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
   const source = description && content.sources[description.source]
   const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
-  const shown = q ? all.filter(({ id, label }) => id === selectedId || label.toLowerCase().includes(q)) : all
+  const shown = searchParts(all, query)
 
   useEffect(() => {
     const row = selectedRow.current
@@ -173,7 +174,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true }) {
+export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose }) {
   const [chatOpen, setChatOpen] = useState(false)
   const chatTrigger = useRef(null)
   const closeChat = useCallback(() => setChatOpen(false), [])
@@ -182,6 +183,12 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
   return (
     <div className="info-panel-stack" data-chat-open={chatOpen}>
       <aside inert={chatOpen} aria-hidden={chatOpen} data-covered={chatOpen} className="anatomy-panel viewer-scrollbar flex min-h-0 flex-col gap-5 rounded-[1.1rem] border border-line bg-pan p-5 viewer:h-full viewer:overflow-y-auto">
+        <div className="anatomy-panel-heading">
+          <span className="viewer-section-label">Model information</span>
+          <button type="button" className="viewer-panel-close" aria-label="Close information panel" title="Close panel" onClick={onClose}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
         {region ? <RegionBody
           key={`${system}-${region}`}
           system={system}

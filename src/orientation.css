@@ -33,8 +33,7 @@
   .explore-controls-and-panel { display: contents; }
   .explore-controls { grid-column: 1; grid-row: 4; min-width: 0; }
   .explore-controls > ul { flex-direction: column; overflow-x: visible; }
-  .explore-controls .viewer-highlights { margin-top: 12px; }
-  [data-explore-panel] { grid-column: 1 / -1; }
+  .explore-panel-dock { grid-column: 1 / -1; }
 }
 
 /* Landscape tablets use the desktop plane with narrower, scrollable side columns. */
@@ -53,7 +52,6 @@
   .viewer-panel-toggle { font-size: .8125rem; }
   .explore-region-button { gap: .5rem; padding-inline: .375rem .625rem; font-size: .8125rem; }
   .explore-region-button > span:last-child { white-space: normal; }
-  .explore-controls .viewer-highlights { margin-top: 12px; }
   .explore-panel-reveal > div > div { padding-top: 0; }
   .anatomy-panel { padding: 1rem; }
   .anatomy-panel h2 { font-size: 1.5rem; }
