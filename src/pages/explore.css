@@ -1,4 +1,8 @@
+@reference "../index.css";
+
 [data-viewer-page] {
+  --viewer-layout: stacked;
+  --viewer-gap: 2rem;
   --bg: var(--anatomy-bg);
   --ink: var(--brand-ink);
   --mut: var(--brand-muted);
@@ -95,7 +99,7 @@
   position: relative;
   pointer-events: none;
   min-width: 0;
-  min-height: 44px;
+  min-height: 54px;
   margin-top: 16px;
 }
 .viewer-panel-toggle {
@@ -104,18 +108,15 @@
   top: 0;
   right: 0;
   z-index: 1;
-  display: flex;
-  min-height: 40px;
-  width: fit-content;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 11px;
-  background: var(--pan);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid var(--brand-line);
+  border-radius: 50%;
+  background: var(--acc);
+  color: var(--brand-on-gold);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--acc) 16%, transparent);
   touch-action: manipulation;
   transition: background-color 140ms ease, opacity 180ms ease, transform 280ms cubic-bezier(.22,1,.36,1);
 }
@@ -133,19 +134,21 @@
   transition: opacity 220ms ease, transform 300ms cubic-bezier(.22,1,.36,1);
 }
 .explore-panel-reveal[data-open="true"] { transform: none; pointer-events: auto; }
-@media (min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px) {
+@variant viewer {
+  [data-viewer-page] { --viewer-layout: plane; }
   .explore-panel-dock { margin-top: 0; min-height: 0; }
-  .viewer-panel-toggle { top: 50%; transform: translateY(-50%); }
-  .viewer-panel-toggle[data-open="true"] { transform: translate(12px, -50%); }
+  .viewer-panel-toggle { top: auto; bottom: 1rem; }
+  .viewer-panel-toggle[data-open="true"] { transform: translateX(12px); }
   .viewer-plane-content {
-    width: calc(100% - var(--explore-panel-width) - 2rem);
-    transform: translateX(calc((var(--explore-panel-width) + 2rem) / 2));
+    width: calc(100% - var(--explore-panel-width) - var(--viewer-gap));
+    transform: translateX(calc((var(--explore-panel-width) + var(--viewer-gap)) / 2));
     transition: transform 300ms cubic-bezier(.22,1,.36,1);
   }
   [data-panel-open="true"] .viewer-plane-content { transform: none; }
 }
 [data-viewer-page] .explore-part-label { border-color: var(--model-highlight); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.viewer-icon-button, .viewer-panel-toggle, .viewer-panel-close):hover { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+  :is(.viewer-icon-button, .viewer-panel-close):hover { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
+  .viewer-panel-toggle:hover { background: color-mix(in srgb, var(--acc) 92%, var(--ink)); }
   .viewer-panel-close:hover svg { transform: translateX(3px); }
 }

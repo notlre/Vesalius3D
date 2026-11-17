@@ -115,9 +115,11 @@ export default function Explore() {
         </div>
 
         <div className="explore-panel-dock viewer:z-10 viewer:col-start-3 viewer:row-span-4 viewer:row-start-1">
-          <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M15 4v16" /></svg>
-            <span>Open panel</span>
+          <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-label="Open panel" title="Open panel" aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
+              <path d="M7 10h8M7 14h5" />
+            </svg>
           </button>
 
         <div

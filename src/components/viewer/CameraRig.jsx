@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { MathUtils, Vector3 } from 'three'
+import { isPlaneLayout } from '../../utils/viewerLayout'
 
 const HOME_CENTER = new Vector3(0, 0.88, 0)
 const HOME_SIZE = new Vector3(0.85, 1.78, 0.3) // roughly the whole body
@@ -60,7 +61,7 @@ export default function CameraRig({
   const camera = useThree((s) => s.camera)
   const controls = useThree((s) => s.controls)
   const { width, height } = useThree((s) => s.size)
-  const desktop = window.matchMedia('(min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px)').matches
+  const desktop = useRef(false)
   const projectFrame = useRef(null)
   const fit = useRef(null)
   const goal = useRef(null)
@@ -70,6 +71,7 @@ export default function CameraRig({
   const lockedDistance = useRef(null)
 
   useLayoutEffect(() => {
+    desktop.current = isPlaneLayout(frame.current)
     projectFrame.current = null
     if (width <= 0 || height <= 0) {
       fit.current = null
@@ -80,7 +82,7 @@ export default function CameraRig({
       fit.current = { aspect: width / height, heightFraction: 1 }
       pending.current = autoFit.current
     }
-    if (!desktop) {
+    if (!desktop.current) {
       fitCanvas()
       return
     }
@@ -119,7 +121,7 @@ export default function CameraRig({
     // CSS transforms do not trigger ResizeObserver; follow the animated frame each render.
     projectFrame.current = updateProjection
     return () => { projectFrame.current = null }
-  }, [camera, desktop, frame, height, width])
+  }, [camera, frame, height, width])
 
   // A new request: work out the goal as soon as the model's bounds are known
   useEffect(() => {
@@ -179,7 +181,7 @@ export default function CameraRig({
     const instant = reducedMotion()
     if (!controls || !fit.current || spread.current.changing) return
 
-    if (desktop && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
+    if (desktop.current && controls.target.distanceToSquared(HOME_CENTER) > PAN_LIMIT ** 2) {
       camera.position.sub(controls.target)
       controls.target.sub(HOME_CENTER).setLength(PAN_LIMIT).add(HOME_CENTER)
       camera.position.add(controls.target)

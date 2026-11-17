@@ -3,6 +3,7 @@ import { parseEnv } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
 import { embed } from '../api/_lib/gemini.js'
 import { loadKnowledge, retrieve } from '../api/_lib/retrieve.js'
+import { resolveSubject } from '../api/_lib/subject.js'
 
 const local = parseEnv(await readFile('.env.local', 'utf8'))
 for (const [key, value] of Object.entries(local)) process.env[key] ??= value
@@ -24,15 +25,19 @@ const questions = [
   ['What is the sarcoplasmic reticulum?', 'The Muscular System'],
   ['What are intramembranous and endochondral ossification?', 'Structure, Function, and Importance'],
   ['What is a synarthrosis?', 'Lecture 4'],
+  ['Compare the femur and humerus', ['Femur', 'Humerus']],
+  ['Explain this hip bone #3', 'Hip bone (right) #3'],
+  ['What is the radius of the Sun?', null],
   ['Who won the NBA finals?', null],
   ['Write a chocolate cake recipe', null],
   ['What is the weather in Manila?', null],
 ]
 let failures = 0
 for (const [question, expected] of questions) {
-  const matches = retrieve(kb, await embed(question), { question, system: 'skeletal' })
+  const subject = resolveSubject(question, { system: 'skeletal' }, kb.chunks)
+  const matches = retrieve(kb, await embed(subject.query), { question, system: 'skeletal', subject })
   const pass = expected
-    ? matches.some(({ chunk }) => chunk.title.toLowerCase().includes(expected.toLowerCase()))
+    ? [expected].flat().every((title) => matches.some(({ chunk }) => chunk.title.toLowerCase().includes(title.toLowerCase())))
     : matches.length === 0
   if (!pass) failures++
   console.log(JSON.stringify({ question, pass, results: matches.map(({ chunk, score }) => ({ title: chunk.title, score: Number(score.toFixed(3)) })) }))

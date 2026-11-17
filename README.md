@@ -293,3 +293,11 @@ the visible transcript. Reset supplies no region/part selection to the chatbot.
 Run `node scripts/check-context-answers.mjs` for optional live Gemini checks of
 ambiguous questions and region/part answers; `npm run test:chat` covers the local
 subject-resolution and history regressions without provider requests.
+
+Named comparisons retain all requested structures, including side and numbered-entry
+identities. Explicit names still pass semantic relevance checks; viewer selections
+are pinned separately without replacing similarity scores. Knowledge builds save
+resumable progress to ignored `kb.json.checkpoint` files and replace the serving
+`kb.json` only after complete validation. Failed runtime loads can retry.
+The `viewer` CSS variant in `src/index.css` owns the full-plane breakpoint;
+camera/labels read the resulting `--viewer-layout` mode instead of duplicating it.

@@ -45,13 +45,13 @@ export async function handleChat(request) {
       return fixedReply(subject.clarification)
     }
     const vector = await embed(subject.query, signal)
-    const matches = retrieve(kb, vector, { system: context.system, question, anchor: subject.anchor, side: subject.anchor?.side })
+    const matches = retrieve(kb, vector, { system: context.system, question, subject, side: subject.targets[0]?.side })
     if (!matches.length) {
       await finish()
       return fixedReply(NOT_COVERED)
     }
     const upstream = await gemini('streamGenerateContent', {
-      systemInstruction: { parts: [{ text: makePrompt(matches, context, subject.anchor) }] },
+      systemInstruction: { parts: [{ text: makePrompt(matches, context, subject) }] },
       contents: messages.map(({ role, content }) => ({
         role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }],
       })),

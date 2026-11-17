@@ -1,3 +1,5 @@
+@reference "../../index.css";
+
 .info-panel-stack {
   position: relative;
   min-height: 0;
@@ -385,7 +387,7 @@
 }
 }
 
-@media (min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px) {
+@variant viewer {
   .info-panel-stack{
   height: 100%;
 }
