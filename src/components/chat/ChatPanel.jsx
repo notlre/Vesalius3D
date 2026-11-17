@@ -7,7 +7,7 @@ function AnswerText({ message, onFocus }) {
   return message.content.split(/(\[\d+\])/g).map((text, index) => {
     const source = message.complete && message.sources?.find((item) => `[${item.number}]` === text)
     return source
-      ? source.target
+      ? source.type === 'website'
         ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus(source.target)}>{text}</button>
         : <a key={index} className="chat-inline-citation" href={source.url} target="_blank" rel="noreferrer" aria-label={`Open source ${source.number}, ${source.title}`}>{text}</a>
       : text
@@ -128,11 +128,11 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
                 <ul aria-label="Answer sources">
                   {message.sources.map((source) => (
                     <li key={source.number}>
-                      {source.target ? <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
+                      {source.type === 'website' ? <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
                         <span className="chat-source-number">{source.number}</span>
                         {source.title.replace('Vesalius3D · ', '')}
                       </button> : <a href={source.url} target="_blank" rel="noreferrer" className="chat-source-button"><span className="chat-source-number">{source.number}</span>{source.title}</a>}
-                      {source.reference && (
+                      {source.type !== 'website' && source.reference && (
                         <a href={source.reference.url} target="_blank" rel="noreferrer" className="chat-reference">Reference</a>
                       )}
                     </li>
