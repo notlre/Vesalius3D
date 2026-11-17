@@ -4,6 +4,7 @@ import skeletal from '../../src/data/skeletalDescriptions.json' with { type: 'js
 import muscular from '../../src/data/muscularDescriptions.json' with { type: 'json' }
 import regionData from '../../src/data/regions.json' with { type: 'json' }
 import { partById } from '../../src/utils/parts.js'
+import documents from './documents.json' with { type: 'json' }
 
 export const systems = ['skeletal', 'muscular']
 export const regionIds = regionData.regions.map(({ id }) => id)
@@ -39,7 +40,7 @@ export function buildChunks() {
       }))
     }
   }
-  return chunks
+  return chunks.concat(documents)
 }
 
 export const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')

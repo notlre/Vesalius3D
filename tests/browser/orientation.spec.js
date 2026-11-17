@@ -104,6 +104,6 @@ test('wide desktop retains the full-page viewer', async ({ page }) => {
     }
     return false
   })).toBe(true)
-  await page.getByRole('button', { name: 'Model information' }).click()
+  await page.getByRole('button', { name: 'Open panel', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'The skeletal system' })).toBeVisible()
 })

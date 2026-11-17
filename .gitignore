@@ -27,6 +27,7 @@ dist-ssr
 .env.local
 .vercel
 api/_lib/kb.json.tmp
+api/_lib/kb.json.checkpoint*
 
 .vercel
 .env*

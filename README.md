@@ -256,3 +256,48 @@ Screenshots and failure traces are written to ignored `test-results/`. Browser e
 Named after **Andreas Vesalius**, whose 1543 *De humani corporis fabrica* helped found modern anatomy.
 
 </div>
+# PDF knowledge sources
+
+Ask Vesalius also uses selected passages from five supplied anatomy PDFs. Original PDFs
+are not served by this site. Citations link to the original host with `#page=N`;
+page numbers refer to PDF pages, not printed textbook page numbers. External hosts
+may be unavailable or ignore page fragments.
+
+To update the documents locally:
+
+1. Install the extraction dependency: `python -m pip install -r scripts/requirements-pdf.txt`.
+2. Put the original files in `../sources` (or supply `--source-dir` below).
+3. Review `scripts/pdf-sources.json`: explicit page selection and start/end boundaries
+   exclude known errors, clinical advice, flattened tables and diagrams without usable text.
+4. Run `python -X utf8 scripts/extract-pdf-sources.py`.
+5. Review `api/_lib/documents.json` and `scripts/pdf-source-report.json`, then run
+   `npm run build:kb`, `npm run test:chat`, and `npm run check:retrieval`.
+   For optional live generation checks (four provider requests), run
+   `node scripts/check-source-answers.mjs`. This includes a simulated injected excerpt;
+   passing examples are regression checks, not a guarantee against every attack.
+
+Extraction is offline. Embedding/retrieval checks use the configured Gemini API and
+its quota. Changed excerpts reuse the existing embedding cache. Commit the generated
+document JSON, review report and rebuilt `api/_lib/kb.json` together; runtime checks
+reject a stale knowledge base. Vercel deployment needs no Python or local PDF folder.
+These are teaching materials, not independently validated clinical references.
+Unknown author/date fields remain null rather than being inferred from URL dates.
+
+Chat follow-ups resolve explicit anatomy names before the active part or region.
+Questions identifying an unspecified part return a clarification rather than a guessed
+structure. Region-level follow-ups use a pinned region excerpt, and selected-part
+questions pin that part's definition. Other anatomy entries are restricted to the
+resolved region/system; relevant approved document excerpts may supplement them.
+Changing the viewer selection starts a fresh request-history scope while preserving
+the visible transcript. Reset supplies no region/part selection to the chatbot.
+Run `node scripts/check-context-answers.mjs` for optional live Gemini checks of
+ambiguous questions and region/part answers; `npm run test:chat` covers the local
+subject-resolution and history regressions without provider requests.
+
+Named comparisons retain all requested structures, including side and numbered-entry
+identities. Explicit names still pass semantic relevance checks; viewer selections
+are pinned separately without replacing similarity scores. Knowledge builds save
+resumable progress to ignored `kb.json.checkpoint` files and replace the serving
+`kb.json` only after complete validation. Failed runtime loads can retry.
+The `viewer` CSS variant in `src/index.css` owns the full-plane breakpoint;
+camera/labels read the resulting `--viewer-layout` mode instead of duplicating it.

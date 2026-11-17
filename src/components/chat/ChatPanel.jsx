@@ -7,7 +7,9 @@ function AnswerText({ message, onFocus }) {
   return message.content.split(/(\[\d+\])/g).map((text, index) => {
     const source = message.complete && message.sources?.find((item) => `[${item.number}]` === text)
     return source
-      ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus(source.target)}>{text}</button>
+      ? source.target
+        ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus(source.target)}>{text}</button>
+        : <a key={index} className="chat-inline-citation" href={source.url} target="_blank" rel="noreferrer" aria-label={`Open source ${source.number}, ${source.title}`}>{text}</a>
       : text
   })
 }
@@ -122,14 +124,14 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
             </div>
             {message.complete && message.sources?.length > 0 && (
               <div className="chat-sources">
-                <p className="chat-eyebrow">From the atlas</p>
+                <p className="chat-eyebrow">Sources</p>
                 <ul aria-label="Answer sources">
                   {message.sources.map((source) => (
                     <li key={source.number}>
-                      <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
+                      {source.target ? <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
                         <span className="chat-source-number">{source.number}</span>
                         {source.title.replace('Vesalius3D · ', '')}
-                      </button>
+                      </button> : <a href={source.url} target="_blank" rel="noreferrer" className="chat-source-button"><span className="chat-source-number">{source.number}</span>{source.title}</a>}
                       {source.reference && (
                         <a href={source.reference.url} target="_blank" rel="noreferrer" className="chat-reference">Reference</a>
                       )}

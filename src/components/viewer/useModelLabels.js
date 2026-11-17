@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Matrix4, Vector3 } from 'three'
+import { isPlaneLayout } from '../../utils/viewerLayout'
 
 const LABEL_GAP = 8
 
@@ -22,7 +23,7 @@ function positionLabels(current, camera, size, element, framedPart) {
   current.selected = framedPart
 
   const rect = element.getBoundingClientRect()
-  const desktop = window.matchMedia('(min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px)').matches
+  const desktop = isPlaneLayout(element)
   const left = desktop ? rect.left : 0
   const top = desktop ? rect.top : 0
   const bottom = rect.height - (current.toolbar?.offsetHeight ?? 0) - 16

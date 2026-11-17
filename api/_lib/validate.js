@@ -40,6 +40,9 @@ export async function validateRequest(request) {
     || (context.partId != null && (!Number.isInteger(context.partId) || !partById(context.system, context.partId)))) {
     throw new ServiceError('Invalid anatomy selection.', 400)
   }
+  if (context.partId != null && context.region !== partById(context.system, context.partId).region) {
+    throw new ServiceError('The selected part does not belong to this region.', 400)
+  }
   const cleaned = messages.map(({ role, content }) => ({
     role, content: content.replace(/\p{Cc}/gu, (character) => '\n\r\t'.includes(character) ? character : '').trim(),
   }))

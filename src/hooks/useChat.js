@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { readEvents } from '../utils/chatStream'
+import { chatHistory } from '../utils/chatHistory'
 
 export function useChat(context, onFocus) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const active = useRef(null)
-  const current = useRef({ context, onFocus })
-  useEffect(() => { current.current = { context, onFocus } }, [context, onFocus])
+  const current = useRef({ context, onFocus, selection: 0 })
+  useEffect(() => {
+    const changed = JSON.stringify(current.current.context) !== JSON.stringify(context)
+    current.current = { context, onFocus, selection: current.current.selection + Number(changed) }
+  }, [context, onFocus])
   useEffect(() => () => active.current?.abort(), [])
 
   const stop = () => active.current?.abort()
@@ -25,12 +29,12 @@ export function useChat(context, onFocus) {
     const userId = crypto.randomUUID()
     const answerId = crypto.randomUUID()
     const sentContext = JSON.stringify(context)
-    const history = messages.filter((message) => message.complete)
-      .map(({ role, content }) => ({ role, content }))
+    const selectionKey = `${sentContext}:${current.current.selection}`
+    const history = chatHistory(messages, selectionKey)
       .concat({ role: 'user', content: question }).slice(-5)
     setMessages((previous) => [...previous,
-      { id: userId, role: 'user', content: question },
-      { id: answerId, role: 'assistant', content: '', sources: [] },
+      { id: userId, role: 'user', content: question, selectionKey },
+      { id: answerId, role: 'assistant', content: '', sources: [], selectionKey },
     ])
     setLoading(true)
     setError('')
@@ -58,7 +62,7 @@ export function useChat(context, onFocus) {
         if (message.id === answerId) return { ...message, content: result.answer, sources: result.sources, focus: result.focus, complete: true }
         return message.id === userId ? { ...message, complete: true } : message
       }))
-      if (result.focus && JSON.stringify(current.current.context) === sentContext) current.current.onFocus(result.focus)
+      if (result.focus && `${JSON.stringify(current.current.context)}:${current.current.selection}` === selectionKey) current.current.onFocus(result.focus)
     } catch (failure) {
       setMessages((previous) => previous.filter((message) => message.id !== answerId))
       setError(controller.signal.aborted ? 'Answer stopped.' : failure.message)
