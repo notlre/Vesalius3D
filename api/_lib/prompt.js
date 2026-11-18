@@ -1,7 +1,7 @@
 import { partById } from './catalog.js'
 import { formatCitations } from './citations.js'
 
-export const NOT_COVERED = 'The website sources do not cover that question. I can help explain the skeletal and muscular anatomy described here.'
+export const NOT_COVERED = 'I couldn’t find a reliable answer in the current anatomy sources. Try naming a structure or region, or rephrase the question.'
 export const MEDICAL_REPLY = 'I can explain anatomy, but I cannot assess symptoms or recommend treatment. Please consult a qualified healthcare professional for personal medical concerns.'
 
 export function makePrompt(matches, context, subject) {
