@@ -4,7 +4,6 @@
   .site-header > div { grid-template-columns: 1fr auto; }
   .site-nav, .site-header-actions { display: none; }
   .site-menu-toggle { display: grid; }
-  .site-mobile-theme { display: block; }
   .site-mobile-menu:not([hidden]) { display: flex; }
   .landing .landing-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; padding-block: 1.5rem; }
   .landing .landing-hero-copy { margin-inline-start: 0; }

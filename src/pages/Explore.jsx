@@ -4,7 +4,6 @@ import { useExploreState } from '../hooks/useExploreState'
 import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
 import RegionList from '../components/explore/RegionList'
-import ThemeToggle from '../components/ui/ThemeToggle'
 import Wordmark from '../components/ui/Wordmark'
 import LoadingScreen from '../components/viewer/LoadingScreen'
 import Rings from '../components/viewer/Rings'
@@ -71,10 +70,6 @@ export default function Explore() {
           className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
         >
           <Wordmark />
-        </Link>
-        <ThemeToggle />
-        <Link to="/" aria-label="Back to home" title="Back to home" className="viewer-icon-button">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14" /></svg>
         </Link>
       </div>
 

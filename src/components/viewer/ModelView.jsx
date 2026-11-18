@@ -2,8 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  BackSide, Box3, Color, DoubleSide, MathUtils, Matrix3, Mesh, MeshBasicMaterial,
-  MeshStandardMaterial, NotEqualStencilFunc, Raycaster, ReplaceStencilOp, ShaderMaterial, Vector2, Vector3,
+  Box3, MathUtils, Matrix3, MeshStandardMaterial, Raycaster, Vector2, Vector3,
 } from 'three'
 import { partById } from '../../utils/parts'
 import { useModelLabels } from './useModelLabels'
@@ -120,54 +119,14 @@ function applyOpacity(piece, modelOpacity) {
   }
 }
 
-// Draw back faces with a thin screen-space expansion.
-function outlineMaterial() {
-  return new ShaderMaterial({
-    side: BackSide,
-    stencilWrite: true,
-    stencilRef: 1,
-    stencilFunc: NotEqualStencilFunc,
-    stencilWriteMask: 0,
-    uniforms: { pixelSize: { value: [0, 0] }, accent: { value: new Color() } },
-    vertexShader: `
-      uniform vec2 pixelSize;
-      void main() {
-        vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        vec2 direction = (projectionMatrix * vec4(normalMatrix * normal, 0.0)).xy;
-        clip.xy += direction / max(length(direction), 0.0001) * pixelSize * clip.w;
-        gl_Position = clip;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 accent;
-      void main() {
-        gl_FragColor = vec4(accent, 1.0);
-      }
-    `,
-  })
-}
-
-function updateOutline(built, selectedPart, hoveredPart, outlinedRegion, showFascia) {
-  built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
-  built.outlineMeshes.length = 0
+function getOutlineObjects(built, selectedPart, hoveredPart, outlinedRegion, showFascia) {
   const pieces = outlinedRegion
     ? built.piecesByRegion.get(outlinedRegion) ?? []
     : [built.piecesById.get(selectedPart), built.piecesById.get(hoveredPart)].filter(Boolean)
 
-  for (const { part, meshes } of pieces) {
-    if (!showFascia && part.kind === 'fascia') continue
-    for (const { mesh } of meshes) {
-      // Mask the interior of the whole highlighted silhouette, including translucent pieces.
-      const mask = new Mesh(mesh.geometry, built.outlineMask)
-      mask.renderOrder = 1
-      mask.raycast = noRaycast
-      const border = new Mesh(mesh.geometry, part.id === hoveredPart ? built.hoverOutline : built.outline)
-      border.renderOrder = 2
-      border.raycast = noRaycast
-      mesh.add(mask, border)
-      built.outlineMeshes.push(mask, border)
-    }
-  }
+  return pieces
+    .filter(({ part }) => showFascia || part.kind !== 'fascia')
+    .flatMap(({ meshes }) => meshes.map(({ mesh }) => mesh))
 }
 
 function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
@@ -181,8 +140,8 @@ function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion
       }
       const baseOpacity = piece.part.kind === 'fascia' ? 0.55 : 1
       const outsideRegion = framedRegion && piece.part.region !== framedRegion
-      const surroundingPart = framedPart != null && piece.part.id !== framedPart
-      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : surroundingPart ? 0.88 : 1) : 0
+      const surroundingPart = framedPart != null && piece.part.region === framedRegion && piece.part.id !== framedPart
+      piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : surroundingPart ? 0.78 : 1) : 0
     }
   }
 
@@ -212,7 +171,6 @@ function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion
 
 export default function ModelView({
   system,
-  highlightColor,
   url,
   active,
   hold,
@@ -226,6 +184,7 @@ export default function ModelView({
   frame,
   onPick,
   onSelectPart,
+  onOutlineObjects,
   onBounds,
   onReady,
 }) {
@@ -272,13 +231,6 @@ export default function ModelView({
 
   useLayoutEffect(() => {
     const built = buildPieces(scene, parser, system)
-    built.outline = outlineMaterial()
-    built.hoverOutline = outlineMaterial()
-    built.outlineMask = new MeshBasicMaterial({
-      side: DoubleSide, colorWrite: false, depthWrite: false,
-      stencilWrite: true, stencilRef: 1, stencilZPass: ReplaceStencilOp,
-    })
-    built.outlineMeshes = []
     model.current = built
     const duration = getComputedStyle(canvas).getPropertyValue('--duration-model').trim()
     fade.current = { progress: 0, duration: parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1) }
@@ -301,10 +253,7 @@ export default function ModelView({
     })
     onReady?.(system)
     return () => {
-      built.outlineMeshes.forEach((mesh) => mesh.removeFromParent())
-      built.outline.dispose()
-      built.hoverOutline.dispose()
-      built.outlineMask.dispose()
+      onOutlineObjects(system, [])
       for (const piece of built.pieces) {
         piece.node.position.copy(piece.base)
         piece.node.visible = true
@@ -317,21 +266,13 @@ export default function ModelView({
       model.current = null
       onBounds(system, null)
     }
-  }, [scene, parser, system, onBounds, onReady, canvas])
+  }, [scene, parser, system, onBounds, onReady, onOutlineObjects, canvas])
 
   useLayoutEffect(() => {
     syncMaterials.current = true
   }, [active])
 
-  useLayoutEffect(() => {
-    const built = model.current
-    if (!built) return
-    built.outline.uniforms.accent.value.set(highlightColor).convertLinearToSRGB()
-    built.hoverOutline.uniforms.accent.value.set(highlightColor).convertLinearToSRGB()
-    syncMaterials.current = true
-  }, [highlightColor, scene])
-
-  useFrame(({ size, camera }, delta) => {
+  useFrame(({ camera }, delta) => {
     const built = model.current
     if (!built) return
 
@@ -346,7 +287,7 @@ export default function ModelView({
     if (group.current) group.current.visible = transition.progress > 0
 
     if (!active) {
-      if (built.outlineMeshes.length) updateOutline(built, null, null, null, false)
+      onOutlineObjects(system, [])
       if (fadeChanged) {
         for (const piece of built.pieces) {
           if (piece.node.visible) applyOpacity(piece, modelOpacity)
@@ -370,14 +311,7 @@ export default function ModelView({
     const tint = framedRegion ?? hover
     if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
       const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
-      updateOutline(built, framedPart, hoveredPart, outlinedRegion, showFascia)
-    }
-    if (built.outlineMeshes.length && size.width && size.height) {
-      const thickness = framedPart !== null ? 4 : framedRegion ? 3 : 2
-      built.outline.uniforms.pixelSize.value[0] = thickness / size.width
-      built.outline.uniforms.pixelSize.value[1] = thickness / size.height
-      built.hoverOutline.uniforms.pixelSize.value[0] = 2 / size.width
-      built.hoverOutline.uniforms.pixelSize.value[1] = 2 / size.height
+      onOutlineObjects(system, getOutlineObjects(built, framedPart, hoveredPart, outlinedRegion, showFascia))
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount

@@ -6,10 +6,11 @@ import { makePrompt, NOT_COVERED, validateAnswer } from './_lib/prompt.js'
 import { answerPrefix, geminiEvents } from './_lib/stream.js'
 import { partById } from './_lib/catalog.js'
 import { resolveSubject } from './_lib/subject.js'
+import { answerPlannedQuestion, planQuestion } from './_lib/questionIntent.js'
 
 const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
-const fixedReply = (answer) => new Response(encode({ type: 'result', value: { answer, sources: [], focus: null } }), { headers })
+const fixedReply = (answer, sources = [], focus = null) => new Response(encode({ type: 'result', value: { answer, sources, focus } }), { headers })
 const schema = {
   type: 'OBJECT',
   properties: {
@@ -36,22 +37,29 @@ export async function handleChat(request) {
     const origin = request.headers.get('origin')
     if (origin && origin !== new URL(request.url).origin) throw new ServiceError('Invalid request origin.', 403)
     const { messages, context } = await validateRequest(request)
-    const kb = await loadKnowledge()
-    release = await reserveRequest(request)
     const question = messages.at(-1).content
-    const subject = resolveSubject(question, context, kb.chunks, messages)
+    const plan = planQuestion(question, context, messages)
+    const kb = plan.type === 'rag' ? await loadKnowledge() : null
+    release = await reserveRequest(request)
+    const direct = answerPlannedQuestion(plan)
+    if (direct) {
+      await finish()
+      return fixedReply(direct.answer, direct.sources, direct.focus)
+    }
+    const queryContext = plan.context
+    const subject = resolveSubject(question, queryContext, kb.chunks, messages)
     if (subject.clarification) {
       await finish()
       return fixedReply(subject.clarification)
     }
     const vector = await embed(subject.query, signal)
-    const matches = retrieve(kb, vector, { system: context.system, question, subject, side: subject.targets[0]?.side })
+    const matches = retrieve(kb, vector, { system: queryContext.system, question, subject, side: subject.targets[0]?.side })
     if (!matches.length) {
       await finish()
       return fixedReply(NOT_COVERED)
     }
     const upstream = await gemini('streamGenerateContent', {
-      systemInstruction: { parts: [{ text: makePrompt(matches, context, subject) }] },
+      systemInstruction: { parts: [{ text: makePrompt(matches, queryContext, subject) }] },
       contents: messages.map(({ role, content }) => ({
         role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }],
       })),

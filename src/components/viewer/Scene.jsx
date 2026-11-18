@@ -1,7 +1,55 @@
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
+import { useFrame, useThree } from '@react-three/fiber'
+import { Vector2 } from 'three'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import CameraRig from './CameraRig'
 import ModelView from './ModelView'
+
+function OutlineRenderer({ objectsBySystem, system, color }) {
+  const { camera, gl, scene, size } = useThree()
+  const outlineRef = useRef(null)
+  const { composer, outline } = useMemo(() => {
+    const composer = new EffectComposer(gl)
+    composer.addPass(new RenderPass(scene, camera))
+    const outline = new OutlinePass(new Vector2(size.width, size.height), scene, camera)
+    outline.edgeStrength = 4
+    outline.edgeThickness = 3
+    outline.downSampleRatio = 2
+    outline.pulsePeriod = 0
+    outline.usePatternTexture = false
+    composer.addPass(outline)
+    return { composer, outline }
+  }, [camera, gl, scene, size.height, size.width])
+
+  useEffect(() => {
+    composer.setPixelRatio(gl.getPixelRatio())
+    composer.setSize(size.width, size.height)
+  }, [composer, gl, size.height, size.width])
+
+  useEffect(() => {
+    outlineRef.current = outline
+    outline.visibleEdgeColor.set(color)
+    outline.hiddenEdgeColor.set(color)
+  }, [color, outline])
+
+  useEffect(() => () => {
+    outline.dispose()
+    composer.dispose()
+  }, [composer, outline])
+
+  useFrame((_, delta) => {
+    const pass = outlineRef.current
+    if (!pass) return
+    pass.selectedObjects = objectsBySystem.current[system] ?? []
+    if (pass.selectedObjects.length) composer.render(delta)
+    else gl.render(scene, camera)
+  }, 1)
+
+  return null
+}
 
 export default function Scene({
   urls,
@@ -26,6 +74,7 @@ export default function Scene({
 }) {
   // Bounding box of every region and part, per system, filled in by ModelView
   const registry = useRef({})
+  const outlineObjects = useRef({})
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -36,6 +85,9 @@ export default function Scene({
   const handleBounds = useCallback((name, bounds) => {
     if (bounds) registry.current[name] = { bounds }
     else delete registry.current[name]
+  }, [])
+  const handleOutlineObjects = useCallback((name, objects) => {
+    outlineObjects.current[name] = objects
   }, [])
 
   // Intensities are multiplied by PI: current three.js lights are physically
@@ -75,7 +127,6 @@ export default function Scene({
             <Suspense key={name} fallback={null}>
               <ModelView
                 system={name}
-                highlightColor={highlightColor}
                 url={url}
                 active={name === system && modelReady}
                 hold={!modelReady}
@@ -89,12 +140,14 @@ export default function Scene({
                 frame={frame}
                 onPick={onPick}
                 onSelectPart={onSelectPart}
+                onOutlineObjects={handleOutlineObjects}
                 onBounds={handleBounds}
                 onReady={onModelReady}
               />
             </Suspense>
           ),
       )}
+      <OutlineRenderer objectsBySystem={outlineObjects} system={system} color={highlightColor} />
     </>
   )
 }

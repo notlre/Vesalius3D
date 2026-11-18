@@ -9,6 +9,14 @@ import documents from './documents.json' with { type: 'json' }
 export const systems = ['skeletal', 'muscular']
 export const regionIds = regionData.regions.map(({ id }) => id)
 
+export function countPartsByRegion(system) {
+  if (!systems.includes(system)) throw new Error('Unknown anatomy system')
+  return regionData.regions.map(({ id, [system]: content }) => ({
+    id, label: content.label,
+    count: index[system].filter((part) => part.region === id).length,
+  }))
+}
+
 export function buildChunks() {
   const chunks = []
   for (const system of systems) {
