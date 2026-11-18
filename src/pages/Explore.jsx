@@ -32,7 +32,7 @@ export default function Explore() {
   } = useExploreState()
   // Keep the accent tied to the active system instead of exposing another
   // control users have to learn.
-  const highlightColor = system === 'muscular' ? '#ffca67' : '#a855f7'
+  const highlightColor = system === 'muscular' ? '#ffca67' : '#7c3aed'
   const panelTrigger = useRef(null)
   const closePanel = () => {
     togglePanel()
