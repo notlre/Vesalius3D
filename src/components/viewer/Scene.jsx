@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Vector2 } from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import CameraRig from './CameraRig'
 import ModelView from './ModelView'
@@ -11,18 +12,20 @@ import ModelView from './ModelView'
 function OutlineRenderer({ objectsBySystem, system, color }) {
   const { camera, gl, scene, size } = useThree()
   const outlineRef = useRef(null)
-  const { composer, outline } = useMemo(() => {
+  const { composer, outline, output } = useMemo(() => {
     const composer = new EffectComposer(gl)
     composer.addPass(new RenderPass(scene, camera))
     const outline = new OutlinePass(new Vector2(size.width, size.height), scene, camera)
     outline.edgeStrength = 4
-    outline.edgeThickness = 3
+    outline.edgeThickness = system === 'skeletal' ? 3.25 : 3
     outline.downSampleRatio = 2
     outline.pulsePeriod = 0
     outline.usePatternTexture = false
     composer.addPass(outline)
-    return { composer, outline }
-  }, [camera, gl, scene, size.height, size.width])
+    const output = new OutputPass()
+    composer.addPass(output)
+    return { composer, outline, output }
+  }, [camera, gl, scene, size.height, size.width, system])
 
   useEffect(() => {
     composer.setPixelRatio(gl.getPixelRatio())
@@ -37,15 +40,15 @@ function OutlineRenderer({ objectsBySystem, system, color }) {
 
   useEffect(() => () => {
     outline.dispose()
+    output.dispose()
     composer.dispose()
-  }, [composer, outline])
+  }, [composer, outline, output])
 
   useFrame((_, delta) => {
     const pass = outlineRef.current
     if (!pass) return
     pass.selectedObjects = objectsBySystem.current[system] ?? []
-    if (pass.selectedObjects.length) composer.render(delta)
-    else gl.render(scene, camera)
+    composer.render(delta)
   }, 1)
 
   return null
