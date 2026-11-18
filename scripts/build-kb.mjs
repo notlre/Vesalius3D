@@ -47,7 +47,10 @@ export async function buildKnowledge({ chunks = buildChunks(), path = 'api/_lib/
   const pending = chunks.map((_, i) => i).filter((i) => !vectors[i])
   const save = async (destination, complete = false) => {
     const kb = { model: EMBEDDING_MODEL, dims: EMBEDDING_DIMS, hash: fingerprint(chunks), chunks, vectors }
-    if (complete) validateKnowledge(kb, chunks)
+    if (complete) {
+      validateKnowledge(kb, chunks)
+      kb.vectors = kb.vectors.map((vector) => vector.map((value) => Number(value.toFixed(6))))
+    }
     await writeFile(destination + '.tmp', JSON.stringify(kb) + '\n')
     await rename(destination + '.tmp', destination)
   }

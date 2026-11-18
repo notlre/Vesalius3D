@@ -37,14 +37,33 @@ const largestMuscle = answerPlannedQuestion(planQuestion('Where is the largest m
 assert.match(largestMuscle.answer, /gluteus maximus.*biggest and strongest muscle/i)
 assert.deepEqual(largestMuscle.sources.map(({ type }) => type), ['document', 'website'])
 
-const unsupported = answerPlannedQuestion(planQuestion('Which is the smallest bone?', skeletalContext, []))
-assert.match(unsupported.answer, /don’t have a verified source/i)
+const scopedBone = planQuestion('What is the biggest bone in the hand?', muscleContext, [])
+assert.deepEqual(scopedBone, {
+  type: 'rag', scopeRegion: 'arm-and-hand', scopeTerm: 'hand', comparisonTerm: 'biggest', comparisonEntity: 'bone',
+  context: { system: 'skeletal', region: 'arm-and-hand', partId: null },
+})
+const selectedRegion = planQuestion('What is the largest bone in this region?', skeletalContext, [])
+assert.equal(selectedRegion.type, 'rag')
+assert.equal(selectedRegion.scopeRegion, 'arm-and-hand')
+assert.notEqual(selectedRegion.fact, 'largest-bone')
+const unsupported = planQuestion('Which is the smallest bone?', skeletalContext, [])
+assert.equal(unsupported.type, 'rag')
+assert.equal(unsupported.comparisonTerm, 'smallest')
 const strengthClarification = answerPlannedQuestion(planQuestion('Which is the strongest muscle?', muscleContext, []))
 assert.match(strengthClarification.answer, /total force or force relative to size/i)
 
 const explicitSystem = planQuestion('What do muscles do?', skeletalContext, [])
-assert.deepEqual(explicitSystem, { type: 'rag', context: { system: 'muscular', region: null, partId: null } })
+assert.deepEqual(explicitSystem, { type: 'rag', context: { system: 'muscular', region: null, partId: null }, scopeRegion: null, scopeTerm: null })
 const selectedReference = planQuestion('What does this muscle do in the muscular system?', skeletalContext, [])
-assert.deepEqual(selectedReference, { type: 'rag', context: skeletalContext })
+assert.deepEqual(selectedReference, { type: 'rag', context: { system: 'muscular', region: 'arm-and-hand', partId: null }, scopeRegion: null, scopeTerm: null })
+
+const typoSystem = planQuestion('What does this part do in the musuclar system?', skeletalContext, [])
+assert.equal(typoSystem.context.system, 'muscular')
+assert.equal(planQuestion('What is the largest bone in the leg?', skeletalContext, []).scopeRegion, 'leg-and-foot')
+assert.equal(planQuestion('What is the largest bone in the leg?', skeletalContext, []).scopeTerm, 'leg')
+assert.equal(planQuestion('Which body region contains the most parts?', muscleContext, []).system, 'muscular')
+const handCount = planQuestion('How many parts are in the hand region?', skeletalContext, [])
+assert.deepEqual(handCount, { type: 'region-part-count', system: 'skeletal', region: 'arm-and-hand', scopeTerm: 'hand' })
+assert.match(answerPlannedQuestion(handCount).answer, /groups the hand under Arm & Hand.*60 listed skeletal part entries/)
 
 console.log('Question intent checks passed: catalog rankings, system follow-ups, curated superlatives, and selection scope.')

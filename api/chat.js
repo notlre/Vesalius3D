@@ -6,7 +6,7 @@ import { makePrompt, NOT_COVERED, validateAnswer } from './_lib/prompt.js'
 import { answerPrefix, geminiEvents } from './_lib/stream.js'
 import { partById } from './_lib/catalog.js'
 import { resolveSubject } from './_lib/subject.js'
-import { answerPlannedQuestion, planQuestion } from './_lib/questionIntent.js'
+import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
 
 const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
@@ -46,23 +46,30 @@ export async function handleChat(request) {
       await finish()
       return fixedReply(direct.answer, direct.sources, direct.focus)
     }
-    const queryContext = plan.context
+    const queryContext = plan.context ?? context
     const subject = resolveSubject(question, queryContext, kb.chunks, messages)
     if (subject.clarification) {
       await finish()
       return fixedReply(subject.clarification)
     }
     const vector = await embed(subject.query, signal)
-    const matches = retrieve(kb, vector, { system: queryContext.system, question, subject, side: subject.targets[0]?.side })
-    if (!matches.length) {
+    const promptSubject = {
+      ...subject,
+      scopeRegion: plan.scopeRegion,
+      scopeTerm: plan.scopeTerm,
+      comparisonTerm: plan.comparisonTerm,
+      comparisonEntity: plan.comparisonEntity,
+    }
+    const matches = retrieve(kb, vector, {
+      system: queryContext.system, question, subject, scopeRegion: plan.scopeRegion, side: subject.targets[0]?.side,
+    })
+    if (!matches.length || plan.comparisonTerm && !hasComparativeEvidence(matches, plan.comparisonTerm, plan.comparisonEntity, plan.scopeTerm)) {
       await finish()
       return fixedReply(NOT_COVERED)
     }
     const upstream = await gemini('streamGenerateContent', {
-      systemInstruction: { parts: [{ text: makePrompt(matches, queryContext, subject) }] },
-      contents: messages.map(({ role, content }) => ({
-        role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }],
-      })),
+      systemInstruction: { parts: [{ text: makePrompt(matches, queryContext, promptSubject) }] },
+      contents: [{ role: 'user', parts: [{ text: question }] }],
       generationConfig: { temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema },
     }, { model: process.env.GEMINI_MODEL || TEXT_MODEL, signal, stream: true })
 

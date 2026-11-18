@@ -16,7 +16,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 2
-    }
+    },
+    "section": "Anatomy and Physiology"
   },
   {
     "id": "pdf:tiu-musculoskeletal:2:1",
@@ -35,7 +36,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 2
-    }
+    },
+    "section": "Table 10–1"
   },
   {
     "id": "pdf:tiu-musculoskeletal:4:0",
@@ -54,7 +56,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 4
-    }
+    },
+    "section": "Attachments"
   },
   {
     "id": "pdf:tiu-musculoskeletal:6:0",
@@ -73,7 +76,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 6
-    }
+    },
+    "section": "Surface Features of Bones"
   },
   {
     "id": "pdf:tiu-musculoskeletal:7:0",
@@ -111,7 +115,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 7
-    }
+    },
+    "section": "Cranial Bones"
   },
   {
     "id": "pdf:tiu-musculoskeletal:7:2",
@@ -130,7 +135,8 @@
       "publisher": "Hosted by Tishk International University",
       "date": null,
       "page": 7
-    }
+    },
+    "section": "Facial Bones"
   },
   {
     "id": "pdf:tiu-musculoskeletal:8:0",
@@ -244,7 +250,8 @@
       "publisher": "Journal of Medicine and Medical Sciences",
       "date": "2025-03-24",
       "page": 2
-    }
+    },
+    "section": "Movement and locomotion"
   },
   {
     "id": "pdf:skeletal-perspective:2:1",
@@ -263,7 +270,8 @@
       "publisher": "Journal of Medicine and Medical Sciences",
       "date": "2025-03-24",
       "page": 2
-    }
+    },
+    "section": "Types of bones"
   },
   {
     "id": "pdf:muscle-essentials:2:0",
@@ -282,7 +290,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 2
-    }
+    },
+    "section": "The Muscular System"
   },
   {
     "id": "pdf:muscle-essentials:3:0",
@@ -301,7 +310,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 3
-    }
+    },
+    "section": "Characteristics of Muscles"
   },
   {
     "id": "pdf:muscle-essentials:4:0",
@@ -320,7 +330,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 4
-    }
+    },
+    "section": "Skeletal Muscle Characteristics"
   },
   {
     "id": "pdf:muscle-essentials:5:0",
@@ -339,7 +350,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 5
-    }
+    },
+    "section": "Connective Tissue Wrappings of"
   },
   {
     "id": "pdf:muscle-essentials:6:0",
@@ -358,7 +370,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 6
-    }
+    },
+    "section": "Connective Tissue Wrappings of"
   },
   {
     "id": "pdf:muscle-essentials:7:0",
@@ -377,7 +390,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 7
-    }
+    },
+    "section": "Skeletal Muscle Attachments"
   },
   {
     "id": "pdf:muscle-essentials:8:0",
@@ -396,7 +410,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 8
-    }
+    },
+    "section": "Smooth Muscle Characteristics"
   },
   {
     "id": "pdf:muscle-essentials:9:0",
@@ -415,7 +430,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 9
-    }
+    },
+    "section": "Cardiac Muscle Characteristics"
   },
   {
     "id": "pdf:muscle-essentials:10:0",
@@ -434,7 +450,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 10
-    }
+    },
+    "section": "Function of Muscles"
   },
   {
     "id": "pdf:muscle-essentials:11:0",
@@ -453,7 +470,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 11
-    }
+    },
+    "section": "Microscopic Anatomy of Skeletal"
   },
   {
     "id": "pdf:muscle-essentials:12:0",
@@ -472,7 +490,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 12
-    }
+    },
+    "section": "Microscopic Anatomy of Skeletal"
   },
   {
     "id": "pdf:muscle-essentials:13:0",
@@ -605,7 +624,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 19
-    }
+    },
+    "section": "Nerve Stimulus to Muscles"
   },
   {
     "id": "pdf:muscle-essentials:20:0",
@@ -624,7 +644,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 20
-    }
+    },
+    "section": "Nerve Stimulus to Muscles"
   },
   {
     "id": "pdf:muscle-essentials:21:0",
@@ -643,7 +664,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 21
-    }
+    },
+    "section": "Nerve Stimulus to Muscles"
   },
   {
     "id": "pdf:muscle-essentials:22:0",
@@ -738,7 +760,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 28
-    }
+    },
+    "section": "Muscle Response to Strong Stimuli"
   },
   {
     "id": "pdf:muscle-essentials:29:0",
@@ -757,7 +780,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 29
-    }
+    },
+    "section": "Energy for Muscle Contraction"
   },
   {
     "id": "pdf:muscle-essentials:30:0",
@@ -776,7 +800,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 30
-    }
+    },
+    "section": "Energy for Muscle Contraction"
   },
   {
     "id": "pdf:muscle-essentials:33:0",
@@ -795,7 +820,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 33
-    }
+    },
+    "section": "Energy for Muscle Contraction"
   },
   {
     "id": "pdf:muscle-essentials:35:0",
@@ -814,7 +840,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 35
-    }
+    },
+    "section": "Types of Muscle Contractions"
   },
   {
     "id": "pdf:muscle-essentials:36:0",
@@ -833,7 +860,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 36
-    }
+    },
+    "section": "Muscle Tone"
   },
   {
     "id": "pdf:muscle-essentials:37:0",
@@ -852,7 +880,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 37
-    }
+    },
+    "section": "Muscles and Body Movements"
   },
   {
     "id": "pdf:muscle-essentials:39:0",
@@ -928,7 +957,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 43
-    }
+    },
+    "section": "Types of Muscles"
   },
   {
     "id": "pdf:muscle-essentials:44:0",
@@ -947,7 +977,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 44
-    }
+    },
+    "section": "Naming of Skeletal Muscles"
   },
   {
     "id": "pdf:muscle-essentials:45:0",
@@ -966,7 +997,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 45
-    }
+    },
+    "section": "Naming of Skeletal Muscles"
   },
   {
     "id": "pdf:muscle-essentials:46:0",
@@ -985,7 +1017,8 @@
       "publisher": "Hosted by fisiokinesiterapia.biz",
       "date": null,
       "page": 46
-    }
+    },
+    "section": "Naming of Skeletal Muscles"
   },
   {
     "id": "pdf:ashor-lecture4:1:0",
@@ -1004,7 +1037,8 @@
       "publisher": "Mustansiriyah University",
       "date": null,
       "page": 1
-    }
+    },
+    "section": "The Skeletal System"
   },
   {
     "id": "pdf:ashor-lecture4:3:0",
@@ -1023,7 +1057,8 @@
       "publisher": "Mustansiriyah University",
       "date": null,
       "page": 3
-    }
+    },
+    "section": "Joints"
   },
   {
     "id": "pdf:baghdad-muscular:4:0",
@@ -1042,7 +1077,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 4
-    }
+    },
+    "section": "MUSCLE TISSUE"
   },
   {
     "id": "pdf:baghdad-muscular:5:0",
@@ -1061,7 +1097,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 5
-    }
+    },
+    "section": "TYPES OF MUSCLE OR MUSCLE TISSUE"
   },
   {
     "id": "pdf:baghdad-muscular:6:0",
@@ -1080,7 +1117,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 6
-    }
+    },
+    "section": "SKELETAL MUSCLE"
   },
   {
     "id": "pdf:baghdad-muscular:8:0",
@@ -1156,7 +1194,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 14
-    }
+    },
+    "section": "CONTRACTION OF SKELETAL MUSCLE"
   },
   {
     "id": "pdf:baghdad-muscular:17:0",
@@ -1194,7 +1233,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 21
-    }
+    },
+    "section": "CONTROL OF SKELETAL MUSCLE"
   },
   {
     "id": "pdf:baghdad-muscular:22:0",
@@ -1251,7 +1291,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 26
-    }
+    },
+    "section": "MUSCLE PERFORMANCE"
   },
   {
     "id": "pdf:baghdad-muscular:27:0",
@@ -1308,7 +1349,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 35
-    }
+    },
+    "section": "FUNCTIONS OF SKELETAL MUSCLE"
   },
   {
     "id": "pdf:baghdad-muscular:37:0",
@@ -1327,7 +1369,8 @@
       "publisher": "University of Baghdad — College of Nursing",
       "date": null,
       "page": 37
-    }
+    },
+    "section": "CARDIAC MUSCLE"
   },
   {
     "id": "pdf:baghdad-muscular:40:0",
