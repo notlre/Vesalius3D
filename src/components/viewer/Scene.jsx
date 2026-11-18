@@ -44,8 +44,7 @@ function OutlineRenderer({ objectsBySystem, system, color }) {
     const pass = outlineRef.current
     if (!pass) return
     pass.selectedObjects = objectsBySystem.current[system] ?? []
-    if (pass.selectedObjects.length) composer.render(delta)
-    else gl.render(scene, camera)
+    composer.render(delta)
   }, 1)
 
   return null
