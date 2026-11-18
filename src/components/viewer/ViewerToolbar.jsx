@@ -107,16 +107,16 @@ export default function ViewerToolbar({
             onPointerCancel={onSpreadCommit}
             onKeyUp={onSpreadCommit}
             onBlur={onSpreadCommit}
-            className="w-20 accent-ink disabled:opacity-40"
+            className="viewer-accent-control w-20 disabled:opacity-40"
           />
         </label>
         <label className="flex min-h-9 items-center gap-1.5">
-          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="accent-ink" />
+          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="viewer-accent-control" />
           Labels
         </label>
         {onToggleFascia && (
           <label className="flex min-h-9 items-center gap-1.5">
-            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="accent-ink" />
+            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="viewer-accent-control" />
             Show fascia
           </label>
         )}

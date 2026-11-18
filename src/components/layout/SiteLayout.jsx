@@ -1,23 +1,16 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { useAppStore } from '../../store/useAppStore'
 import Header from './Header'
 import Footer from './Footer'
 
 /**
  * Shared frame for every page: skip link, sticky header, page, footer.
- * /explore has its own top bar (logo and theme switch) and fills the screen,
+ * /explore has its own top bar and fills the screen,
  * so it has no site header or footer.
  */
 export default function SiteLayout() {
-  const theme = useAppStore((s) => s.theme)
   const { pathname, hash } = useLocation()
   const explore = pathname.startsWith('/explore')
-
-  // Keep <html data-theme="..."> in sync with the store
-  useLayoutEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
 
   // New page: go to the top, or to the #anchor in the URL
   useEffect(() => {

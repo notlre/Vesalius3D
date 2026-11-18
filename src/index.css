@@ -4,61 +4,8 @@
   @media (min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px) { @slot; }
 }
 
-/* ------------------------------------------------------------------
-   Design tokens (from the Figma mockup, see README section 4)
-   Light is the default. Dark applies when:
-   - the visitor's system prefers dark AND no theme was chosen, or
-   - data-theme="dark" is set on <html> (the header toggle does this).
-   Only the light theme is designed; the dark values are a temporary
-   mirror until a dark design exists.
-   ------------------------------------------------------------------ */
+/* Dark is the fixed site theme. */
 :root {
-  --bg: #f0f5fa;      /* page background */
-  --anatomy-bg: #f7f4ed; /* landing and 3D viewer */
-  --brand-ink: #191b1e;
-  --brand-muted: #555a63;
-  --brand-gold: #895b17;
-  --brand-line: #895b174d;
-  --brand-on-gold: #fffaf0;
-  --ink: #0b1219;     /* text, buttons */
-  --mut: #526075;     /* muted text, nav links, labels */
-  --line: #dfe7f0;    /* borders, dividers */
-  --acc: #e8a33d;     /* small amber accent ("Worth knowing") */
-  --pan: #ffffff;     /* panels */
-  --band: #10151b;    /* Features band (dark in both themes) */
-  --band-ink: #d1dbe5;/* text on the band */
-  --bone: #e2d6b8;    /* bone colour for the 3D model */
-  --serif: Georgia, serif; /* only the old viewer shell still uses this */
-  --sans: "Inter Variable", system-ui, sans-serif;
-  --header-h: 3.5rem;
-  color-scheme: light;
-}
-
-@media (min-width: 820px) {
-  :root {
-    --header-h: 4.5rem;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0b1219;
-    --anatomy-bg: #0c0e11;
-    --brand-ink: #f6f5f3;
-    --brand-muted: #b8b9bf;
-    --brand-gold: #ffca67;
-    --brand-line: #ffca6752;
-    --brand-on-gold: #211608;
-    --ink: #f0f5fa;
-    --mut: #9aa8bb;
-    --line: #ffffff24;
-    --pan: #10151b;
-    --bone: #eadfc2;
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
   --bg: #0b1219;
   --anatomy-bg: #0c0e11;
   --brand-ink: #f6f5f3;
@@ -69,14 +16,26 @@
   --ink: #f0f5fa;
   --mut: #9aa8bb;
   --line: #ffffff24;
+  --acc: #e8a33d;     /* small amber accent ("Worth knowing") */
   --pan: #10151b;
+  --band: #10151b;    /* Features band (dark in both themes) */
+  --band-ink: #d1dbe5;/* text on the band */
   --bone: #eadfc2;
+  --serif: Georgia, serif; /* only the old viewer shell still uses this */
+  --sans: "Inter Variable", system-ui, sans-serif;
+  --header-h: 3.5rem;
   color-scheme: dark;
+}
+
+@media (min-width: 820px) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 /* ------------------------------------------------------------------
    Tailwind mapping. "inline" makes utilities read the CSS variables
-   above directly, so switching theme needs no extra classes.
+   above directly.
    Usage: bg-bg, bg-pan, bg-band, text-ink, text-mut, text-acc,
           text-band-ink, border-line, bg-bone, font-sans
    ------------------------------------------------------------------ */

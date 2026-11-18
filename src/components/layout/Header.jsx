@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import Button from "../ui/Button";
 import Wordmark from "../ui/Wordmark";
-import ThemeToggle from "../ui/ThemeToggle";
 import { CloseIcon, MenuIcon } from "../ui/Icons";
 
 const LINKS = [
@@ -76,13 +75,11 @@ export default function Header() {
           </nav>
 
           <div className="site-header-actions hidden items-center gap-4 justify-self-end app:flex">
-            <ThemeToggle />
             <Button to="/choose-model" size="sm" className={home ? "landing-action" : ""}>
               Get started
             </Button>
           </div>
 
-          {home && <div className="site-mobile-theme col-start-2 row-start-1 mr-12 justify-self-end app:hidden"><ThemeToggle /></div>}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -118,7 +115,6 @@ export default function Header() {
           ))}
         </nav>
         <div className="mt-4 flex items-center justify-between">
-          {!home && <ThemeToggle />}
           <Button to="/choose-model" size="md" className={home ? "landing-action" : ""} onClick={() => setMenuOpen(false)}>
             Get started
           </Button>

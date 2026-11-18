@@ -28,6 +28,10 @@
   accent-color: var(--ink);
 }
 
+[data-viewer-page] input.viewer-accent-control {
+  accent-color: #e8a33d;
+}
+
 .explore-region-button {
   display: flex;
   min-height: 44px;
