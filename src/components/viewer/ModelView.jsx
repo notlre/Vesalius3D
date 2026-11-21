@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
@@ -119,17 +119,19 @@ function applyOpacity(piece, modelOpacity) {
   }
 }
 
-function getOutlineObjects(built, selectedPart, hoveredPart, outlinedRegion, showFascia) {
-  const pieces = outlinedRegion
-    ? built.piecesByRegion.get(outlinedRegion) ?? []
-    : [built.piecesById.get(selectedPart), built.piecesById.get(hoveredPart)].filter(Boolean)
+function getOutlineObjects(built, selectedParts, hoveredPart, outlinedRegion, showFascia) {
+  const pieces = selectedParts.length
+    ? selectedParts.map((id) => built.piecesById.get(id)).filter(Boolean)
+    : outlinedRegion
+      ? built.piecesByRegion.get(outlinedRegion) ?? []
+      : [built.piecesById.get(hoveredPart)].filter(Boolean)
 
   return pieces
     .filter(({ part }) => showFascia || part.kind !== 'fascia')
     .flatMap(({ meshes }) => meshes.map(({ mesh }) => mesh))
 }
 
-function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
+function updateModel(built, framedParts, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
       const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
@@ -140,7 +142,7 @@ function updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion
       }
       const baseOpacity = piece.part.kind === 'fascia' ? 0.55 : 1
       const outsideRegion = framedRegion && piece.part.region !== framedRegion
-      const surroundingPart = framedPart != null && piece.part.region === framedRegion && piece.part.id !== framedPart
+      const surroundingPart = framedParts.length > 0 && piece.part.region === framedRegion && !framedParts.includes(piece.part.id)
       piece.targetOpacity = pickable ? baseOpacity * (outsideRegion ? 0.15 : surroundingPart ? 0.78 : 1) : 0
     }
   }
@@ -177,6 +179,7 @@ export default function ModelView({
   framedRegion,
   isolatedRegion,
   framedPart,
+  framedParts,
   spread,
   showFascia,
   labels,
@@ -197,6 +200,8 @@ export default function ModelView({
   const fade = useRef({ progress: 0, duration: 0 })
   const canvas = useThree((state) => state.gl.domElement)
   const pointer = useRef(null)
+  const selectedPartIds = useMemo(() => framedParts?.length ? framedParts : framedPart != null ? [framedPart] : [], [framedPart, framedParts])
+  const selectedPartKey = selectedPartIds.join(',')
 
   useLayoutEffect(() => {
     if (!active) return
@@ -236,8 +241,9 @@ export default function ModelView({
     fade.current = { progress: 0, duration: parseFloat(duration) / (duration.endsWith('ms') ? 1000 : 1) }
     syncMaterials.current = true
     let cached
-    onBounds(system, (region, id, amount, fascia) => {
-      if (cached && cached.region === region && cached.id === id && cached.amount === amount && cached.fascia === fascia) {
+    onBounds(system, (region, ids, amount, fascia) => {
+      const idsKey = ids?.join(',') ?? null
+      if (cached && cached.region === region && cached.idsKey === idsKey && cached.amount === amount && cached.fascia === fascia) {
         return cached.box
       }
       const box = new Box3()
@@ -245,10 +251,10 @@ export default function ModelView({
       const displacement = new Vector3()
       for (const piece of built.pieces) {
         const { part } = piece
-        if (part.region !== region || (id !== null && part.id !== id) || (!fascia && part.kind === 'fascia')) continue
+        if (part.region !== region || (ids && !ids.includes(part.id)) || (!fascia && part.kind === 'fascia')) continue
         box.union(moved.copy(piece.box).translate(displacement.copy(piece.worldOffset).multiplyScalar(amount)))
       }
-      cached = { region, id, amount, fascia, box: box.isEmpty() ? null : box }
+      cached = { region, idsKey, amount, fascia, box: box.isEmpty() ? null : box }
       return cached.box
     })
     onReady?.(system)
@@ -298,7 +304,7 @@ export default function ModelView({
 
     const previous = visual.current
     const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
-      || previous?.part !== framedPart || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
+      || previous?.parts !== selectedPartKey || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
     const input = pointer.current
     if (input) {
       if (selectionChanged) input.dirty = true
@@ -306,12 +312,12 @@ export default function ModelView({
     }
     const picked = input?.part
     const hover = framedRegion ? null : picked?.region ?? null
-    const hoveredPart = framedRegion && picked && picked.id !== framedPart
+    const hoveredPart = framedRegion && picked && !selectedPartIds.includes(picked.id)
       && (showFascia || picked.kind !== 'fascia') ? picked.id : null
     const tint = framedRegion ?? hover
     if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
-      const outlinedRegion = framedPart === null && hoveredPart === null ? tint : null
-      onOutlineObjects(system, getOutlineObjects(built, framedPart, hoveredPart, outlinedRegion, showFascia))
+      const outlinedRegion = selectedPartIds.length === 0 && hoveredPart === null ? tint : null
+      onOutlineObjects(system, getOutlineObjects(built, selectedPartIds, hoveredPart, outlinedRegion, showFascia))
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
@@ -323,13 +329,13 @@ export default function ModelView({
     }
 
     const instant = syncMaterials.current || reduced
-    moving.current = updateModel(built, framedPart, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
-    visual.current = { region: framedRegion, part: framedPart, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
+    moving.current = updateModel(built, selectedPartIds, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
+    visual.current = { region: framedRegion, parts: selectedPartKey, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
     syncMaterials.current = false
   })
 
   const getPieces = useCallback(() => model.current?.pieces, [])
-  useModelLabels({ getPieces, active, labels, labelLayer, frame, framedRegion, framedPart, showFascia, onSelectPart })
+  useModelLabels({ getPieces, active, labels, labelLayer, frame, framedRegion, framedPart: selectedPartIds.length === 1 ? selectedPartIds[0] : null, showFascia, onSelectPart })
 
   return (
     <group ref={group} visible={false}>

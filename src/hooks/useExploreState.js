@@ -128,6 +128,10 @@ export function useExploreState() {
     setResetToken((t) => t + 1)
   }, [])
 
+  const refitView = useCallback(() => {
+    setResetToken((t) => t + 1)
+  }, [])
+
   return {
     system,
     region,
@@ -146,5 +150,6 @@ export function useExploreState() {
     selectPart,
     focusAnatomy,
     resetView,
+    refitView,
   }
 }

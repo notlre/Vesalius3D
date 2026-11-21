@@ -9,14 +9,14 @@ import ChatPanel from '../chat/ChatPanel'
 const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
 
 /** Search box, region text and the selectable list of parts. Remounted per region, which clears the search. */
-function RegionBody({ system, region, part, showFascia, onSelectPart }) {
+function RegionBody({ system, region, part, showFascia, onSelectPart, overviewOnly = false }) {
   const [query, setQuery] = useState('')
   const selectedRow = useRef(null)
   const detailsBody = useRef(null)
-  const selectedId = part?.id
+  const selectedId = overviewOnly ? null : part?.id
   const text = regionData.regions.find((r) => r.id === region)[system]
   const content = descriptions[system]
-  const description = part ? content.parts[part.structure] : null
+  const description = part && !overviewOnly ? content.parts[part.structure] : null
   const source = description && content.sources[description.source]
   const all = partsOf(system, region, showFascia)
   const q = query.trim().toLowerCase()
@@ -46,7 +46,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative shrink-0">
+      {!overviewOnly && <div className="relative shrink-0">
         <svg
           viewBox="0 0 24 24"
           width="18"
@@ -70,7 +70,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
           aria-label={`Search ${text.label} parts`}
           className="h-11 w-full rounded-full border border-line bg-bg pl-10 pr-4 font-sans text-sm text-ink placeholder:text-mut focus-visible:border-mut"
         />
-      </div>
+      </div>}
 
       <h2 className="m-0 mt-5 shrink-0 font-sans text-[clamp(1.5rem,2.2vw,2.1rem)] font-normal leading-[1.1] tracking-tight text-ink">
         {text.label}
@@ -78,7 +78,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 
       <div ref={detailsBody} className="viewer-scrollbar mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div key={selectedId ?? 'region'} className="viewer-scrollbar viewer:max-h-[32dvh] viewer:shrink-0 viewer:overflow-y-auto">
-          {part ? (
+          {part && !overviewOnly ? (
             <section aria-labelledby="selected-part-heading">
               <p className="m-0 viewer-section-label">Selected part</p>
               <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-ink">
@@ -127,7 +127,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
           )}
         </div>
 
-        <div className="mt-6 flex shrink-0 items-baseline justify-between">
+        {!overviewOnly && <div className="mt-6 flex shrink-0 items-baseline justify-between">
           <p className="m-0 viewer-section-label">
             Parts · {q ? `${shown.length} of ${all.length}` : all.length}
           </p>
@@ -140,9 +140,9 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
               Clear selection
             </button>
           )}
-        </div>
+        </div>}
 
-        <ul
+        {!overviewOnly && <ul
           aria-label={`${text.label} parts`}
           className="viewer-scrollbar m-0 mt-2 max-h-72 min-h-0 list-none overflow-y-auto p-0 app:max-h-96 viewer:min-h-32 viewer:max-h-none viewer:flex-1"
         >
@@ -167,14 +167,14 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
               No parts match “{query.trim()}”.
             </li>
           )}
-        </ul>
+        </ul>}
       </div>
     </div>
   )
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat }) {
+export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat, learnActive = false }) {
   const [localChatOpen, setLocalChatOpen] = useState(false)
   const chatOpen = controlledChatOpen ?? localChatOpen
   const chatTrigger = useRef(null)
@@ -204,6 +204,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           part={part}
           showFascia={showFascia}
           onSelectPart={onSelectPart}
+          overviewOnly={learnActive}
         /> : (
           <section className="flex-1" aria-labelledby="model-overview-title">
             <p className="viewer-section-label mt-0">Inside the atlas</p>
@@ -216,7 +217,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
             <p className="text-sm leading-relaxed text-mut">Drag to rotate. Use the toolbar to zoom, reset the view, or show labels.</p>
           </section>
         )}
-        {chat && (
+        {chat && !learnActive && (
           <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={requestChatOpen}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
@@ -227,7 +228,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           </button>
         )}
       </aside>
-      {chat && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} triggerRef={chatTrigger} />}
+      {chat && !learnActive && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} triggerRef={chatTrigger} />}
     </div>
   )
 }

@@ -51,6 +51,7 @@ export default function ViewerToolbar({
   onSpread,
   onSpreadCommit,
   labels,
+  labelsDisabled = false,
   onToggleLabels,
   showFascia,
   onToggleFascia,
@@ -111,7 +112,7 @@ export default function ViewerToolbar({
           />
         </label>
         <label className="flex min-h-9 items-center gap-1.5">
-          <input type="checkbox" checked={labels} onChange={onToggleLabels} className="viewer-accent-control" />
+          <input type="checkbox" checked={labels} disabled={labelsDisabled} onChange={onToggleLabels} className="viewer-accent-control" />
           Labels
         </label>
         {onToggleFascia && (

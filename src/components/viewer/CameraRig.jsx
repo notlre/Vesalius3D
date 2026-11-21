@@ -49,6 +49,7 @@ export default function CameraRig({
   system,
   framedRegion,
   framedPart,
+  framedParts,
   resetToken,
   command,
   zoomLocked,
@@ -67,7 +68,7 @@ export default function CameraRig({
   const goal = useRef(null)
   const pending = useRef(true)
   const autoFit = useRef(true)
-  const fitPart = useRef(null)
+  const fitParts = useRef(null)
   const lockedDistance = useRef(null)
 
   useLayoutEffect(() => {
@@ -125,15 +126,15 @@ export default function CameraRig({
 
   // A new request: work out the goal as soon as the model's bounds are known
   useEffect(() => {
-    fitPart.current = framedPart
+    fitParts.current = framedParts?.length ? framedParts : framedPart != null ? [framedPart] : null
     autoFit.current = true
     pending.current = true
     goal.current = null
-  }, [system, framedRegion, framedPart, resetToken, showFascia])
+  }, [system, framedRegion, framedPart, framedParts, resetToken, showFascia])
 
   useEffect(() => {
     if (!fitRequest.committed) return
-    fitPart.current = null
+    fitParts.current = null
     autoFit.current = true
     pending.current = true
     goal.current = null
@@ -190,10 +191,10 @@ export default function CameraRig({
     if (pending.current) {
       let next
       if (framedRegion) {
-        const box = registry.current[system]?.bounds(framedRegion, fitPart.current, fitRequest.value, showFascia)
+        const box = registry.current[system]?.bounds(framedRegion, fitParts.current, fitRequest.value, showFascia)
         if (!box) return // model still loading
         const center = box.getCenter(new Vector3())
-        if (fitPart.current !== null) {
+        if (fitParts.current !== null) {
           stopOrbitMomentum(camera, controls)
           camera.updateMatrixWorld()
           const size = box.clone().applyMatrix4(camera.matrixWorldInverse).getSize(new Vector3()).max(MIN_PART)
