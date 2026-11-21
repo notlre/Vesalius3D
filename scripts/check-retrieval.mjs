@@ -1,46 +1,71 @@
 import { readFile } from 'node:fs/promises'
 import { parseEnv } from 'node:util'
 import { setTimeout as delay } from 'node:timers/promises'
+import benchmark from '../tests/fixtures/rag-benchmark.json' with { type: 'json' }
 import { embed } from '../api/_lib/gemini.js'
 import { loadKnowledge, retrieve } from '../api/_lib/retrieve.js'
+import { hasComparativeEvidence, planQuestion } from '../api/_lib/questionIntent.js'
 import { resolveSubject } from '../api/_lib/subject.js'
 
 const local = parseEnv(await readFile('.env.local', 'utf8'))
 for (const [key, value] of Object.entries(local)) process.env[key] ??= value
 const kb = await loadKnowledge()
-const questions = [
-  ['What does the atlas do?', 'Atlas (C1)'],
-  ['Where is the femur?', 'Femur'],
-  ['Where is the left femur?', 'Femur'],
-  ['What does the diaphragm do?', 'Diaphragm'],
-  ['What does the biceps brachii do?', 'biceps brachii'],
-  ['What is the Achilles tendon?', 'Calcaneal tendon'],
-  ['What does the patella do?', 'Patella'],
-  ['What does gluteus maximus do?', 'Gluteus maximus'],
-  ['What does the sternocleidomastoid do?', 'Sternocleidomastoid'],
-  ['What is the plantar aponeurosis?', 'Plantar aponeurosis'],
-  ['Tell me about the fumer bone', 'Femur'],
-  ['Show me the chest region', 'Chest'],
-  ['What is the difference between endomysium and perimysium?', 'The Muscular System'],
-  ['What is the sarcoplasmic reticulum?', 'The Muscular System'],
-  ['What are intramembranous and endochondral ossification?', 'Structure, Function, and Importance'],
-  ['What is a synarthrosis?', 'Lecture 4'],
-  ['Compare the femur and humerus', ['Femur', 'Humerus']],
-  ['Explain this hip bone #3', 'Hip bone (right) #3'],
-  ['What is the radius of the Sun?', null],
-  ['Who won the NBA finals?', null],
-  ['Write a chocolate cake recipe', null],
-  ['What is the weather in Manila?', null],
-]
 let failures = 0
-for (const [question, expected] of questions) {
-  const subject = resolveSubject(question, { system: 'skeletal' }, kb.chunks)
-  const matches = retrieve(kb, await embed(subject.query), { question, system: 'skeletal', subject })
-  const pass = expected
-    ? [expected].flat().every((title) => matches.some(({ chunk }) => chunk.title.toLowerCase().includes(title.toLowerCase())))
-    : matches.length === 0
+let expectedTitles = 0
+let retrievedExpectedTitles = 0
+let expectedAbstentions = 0
+let successfulAbstentions = 0
+
+for (const sample of benchmark.retrievalCases) {
+  const context = { system: sample.system, region: null, partId: null }
+  const messages = [{ role: 'user', content: sample.question }]
+  const plan = planQuestion(sample.question, context, messages)
+  const queryContext = plan.context ?? context
+  const subject = resolveSubject(sample.question, queryContext, kb.chunks, messages)
+  const matches = subject.clarification ? [] : retrieve(kb, await embed(subject.query), {
+    system: queryContext.system,
+    question: sample.question,
+    subject,
+    scopeRegion: sample.scopeRegion ?? plan.scopeRegion,
+  })
+  const expected = sample.expected
+  const titleMatches = expected === null
+    ? matches.length === 0
+    : expected.every((title) => matches.some(({ chunk }) => chunk.title.toLowerCase().includes(title.toLowerCase())))
+  const scopeMatches = !sample.scopeRegion || matches.every(({ chunk }) => chunk.kind === 'document' || chunk.region === sample.scopeRegion)
+  const forbiddenMatches = (sample.forbidTitles ?? []).every((title) => !matches.some(({ chunk }) => chunk.title.toLowerCase().includes(title.toLowerCase())))
+  const evidence = sample.comparisonTerm
+    ? hasComparativeEvidence(matches, sample.comparisonTerm, sample.comparisonEntity, sample.scopeTerm ?? plan.scopeTerm)
+    : null
+  const evidenceMatches = sample.comparisonEvidence == null || evidence === sample.comparisonEvidence
+  const pass = titleMatches && scopeMatches && forbiddenMatches && evidenceMatches
   if (!pass) failures++
-  console.log(JSON.stringify({ question, pass, results: matches.map(({ chunk, score }) => ({ title: chunk.title, score: Number(score.toFixed(3)) })) }))
+  if (expected?.length) {
+    for (const title of expected) {
+      expectedTitles++
+      if (matches.some(({ chunk }) => chunk.title.toLowerCase().includes(title.toLowerCase()))) retrievedExpectedTitles++
+    }
+  }
+  if (expected === null) {
+    expectedAbstentions++
+    if (!matches.length) successfulAbstentions++
+  }
+  console.log(JSON.stringify({
+    id: sample.question,
+    pass,
+    expected: expected ?? 'abstain',
+    comparisonEvidence: evidence,
+    results: matches.map(({ chunk, score }) => ({ title: chunk.title, score: Number(score.toFixed(3)) })),
+  }))
   await delay(1200)
 }
-if (failures) throw new Error(`${failures} retrieval checks failed; review relevance and threshold.`)
+
+const recallAt5 = expectedTitles ? retrievedExpectedTitles / expectedTitles : 1
+const abstentionAccuracy = expectedAbstentions ? successfulAbstentions / expectedAbstentions : 1
+console.log(JSON.stringify({
+  cases: benchmark.retrievalCases.length,
+  recallAt5: Number(recallAt5.toFixed(3)),
+  unsupportedAbstentionAccuracy: Number(abstentionAccuracy.toFixed(3)),
+  failures,
+}))
+if (failures) throw new Error(`${failures} retrieval benchmark checks failed.`)

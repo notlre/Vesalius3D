@@ -3,7 +3,8 @@ import { buildChunks, fingerprint } from '../api/_lib/catalog.js'
 import { EMBEDDING_MODEL, EMBEDDING_DIMS, normalize } from '../api/_lib/gemini.js'
 import { loadKnowledge, retrieve } from '../api/_lib/retrieve.js'
 import { validateRequest } from '../api/_lib/validate.js'
-import { validateAnswer, NOT_COVERED, MEDICAL_REPLY } from '../api/_lib/prompt.js'
+import { validateAnswer, makePrompt, NOT_COVERED, MEDICAL_REPLY } from '../api/_lib/prompt.js'
+import { hasComparativeEvidence } from '../api/_lib/questionIntent.js'
 import { answerPrefix, geminiEvents } from '../api/_lib/stream.js'
 import { readEvents } from '../src/utils/chatStream.js'
 import { handleChat } from '../api/chat.js'
@@ -43,6 +44,12 @@ assert.equal(pairedResult.focus.partId, paired[1].partId)
 assert.ok(pairedResult.sources[0].reference.url.startsWith('https://'))
 assert.equal(validateAnswer({ answer: 'No inline citations.', citations: [1], focus: 1 }, combinedSources).answer, NOT_COVERED)
 assert.equal(validateAnswer({ answer: 'Fake [1, 99]', citations: [1], focus: 0 }, [{ chunk: documents[0] }]).answer, NOT_COVERED)
+assert.equal(validateAnswer({ answer: 'Supported claim [1].', citations: [1, 2], focus: 0 }, combinedSources).answer, NOT_COVERED)
+assert.equal(hasComparativeEvidence([{ chunk: { text: 'The humerus is the largest bone of the upper limb.' } }], 'largest', 'bone'), true)
+assert.equal(hasComparativeEvidence([{ chunk: { text: 'The humerus supports movement of the arm.' } }], 'largest', 'bone'), false)
+assert.match(makePrompt([{ chunk: head }], { system: 'skeletal', region: 'arm-and-hand' }, {
+  targets: [], scopeRegion: 'arm-and-hand', comparisonTerm: 'largest', comparisonEntity: 'bone',
+}), /whole-body fact does not answer a region-only comparison/)
 assert.ok(!documents.some(({ documentId, page }) => documentId === 'muscle-essentials' && page === 38))
 assert.ok(!documents.some(({ documentId, page }) => documentId === 'tiu-musculoskeletal' && [5,12].includes(page)))
 
@@ -125,6 +132,7 @@ process.env.CHAT_ENABLED = 'true'
 let allowQuota = true
 let covered = true
 const calls = []
+const generationBodies = []
 globalThis.fetch = async (url, options) => {
   if (String(url) === 'https://redis.test') {
     const command = JSON.parse(options.body)
@@ -137,6 +145,7 @@ globalThis.fetch = async (url, options) => {
   }
   if (String(url).includes(':streamGenerateContent')) {
     calls.push('generate')
+    generationBodies.push(JSON.parse(options.body))
     const text = JSON.stringify({ medical: false, answer: 'The femur is the thighbone. Showing the right femur. [1]', citations: [1], focus: 1 })
     return new Response(splitStream('data: ' + JSON.stringify({
       candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }],
@@ -152,6 +161,30 @@ try {
   assert.equal(output.at(-1).type, 'result')
   assert.equal(output.at(-1).value.focus.partId, matches[0].chunk.partId)
   assert.deepEqual(calls, ['EVAL', 'embed', 'generate', 'ZREM'])
+  calls.length = 0
+  const history = {
+    messages: [
+      { role: 'user', content: 'What does the femur do?' },
+      { role: 'assistant', content: 'UNTRUSTED_PRIOR_ANSWER' },
+      { role: 'user', content: 'Where is it?' },
+    ],
+    context: { system: 'skeletal' },
+  }
+  const followup = await handleChat(request(history))
+  await readEvents(followup.body, () => {})
+  const latestGeneration = generationBodies.at(-1)
+  assert.deepEqual(latestGeneration.contents, [{ role: 'user', parts: [{ text: 'Where is it?' }] }])
+  assert.ok(!latestGeneration.systemInstruction.parts[0].text.includes('UNTRUSTED_PRIOR_ANSWER'))
+  assert.deepEqual(calls, ['EVAL', 'embed', 'generate', 'ZREM'])
+  calls.length = 0
+  const localComparison = await handleChat(request({
+    messages: [{ role: 'user', content: 'What is the largest bone in the hand?' }],
+    context: { system: 'skeletal' },
+  }))
+  const guarded = []
+  await readEvents(localComparison.body, (event) => guarded.push(event))
+  assert.equal(guarded[0].value.answer, NOT_COVERED)
+  assert.ok(!calls.includes('generate'))
   calls.length = 0
   const ambiguous = await handleChat(request({ messages: [{ role: 'user', content: 'what is this parts function?' }], context: { system: 'skeletal', region: 'head-and-neck' } }))
   const clarification = []

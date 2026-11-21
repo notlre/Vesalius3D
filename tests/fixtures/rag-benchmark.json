@@ -1,0 +1,95 @@
+{
+  "planningCases": [
+    {
+      "id": "skeletal-region-count",
+      "question": "Which body region has the most skeletal parts?",
+      "context": { "system": "skeletal" },
+      "expected": { "type": "region-count", "system": "skeletal" }
+    },
+    {
+      "id": "colloquial-region-count",
+      "question": "What region of the body contains the most amount of parts?",
+      "context": { "system": "skeletal" },
+      "expected": { "type": "region-count", "system": "skeletal" }
+    },
+    {
+      "id": "muscular-region-count-followup",
+      "question": "How about in muscular?",
+      "context": { "system": "skeletal" },
+      "messages": [
+        { "role": "user", "content": "Which region contains the most parts?" },
+        { "role": "assistant", "content": "Arm & Hand is the leader." },
+        { "role": "user", "content": "How about in muscular?" }
+      ],
+      "expected": { "type": "region-count", "system": "muscular" }
+    },
+    {
+      "id": "global-largest-bone",
+      "question": "Where is the largest bone?",
+      "context": { "system": "muscular" },
+      "expected": { "type": "fact", "fact": "largest-bone" }
+    },
+    {
+      "id": "largest-bone-in-hand",
+      "question": "What is the biggest bone in the hand?",
+      "context": { "system": "skeletal" },
+      "expected": { "type": "rag", "scopeRegion": "arm-and-hand", "comparisonTerm": "biggest", "comparisonEntity": "bone" }
+    },
+    {
+      "id": "largest-bone-in-selected-region",
+      "question": "What is the largest bone in this region?",
+      "context": { "system": "skeletal", "region": "head-and-neck" },
+      "expected": { "type": "rag", "scopeRegion": "head-and-neck", "comparisonTerm": "largest", "comparisonEntity": "bone" }
+    },
+    {
+      "id": "smallest-bone-needs-evidence",
+      "question": "Which bone is the smallest?",
+      "context": { "system": "skeletal" },
+      "expected": { "type": "rag", "comparisonTerm": "smallest", "comparisonEntity": "bone" }
+    },
+    {
+      "id": "regional-part-count-is-not-global-ranking",
+      "question": "How many parts are in the hand region?",
+      "context": { "system": "skeletal" },
+      "expected": { "type": "region-part-count", "region": "arm-and-hand", "system": "skeletal" }
+    },
+    {
+      "id": "misspelled-system-followup",
+      "question": "What does this part do in the musuclar system?",
+      "context": { "system": "skeletal", "region": "leg-and-foot" },
+      "expected": { "type": "rag", "context": { "system": "muscular", "region": "leg-and-foot", "partId": null } }
+    }
+  ],
+  "subjectCases": [
+    { "id": "fumer-typo", "question": "Tell me about the fumer bone", "system": "skeletal", "structure": "Femur" },
+    { "id": "kneecap-common-name", "question": "What does the kneecap do?", "system": "skeletal", "structure": "Patella" },
+    { "id": "shoulder-blade-common-name", "question": "What does the shoulder blade do?", "system": "skeletal", "structure": "Scapula" },
+    { "id": "achilles-tendon-common-name", "question": "What is the Achilles tendon?", "system": "muscular", "structure": "Calcaneal tendon" }
+  ],
+  "retrievalCases": [
+    { "question": "What does the atlas do?", "system": "skeletal", "expected": ["Atlas (C1)"] },
+    { "question": "Where is the femur?", "system": "skeletal", "expected": ["Femur"] },
+    { "question": "Where is the left femur?", "system": "skeletal", "expected": ["Femur"] },
+    { "question": "What does the diaphragm do?", "system": "muscular", "expected": ["Diaphragm"] },
+    { "question": "What does the biceps brachii do?", "system": "muscular", "expected": ["biceps brachii"] },
+    { "question": "What is the Achilles tendon?", "system": "muscular", "expected": ["Calcaneal tendon"] },
+    { "question": "What does the patella do?", "system": "skeletal", "expected": ["Patella"] },
+    { "question": "What does gluteus maximus do?", "system": "muscular", "expected": ["Gluteus maximus"] },
+    { "question": "What does the sternocleidomastoid do?", "system": "muscular", "expected": ["Sternocleidomastoid"] },
+    { "question": "What is the plantar aponeurosis?", "system": "muscular", "expected": ["Plantar aponeurosis"] },
+    { "question": "Tell me about the fumer bone", "system": "skeletal", "expected": ["Femur"] },
+    { "question": "What does the shoulder blade do?", "system": "skeletal", "expected": ["Scapula"] },
+    { "question": "What does the kneecap do?", "system": "skeletal", "expected": ["Patella"] },
+    { "question": "What is the difference between endomysium and perimysium?", "system": "muscular", "expected": ["The Muscular System"] },
+    { "question": "What is the sarcoplasmic reticulum?", "system": "muscular", "expected": ["The Muscular System"] },
+    { "question": "What are intramembranous and endochondral ossification?", "system": "skeletal", "expected": ["Structure, Function, and Importance"] },
+    { "question": "What is a synarthrosis?", "system": "skeletal", "expected": ["Lecture 4"] },
+    { "question": "Compare the femur and humerus", "system": "skeletal", "expected": ["Femur", "Humerus"] },
+    { "question": "Explain this hip bone #3", "system": "skeletal", "expected": ["Hip bone (right) #3"] },
+    { "question": "What is the radius of the Sun?", "system": "skeletal", "expected": null },
+    { "question": "Who won the NBA finals?", "system": "skeletal", "expected": null },
+    { "question": "Write a chocolate cake recipe", "system": "skeletal", "expected": null },
+    { "question": "What is the weather in Manila?", "system": "skeletal", "expected": null },
+    { "question": "What is the largest bone in the hand?", "system": "skeletal", "scopeRegion": "arm-and-hand", "comparisonTerm": "largest", "comparisonEntity": "bone", "forbidTitles": ["Femur"], "comparisonEvidence": false }
+  ]
+}

@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "build:kb": "node scripts/build-kb.mjs",
     "check:retrieval": "node scripts/check-retrieval.mjs",
-    "test:chat": "node tests/chat.test.mjs && node tests/chatSubject.test.mjs && node tests/questionIntent.test.mjs && node tests/knowledge.test.mjs",
+    "test:chat": "node tests/chat.test.mjs && node tests/chatSubject.test.mjs && node tests/questionIntent.test.mjs && node tests/knowledge.test.mjs && node tests/ragQuality.test.mjs",
     "test:orientation": "playwright test"
   },
   "dependencies": {
