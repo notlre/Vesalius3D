@@ -79,7 +79,7 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
             <h2 id={panelId + '-title'} className="sr-only">Ask Vesalius</h2>
           </div>
           <button type="button" onClick={onClose} className="chat-icon-button" aria-label="Close chat and return to anatomy" title="Return to anatomy">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </div>
         <div className="chat-context-row">

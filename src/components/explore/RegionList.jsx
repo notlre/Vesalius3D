@@ -1,15 +1,21 @@
 import regionData from '../../data/regions.json'
 
-const thumb = (system, id) => `/images/thumbs/${system}-${id}.webp`
+const regionIcons = {
+  'head-and-neck': '/images/regions/head-and-neck.png',
+  'chest-and-upper-back': '/images/regions/chest-and-upper-back.png',
+  'abdomen-and-lower-back': '/images/regions/pelvis-and-lower-back.svg',
+  'arm-and-hand': '/images/regions/arm-and-hand.svg',
+  'leg-and-foot': '/images/regions/leg-and-foot.svg',
+}
 
 /**
- * The five regions. Floating pill controls match the landing page's region labels.
+ * The five regions, presented as compact rows inside the Regions card.
  */
 export default function RegionList({ system, region, onSelect }) {
   return (
     <ul
       aria-label="Regions"
-      className="m-0 flex list-none gap-1 overflow-x-auto p-0 pb-1 app:flex-col app:overflow-visible app:pb-0"
+      className="explore-region-list m-0 flex list-none gap-1 overflow-x-auto p-0 pb-1 app:flex-col app:overflow-visible app:pb-0"
     >
       {regionData.regions.map(({ id, [system]: text }, index) => {
         const active = region === id
@@ -21,15 +27,14 @@ export default function RegionList({ system, region, onSelect }) {
               onClick={() => onSelect(id)}
               className="explore-region-button"
             >
-              <span className="grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-ink app:size-8">
+              <span className="explore-card-icon">
                 <img
-                  src={thumb(system, id)}
+                  src={regionIcons[id]}
                   alt=""
-                  width="256"
-                  height="256"
-                  loading="lazy"
+                  width="128"
+                  height="128"
                   decoding="async"
-                  className="size-full object-contain"
+                  className="explore-region-icon"
                 />
               </span>
               <span className="whitespace-nowrap">{text.label}</span>

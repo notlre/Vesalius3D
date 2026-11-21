@@ -2,8 +2,8 @@ function Icon({ children }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      width="20"
-      height="20"
+      width="16"
+      height="16"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -59,7 +59,7 @@ export default function ViewerToolbar({
     <div
       role="toolbar"
       aria-label="3D view tools"
-      className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-2xl border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
+      className="viewer-toolbar pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-[.8rem] border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
     >
       <Tool label="Reset view" onClick={onReset}>
         <Icon>
@@ -92,7 +92,7 @@ export default function ViewerToolbar({
           <circle cx="12" cy="12" r="3" />
         </Icon>
       </Tool>
-      <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-3 px-2 text-xs text-ink">
+      <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-2 px-1.5 text-[10px] text-ink">
         <label className="flex min-h-9 items-center gap-2">
           Take apart
           <input
@@ -107,7 +107,7 @@ export default function ViewerToolbar({
             onPointerCancel={onSpreadCommit}
             onKeyUp={onSpreadCommit}
             onBlur={onSpreadCommit}
-            className="viewer-accent-control w-20 disabled:opacity-40"
+            className="viewer-accent-control w-16 disabled:opacity-40"
           />
         </label>
         <label className="flex min-h-9 items-center gap-1.5">

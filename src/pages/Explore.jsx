@@ -47,7 +47,7 @@ export default function Explore() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [resetView])
 
-  const viewerLayout = 'explore-viewer h-[clamp(20rem,60vh,32rem)] app:col-span-2 viewer:col-span-2 viewer:col-start-2 viewer:row-span-4 viewer:row-start-1 viewer:h-auto viewer:min-h-0'
+  const viewerLayout = 'explore-viewer h-[clamp(20rem,60vh,32rem)] app:col-span-2 viewer:col-span-2 viewer:col-start-2 viewer:row-span-3 viewer:row-start-1 viewer:h-auto viewer:min-h-0'
 
   // Phones: one column (logo, text, 3D view, system switch, regions, panel).
   // Tablet: the same, with the regions and the panel side by side at the bottom.
@@ -59,7 +59,7 @@ export default function Explore() {
       data-viewer-page
       data-panel-open={panelOpen}
       style={{ '--model-highlight': highlightColor }}
-      className="gutter grid flex-1 grid-cols-[minmax(0,1fr)] content-start gap-x-8 gap-y-5 py-5 [--explore-panel-width:clamp(18rem,26vw,27rem)] motion-safe:animate-explore-in app:grid-cols-2 viewer:isolate viewer:h-dvh viewer:flex-none viewer:grid-cols-[clamp(15rem,20vw,22rem)_minmax(0,1fr)_var(--explore-panel-width)] viewer:grid-rows-[auto_auto_auto_minmax(0,1fr)] viewer:overflow-hidden viewer:py-6"
+      className="explore-shell grid flex-1 grid-cols-[minmax(0,1fr)] content-start [--explore-panel-width:clamp(15rem,22vw,21.6rem)] motion-safe:animate-explore-in app:grid-cols-2 viewer:isolate viewer:h-dvh viewer:flex-none viewer:grid-cols-[clamp(13rem,16vw,17.6rem)_minmax(0,1fr)_var(--explore-panel-width)] viewer:grid-rows-[auto_auto_minmax(0,1fr)] viewer:overflow-hidden"
     >
       <h1 className="sr-only">Explore the human body in 3D</h1>
 
@@ -73,7 +73,7 @@ export default function Explore() {
         </Link>
       </div>
 
-      <p className="explore-intro motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-base leading-[1.4] text-mut app:col-span-2 app:text-[clamp(0.95rem,1.2vw,1.1rem)] viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-2">
+      <p className="explore-intro motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-sm leading-[1.4] text-mut app:col-span-2 app:text-sm viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-2">
         A digital anatomy textbook. Pick a region on the model or from the list.
       </p>
 
@@ -100,16 +100,45 @@ export default function Explore() {
         />
       </Suspense>
 
-      <div className="explore-system app:col-span-2 viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-3 viewer:[&>*]:pointer-events-auto">
-        <SystemToggle system={system} onChange={setSystem} />
-      </div>
+      <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] app:col-span-2 app:grid-cols-2 viewer:contents">
+        <div className="explore-controls viewer:pointer-events-none viewer:z-10 viewer:col-start-1 viewer:row-start-3 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
+          <section className="explore-card" aria-labelledby="regions-heading">
+            <div className="explore-card-header">
+              <h2 id="regions-heading" className="explore-card-title">Regions</h2>
+              <SystemToggle system={system} onChange={setSystem} className="explore-card-system" />
+            </div>
+            <RegionList system={system} region={framedRegion} onSelect={selectRegion} />
+          </section>
 
-      <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] gap-x-8 app:col-span-2 app:grid-cols-2 viewer:contents">
-        <div className="explore-controls viewer:pointer-events-none viewer:z-10 viewer:col-start-1 viewer:row-start-4 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
-          <RegionList system={system} region={framedRegion} onSelect={selectRegion} />
+          <section className="explore-card" aria-labelledby="study-heading">
+            <div className="explore-card-header">
+              <h2 id="study-heading" className="explore-card-title">Study</h2>
+            </div>
+            <div className="explore-study-list">
+              <button type="button" className="explore-study-row" disabled>
+                <span className="explore-card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" />
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M12 4V2m8 10h2m-10 8v2M4 12H2" />
+                  </svg>
+                </span>
+                <span>Test</span>
+              </button>
+              <button type="button" className="explore-study-row" disabled>
+                <span className="explore-card-icon">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6 3h9l3 3v15H6z" />
+                    <path d="M14 3v4h4M9 11h6m-6 4h6" />
+                  </svg>
+                </span>
+                <span>My notes</span>
+              </button>
+            </div>
+          </section>
         </div>
 
-        <div className="explore-panel-dock viewer:z-10 viewer:col-start-3 viewer:row-span-4 viewer:row-start-1">
+        <div className="explore-panel-dock viewer:z-10 viewer:col-start-3 viewer:row-span-3 viewer:row-start-1">
           <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-label="Open panel" title="Open panel" aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
