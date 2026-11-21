@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { inlineReferenceToken, referencesInNoteBody } from '../utils/noteContent'
 
 const DEBOUNCE_MS = 800
 const LAST_NOTE_KEY = 'vesalius-notes:last-note'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 async function request(path, options = {}) {
+  const startedAt = performance.now()
+  const method = options.method ?? 'GET'
   const response = await fetch(path, {
     ...options,
     headers: options.body ? { 'Content-Type': 'application/json', ...options.headers } : options.headers,
@@ -11,6 +15,10 @@ async function request(path, options = {}) {
   })
   if (response.status === 204) return null
   const value = await response.json().catch(() => ({}))
+  if (import.meta.env.DEV) {
+    const operation = path.includes('include=active') ? 'bootstrap' : method.toLowerCase()
+    console.debug(`[notes:${operation}] ${response.status} · ${(performance.now() - startedAt).toFixed(0)} ms client · ${response.headers.get('server-timing') ?? 'no server timing'}`)
+  }
   if (!response.ok) throw new Error(value.error || 'Notebook could not be saved. Try again.')
   return value
 }
@@ -18,13 +26,33 @@ async function request(path, options = {}) {
 const notePayload = (note) => ({
   title: note.title,
   body: note.body,
-  references: note.references.map(({ system, partId }) => ({ system, partId })),
+  references: note.references.map(({ system, partId }) => ({ system, partId }))
+    .sort((a, b) => a.system.localeCompare(b.system) || a.partId - b.partId),
 })
 
 const samePayload = (left, right) => JSON.stringify(left) === JSON.stringify(right)
 
+function normalizeInlineNote(note) {
+  if (!note) return null
+  const existing = new Set(referencesInNoteBody(note.body).map(({ system, partId }) => `${system}:${partId}`))
+  const missing = note.references.filter(({ system, partId }) => !existing.has(`${system}:${partId}`))
+  if (!missing.length) return note
+  const separator = note.body ? (note.body.endsWith('\n') ? '' : '\n') : ''
+  const body = `${note.body}${separator}${missing.map(({ system, partId }) => inlineReferenceToken(system, partId)).join('\n')}`
+  return { ...note, body }
+}
+
 function readLastNoteId() {
-  try { return localStorage.getItem(LAST_NOTE_KEY) } catch { return null }
+  try {
+    const id = localStorage.getItem(LAST_NOTE_KEY)
+    return UUID.test(id ?? '') ? id : null
+  } catch { return null }
+}
+
+function bootstrapUrl(activeId = readLastNoteId()) {
+  const query = new URLSearchParams({ include: 'active' })
+  if (activeId) query.set('activeId', activeId)
+  return `/api/notes?${query}`
 }
 
 function saveLastNoteId(id) {
@@ -63,21 +91,14 @@ export function useNotes() {
     setLoading(true)
     setError('')
     try {
-      const { notes: summaries } = await request('/api/notes', { signal: controller.signal })
+      const { notes: summaries, activeNote } = await request(bootstrapUrl(), { signal: controller.signal })
+      if (controller.signal.aborted) return false
       setNotes(summaries)
-      const lastId = readLastNoteId()
-      const selected = summaries.find(({ id }) => id === lastId) ?? summaries[0]
-      if (selected) {
-        const note = await request(`/api/notes/${selected.id}`, { signal: controller.signal })
-        if (controller.signal.aborted) return false
-        setActive(note)
-        savedRef.current = { id: note.id, payload: notePayload(note) }
-      } else {
-        setActive(null)
-        savedRef.current = null
-      }
+      const normalizedNote = normalizeInlineNote(activeNote)
+      setActive(normalizedNote)
+      savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
       loadedRef.current = true
-      setSaveStatus('saved')
+      setSaveStatus(normalizedNote && normalizedNote.body !== activeNote.body ? 'unsaved' : 'saved')
       return true
     } catch (cause) {
       if (cause.name !== 'AbortError') setError(cause.message)
@@ -219,9 +240,10 @@ export function useNotes() {
     setError('')
     try {
       const note = await request(`/api/notes/${id}`)
-      setActive(note)
+      const normalizedNote = normalizeInlineNote(note)
+      setActive(normalizedNote)
       savedRef.current = { id: note.id, payload: notePayload(note) }
-      setSaveStatus('saved')
+      setSaveStatus(normalizedNote.body !== note.body ? 'unsaved' : 'saved')
       setListOpen(false)
       return true
     } catch (cause) {
@@ -246,11 +268,13 @@ export function useNotes() {
         const next = remaining[0]
         if (next) {
           const note = await request(`/api/notes/${next.id}`)
-          setActive(note)
+          const normalizedNote = normalizeInlineNote(note)
+          setActive(normalizedNote)
           savedRef.current = { id: note.id, payload: notePayload(note) }
+          setSaveStatus(normalizedNote.body !== note.body ? 'unsaved' : 'saved')
         }
       }
-      setSaveStatus('saved')
+      if (!activeRef.current) setSaveStatus('saved')
       return true
     } catch (cause) {
       setError(cause.message)
@@ -264,19 +288,15 @@ export function useNotes() {
     setLoading(true)
     setError('')
     try {
-      const { notes: summaries } = await request('/api/notes')
-      setNotes(summaries)
       const current = activeRef.current
+      const { notes: summaries, activeNote } = await request(bootstrapUrl(current?.id ?? readLastNoteId()))
+      setNotes(summaries)
       const activeStillExists = current && summaries.some(({ id }) => id === current.id)
-      const selected = activeStillExists ? null : summaries[0]
-      if (current && !activeStillExists) {
-        setActive(null)
-        savedRef.current = null
-      }
-      if (selected) {
-        const note = await request(`/api/notes/${selected.id}`)
-        setActive(note)
-        savedRef.current = { id: note.id, payload: notePayload(note) }
+      if (!activeStillExists) {
+        const normalizedNote = normalizeInlineNote(activeNote)
+        setActive(normalizedNote)
+        savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
+        setSaveStatus(normalizedNote && normalizedNote.body !== activeNote.body ? 'unsaved' : 'saved')
       }
       loadedRef.current = true
       return true
@@ -288,19 +308,6 @@ export function useNotes() {
     }
   }, [setActive])
 
-  const toggleReference = useCallback((reference) => {
-    const current = activeRef.current
-    if (!current) return
-    const exists = current.references.some((item) => item.system === reference.system && item.partId === reference.partId)
-    if (!exists && current.references.length >= 20) {
-      setError('A note can have at most 20 referenced parts.')
-      return
-    }
-    edit({ references: exists
-      ? current.references.filter((item) => item.system !== reference.system || item.partId !== reference.partId)
-      : [...current.references, reference] })
-  }, [edit])
-
   const retry = useCallback(() => {
     setSaveStatus('unsaved')
     setError('')
@@ -309,7 +316,7 @@ export function useNotes() {
 
   return {
     notes, activeNote, loading, listOpen, saveStatus, error,
-    load, refresh, edit, flush, createNote, selectNote, deleteNote, toggleReference, retry,
+    load, refresh, edit, flush, createNote, selectNote, deleteNote, retry,
     setListOpen,
   }
 }

@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import { partById } from '../../src/utils/parts.js'
+import { parseNoteBody } from '../../src/utils/noteContent.js'
 
 const COOKIE_NAME = 'vs_notes_owner'
 const COOKIE_AGE = 60 * 60 * 24 * 365
@@ -86,10 +87,27 @@ function validatePayload(payload, partial = false) {
   } else if (!partial) title = 'Untitled note'
 
   let body
+  let inlineReferences = []
   if ('body' in payload) {
     if (typeof payload.body !== 'string') throw new NotesError('Note body must be text.', 400)
-    if (payload.body.length > MAX_NOTE_BODY) throw new NotesError(`Note body must be ${MAX_NOTE_BODY} characters or fewer.`, 413)
     body = payload.body
+    let segments
+    try { segments = parseNoteBody(body) } catch { throw new NotesError('Note contains an invalid anatomy reference.', 400) }
+    let visibleLength = 0
+    const unique = new Map()
+    for (const segment of segments) {
+      if (segment.type === 'text') {
+        visibleLength += segment.text.length
+        continue
+      }
+      const part = partById(segment.system, segment.partId)
+      if (!part) throw new NotesError('A referenced anatomy part does not exist.', 400)
+      visibleLength += part.label.length
+      unique.set(`${segment.system}:${segment.partId}`, { system: segment.system, partId: segment.partId })
+    }
+    if (visibleLength > MAX_NOTE_BODY) throw new NotesError(`Note body must be ${MAX_NOTE_BODY} characters or fewer.`, 413)
+    if (unique.size > MAX_REFERENCES) throw new NotesError(`A note can reference at most ${MAX_REFERENCES} unique parts.`, 413)
+    inlineReferences = [...unique.values()]
   } else if (!partial) body = ''
 
   let references
@@ -112,6 +130,14 @@ function validatePayload(payload, partial = false) {
     }
     references = [...unique.values()]
   } else if (!partial) references = []
+
+  if (inlineReferences.length && references !== undefined) {
+    const submitted = new Set(references.map(({ system, partId }) => `${system}:${partId}`))
+    if (submitted.size !== inlineReferences.length || inlineReferences.some(({ system, partId }) => !submitted.has(`${system}:${partId}`))) {
+      throw new NotesError('References must match the anatomy links in the note.', 400)
+    }
+  }
+  if (body !== undefined && (inlineReferences.length || references === undefined)) references = inlineReferences
 
   return { ...(title !== undefined && { title }), ...(body !== undefined && { body }), ...(references !== undefined && { references }) }
 }
@@ -142,6 +168,46 @@ function createRepository() {
   }
 
   return {
+    async bootstrap(ownerId, activeId) {
+      const [row] = await sql`
+        WITH summaries AS (
+          SELECT n.id::text AS id, n.title, n.updated_at AS "updatedAt",
+            count(r.part_id)::int AS "referenceCount"
+          FROM notes n
+          LEFT JOIN note_references r ON r.note_id = n.id
+          WHERE n.owner_id = ${ownerId}::uuid
+          GROUP BY n.id
+        ), selected_note AS (
+          SELECT n.id::text AS id, n.title, n.body,
+            n.created_at AS "createdAt", n.updated_at AS "updatedAt",
+            COALESCE(json_agg(json_build_object('system', r.system, 'partId', r.part_id))
+              FILTER (WHERE r.note_id IS NOT NULL), '[]'::json) AS refs
+          FROM notes n
+          LEFT JOIN note_references r ON r.note_id = n.id
+          WHERE n.id = COALESCE(
+            (SELECT preferred.id FROM notes preferred
+              WHERE preferred.owner_id = ${ownerId}::uuid AND preferred.id = ${activeId}::uuid),
+            (SELECT newest.id FROM notes newest
+              WHERE newest.owner_id = ${ownerId}::uuid
+              ORDER BY newest.updated_at DESC LIMIT 1)
+          )
+          AND n.owner_id = ${ownerId}::uuid
+          GROUP BY n.id
+        )
+        SELECT
+          COALESCE((SELECT json_agg(to_jsonb(summary) ORDER BY summary."updatedAt" DESC)
+            FROM summaries summary), '[]'::json) AS notes,
+          (SELECT json_build_object(
+            'id', id, 'title', title, 'body', body,
+            'createdAt', "createdAt", 'updatedAt', "updatedAt", 'references', refs
+          ) FROM selected_note) AS "activeNote"
+      `
+      const activeNote = row.activeNote
+      return {
+        notes: row.notes,
+        activeNote: activeNote ? { ...activeNote, references: enrichReferences(activeNote.references) } : null,
+      }
+    },
     async list(ownerId) {
       return sql`
         SELECT n.id::text AS id, n.title, n.updated_at AS "updatedAt",
@@ -220,6 +286,18 @@ export function createNotesHandlers({ repository, secret = process.env.NOTES_COO
   const getRepository = () => repository ?? createRepository()
 
   async function respond(request, run) {
+    const startedAt = performance.now()
+    let databaseMs = 0
+    const measureDatabase = async (operation) => {
+      const queryStartedAt = performance.now()
+      try { return await operation() } finally { databaseMs += performance.now() - queryStartedAt }
+    }
+    const withTiming = (response) => {
+      const timings = [`api;dur=${(performance.now() - startedAt).toFixed(1)}`]
+      if (databaseMs) timings.push(`db;dur=${databaseMs.toFixed(1)}`)
+      response.headers.set('Server-Timing', timings.join(', '))
+      return response
+    }
     const headers = { 'Cache-Control': 'no-store' }
     let setCookie = null
     try {
@@ -229,28 +307,39 @@ export function createNotesHandlers({ repository, secret = process.env.NOTES_COO
       }
       const owner = ownerFor(request, secret)
       setCookie = owner.setCookie
-      const result = await run(owner.id, getRepository)
+      const result = await run(owner.id, getRepository, measureDatabase)
       if (setCookie) headers['Set-Cookie'] = setCookie
       if (result instanceof Response) {
         for (const [name, value] of Object.entries(headers)) result.headers.set(name, value)
-        return result
+        return withTiming(result)
       }
       const { status = 200, value, responseHeaders = {} } = result
-      if (status === 204) return new Response(null, { status, headers: { ...headers, ...responseHeaders } })
-      return json(value, status, { ...headers, ...responseHeaders })
+      if (status === 204) return withTiming(new Response(null, { status, headers: { ...headers, ...responseHeaders } }))
+      return withTiming(json(value, status, { ...headers, ...responseHeaders }))
     } catch (error) {
       const status = error instanceof NotesError ? error.status : 503
       const message = error instanceof NotesError ? error.message : 'Notebook storage is temporarily unavailable.'
       if (!(error instanceof NotesError)) console.error('notes: storage request failed')
-      return json({ error: message }, status, setCookie ? { 'Set-Cookie': setCookie } : {})
+      return withTiming(json({ error: message }, status, setCookie ? { 'Set-Cookie': setCookie } : {}))
     }
   }
 
   return {
     collection(request) {
-      return respond(request, async (ownerId, getStore) => {
+      return respond(request, async (ownerId, getStore, measureDatabase) => {
         if (request.method === 'GET') {
           const store = getStore()
+          if (new URL(request.url).searchParams.get('include') === 'active') {
+            const activeId = new URL(request.url).searchParams.get('activeId') || null
+            if (activeId && !UUID.test(activeId)) throw new NotesError('Note ID is invalid.', 400)
+            if (store.bootstrap) {
+              return { value: await measureDatabase(() => store.bootstrap(ownerId, activeId)) }
+            }
+            const summaries = await measureDatabase(() => store.list(ownerId))
+            const selected = summaries.find(({ id }) => id === activeId) ?? summaries[0]
+            const activeNote = selected ? await measureDatabase(() => store.get(ownerId, selected.id)) : null
+            return { value: { notes: summaries, activeNote } }
+          }
           return { value: { notes: await store.list(ownerId) } }
         }
         if (request.method === 'POST') {
