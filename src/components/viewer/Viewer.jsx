@@ -30,10 +30,14 @@ export default function Viewer({
   isolatedRegion,
   onToggleIsolation,
   framedPart,
+  framedParts = null,
   resetToken,
   onReset,
   onSelectRegion,
   onSelectPart,
+  onLearnPick,
+  learnActive = false,
+  forceLabelsOff = false,
   showFascia,
   onToggleFascia,
   className = '',
@@ -55,6 +59,7 @@ export default function Viewer({
     spread.current = { value: 0, changing: false }
   }, [spreadKey])
   const [labels, setLabels] = useState(true)
+  const labelsVisible = labels && !forceLabelsOff
   const gesture = useRef({ pointers: new Set(), x: 0, y: 0, moved: false })
   const [command, setCommand] = useState(null)
   const [zoomLocked, setZoomLocked] = useState(false)
@@ -143,7 +148,8 @@ export default function Viewer({
             spread.current.changing = true
           }}
           onSpreadCommit={commitSpread}
-          labels={labels}
+          labels={labelsVisible}
+          labelsDisabled={forceLabelsOff}
           onToggleLabels={() => setLabels((value) => !value)}
           showFascia={showFascia}
           onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
@@ -193,6 +199,7 @@ export default function Viewer({
               framedRegion={framedRegion}
               isolatedRegion={isolatedRegion}
               framedPart={framedPart}
+              framedParts={framedParts}
               resetToken={resetToken}
               command={command}
               zoomLocked={zoomLocked}
@@ -200,11 +207,15 @@ export default function Viewer({
               spread={spread}
               fitRequest={fitRequest}
               showFascia={showFascia}
-              labels={labels}
+              labels={labelsVisible}
               labelLayer={labelLayer}
               onSelectPart={onSelectPart}
               onPick={(piece) => {
                 if (gesture.current.moved) return
+                if (learnActive) {
+                  if (piece.region === framedRegion) onLearnPick?.(piece)
+                  return
+                }
                 if (piece.region === framedRegion) onSelectPart(piece)
                 else onSelectRegion(piece.region)
               }}

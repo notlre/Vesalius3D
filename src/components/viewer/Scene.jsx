@@ -58,6 +58,7 @@ export default function Scene({
   framedRegion,
   isolatedRegion,
   framedPart,
+  framedParts,
   resetToken,
   command,
   zoomLocked,
@@ -110,6 +111,7 @@ export default function Scene({
         system={system}
         framedRegion={framedRegion}
         framedPart={framedPart}
+        framedParts={framedParts}
         resetToken={resetToken}
         command={command}
         zoomLocked={zoomLocked}
@@ -132,6 +134,7 @@ export default function Scene({
                 framedRegion={framedRegion}
                 isolatedRegion={isolatedRegion}
                 framedPart={framedPart}
+                framedParts={framedParts}
                 spread={spread}
                 showFascia={showFascia}
                 labels={labels}

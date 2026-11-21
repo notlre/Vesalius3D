@@ -1,0 +1,109 @@
+import { useCallback, useMemo, useState } from 'react'
+import { answerMatchesLearnPart, createLearnQuestions } from '../utils/learn'
+import { getModeBest, getRegionBest, loadLearnProgress, saveLearnBest } from '../utils/learnProgress'
+
+export function useLearn() {
+  const [progress, setProgress] = useState(loadLearnProgress)
+  const [session, setSession] = useState(null)
+  const [answer, setAnswer] = useState('')
+
+  const open = useCallback((system, region) => {
+    setAnswer('')
+    setSession({ system, region, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, feedback: null, persisted: true })
+  }, [])
+
+  const start = useCallback((mode, current = session) => {
+    if (!current) return
+    const questions = createLearnQuestions(current.system, current.region)
+    setAnswer('')
+    setSession({ ...current, phase: questions.length ? 'question' : 'empty', mode, questions, index: 0, correct: 0, feedback: null, persisted: true })
+  }, [session])
+
+  const submit = useCallback((correct) => {
+    setSession((current) => {
+      if (!current || current.phase !== 'question') return current
+      return {
+        ...current,
+        phase: 'feedback',
+        correct: current.correct + Number(correct),
+        feedback: { correct },
+      }
+    })
+  }, [])
+
+  const submitName = useCallback((value = answer) => {
+    if (!session || session.phase !== 'question' || session.mode !== 'nameIt') return
+    submit(answerMatchesLearnPart(session.questions[session.index], value))
+    setAnswer('')
+  }, [answer, session, submit])
+
+  const submitFind = useCallback((partId) => {
+    if (!session || session.phase !== 'question' || session.mode !== 'findIt') return
+    submit(session.questions[session.index].partIds.includes(partId))
+  }, [session, submit])
+
+  const advance = useCallback(() => {
+    if (!session || session.phase !== 'feedback') return
+    if (session.index + 1 < session.questions.length) {
+      setAnswer('')
+      setSession({ ...session, phase: 'question', index: session.index + 1, feedback: null })
+      return
+    }
+
+    const score = { correct: session.correct, total: session.questions.length }
+    const result = saveLearnBest(progress, session.system, session.region, session.mode, score)
+    setProgress(result.progress)
+    setSession({ ...session, phase: 'results', score, improved: result.improved, persisted: result.persisted })
+  }, [progress, session])
+
+  const changeMode = useCallback(() => {
+    if (!session) return
+    setAnswer('')
+    setSession({ ...session, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, feedback: null })
+  }, [session])
+
+  const retry = useCallback(() => {
+    if (!session) return
+    start(session.mode)
+  }, [session, start])
+
+  const close = useCallback(() => {
+    setSession(null)
+    setAnswer('')
+  }, [])
+
+  const currentQuestion = session?.questions[session.index] ?? null
+  const bestForMode = useCallback((system, region, mode, total) => (
+    getModeBest(progress, system, region, mode, total)
+  ), [progress])
+  const regionProgress = useCallback((system, region, total) => (
+    getRegionBest(progress, system, region, total)
+  ), [progress])
+  const activeModelPartIds = useMemo(() => {
+    if (!session || !currentQuestion) return null
+    if (session.mode === 'nameIt' && session.phase !== 'results') return currentQuestion.practiceIds
+    if (session.phase === 'feedback' || session.phase === 'results') return currentQuestion.partIds
+    return null
+  }, [currentQuestion, session])
+
+  return {
+    session,
+    progress,
+    answer,
+    setAnswer,
+    currentQuestion,
+    activeModelPartIds,
+    open,
+    start,
+    submitName,
+    submitFind,
+    advance,
+    changeMode,
+    retry,
+    close,
+    bestForMode,
+    regionProgress,
+    active: Boolean(session),
+    controlsLocked: Boolean(session),
+  }
+}
