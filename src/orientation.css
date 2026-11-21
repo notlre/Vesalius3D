@@ -27,11 +27,10 @@
   [data-viewer-page] { grid-template-columns: minmax(12rem, .7fr) minmax(0, 1.3fr); gap: 1rem; padding-block: 1rem; }
   .explore-heading, .explore-intro { grid-column: 1 / -1; }
   .explore-intro { max-width: none; }
-  .explore-system { grid-column: 1; grid-row: 3; }
   .explore-viewer { grid-column: 2; grid-row: 3 / span 2; height: max(16rem, calc(100dvh - 7rem)); }
   .explore-controls-and-panel { display: contents; }
-  .explore-controls { grid-column: 1; grid-row: 4; min-width: 0; }
-  .explore-controls > ul { flex-direction: column; overflow-x: visible; }
+  .explore-controls { grid-column: 1; grid-row: 3 / span 2; min-width: 0; overflow-y: auto; }
+  .explore-region-list { flex-direction: column; overflow-x: visible; }
   .explore-panel-dock { grid-column: 1 / -1; }
 }
 
@@ -48,7 +47,7 @@
   .explore-heading { flex-wrap: wrap; gap: .5rem; }
   .explore-heading > a:first-child { flex-basis: 100%; font-size: 1.25rem; }
   .explore-intro { font-size: .875rem; line-height: 1.4; }
-  .explore-controls > ul { flex-direction: column; overflow: visible; }
+  .explore-region-list { flex-direction: column; overflow: visible; }
   .viewer-panel-toggle { font-size: .8125rem; }
   .explore-region-button { gap: .5rem; padding-inline: .375rem .625rem; font-size: .8125rem; }
   .explore-region-button > span:last-child { white-space: normal; }

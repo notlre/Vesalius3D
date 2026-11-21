@@ -186,7 +186,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
         <div className="anatomy-panel-heading">
           <span className="viewer-section-label">Model information</span>
           <button type="button" className="viewer-panel-close" aria-label="Close information panel" title="Close panel" onClick={onClose}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
           </button>
         </div>
         {region ? <RegionBody
