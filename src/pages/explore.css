@@ -96,7 +96,7 @@
   font-size: 12px;
   font-weight: 550;
   text-align: left;
-  transition: color 170ms, border-color 170ms, background-color 170ms;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
 }
 
 .explore-region-button[aria-pressed="true"] {
@@ -150,9 +150,17 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .explore-region-button:hover { background: color-mix(in srgb, var(--ink) 6%, var(--bg)); color: var(--ink); }
+  .explore-region-button:hover {
+    border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
+    background: color-mix(in srgb, var(--acc) 8%, var(--bg));
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .explore-region-button[aria-pressed="true"]:hover { border-color: var(--acc); color: var(--acc); }
   .viewer-part-button:hover { background: color-mix(in srgb, var(--ink) 5%, var(--bg)); color: var(--ink); }
 }
+
+.explore-region-button:active { transform: translateY(0); }
 
 .explore-study-list {
   display: grid;
@@ -172,11 +180,30 @@
   color: var(--mut);
   font: 600 12px/1.2 var(--sans);
   text-align: left;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
 
 .explore-study-row:disabled { cursor: default; opacity: 1; }
 .explore-study-row[aria-expanded="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--acc); }
+.explore-study-row:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .explore-study-count { display: grid; min-width: 22px; height: 22px; margin-left: auto; place-items: center; border: 1px solid var(--line); border-radius: 999px; padding-inline: 5px; color: var(--ink); font-size: 10px; font-variant-numeric: tabular-nums; }
+
+@media (hover: hover) and (pointer: fine) {
+  .explore-study-row:hover {
+    border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
+    background: color-mix(in srgb, var(--acc) 8%, var(--bg));
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+  .explore-study-row[aria-expanded="true"]:hover { color: var(--acc); }
+}
+
+.explore-study-row:active:not(:disabled) { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-study-row,
+  .explore-region-button { transform: none !important; transition-duration: 0ms !important; }
+}
 
 .viewer-icon-button {
   display: grid;

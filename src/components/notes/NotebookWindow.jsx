@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { partById } from '../../utils/parts'
+import PenIcon from '../ui/PenIcon'
 import NoteBodyEditor from './NoteBodyEditor'
 import './notes.css'
 
 const GEOMETRY_KEY = 'vesalius-notes:geometry'
 const MARGIN = 12
-const MIN_WIDTH = 440
-const MIN_HEIGHT = 380
+const MIN_WIDTH = 320
+const MIN_HEIGHT = 300
 const DEFAULT_WIDTH = 620
 const DEFAULT_HEIGHT = 580
 
@@ -19,6 +20,17 @@ function fitGeometry(value) {
   const heightLimit = Math.max(180, window.innerHeight - MARGIN * 2)
   const width = clamp(value.width, Math.min(MIN_WIDTH, widthLimit), widthLimit)
   const height = clamp(value.height, Math.min(MIN_HEIGHT, heightLimit), heightLimit)
+  return {
+    x: clamp(value.x, MARGIN, Math.max(MARGIN, window.innerWidth - width - MARGIN)),
+    y: clamp(value.y, MARGIN, Math.max(MARGIN, window.innerHeight - height - MARGIN)),
+    width,
+    height,
+  }
+}
+
+function fitMinimizedGeometry(value) {
+  const width = Math.min(MIN_WIDTH, Math.max(220, window.innerWidth - MARGIN * 2))
+  const height = 72
   return {
     x: clamp(value.x, MARGIN, Math.max(MARGIN, window.innerWidth - width - MARGIN)),
     y: clamp(value.y, MARGIN, Math.max(MARGIN, window.innerHeight - height - MARGIN)),
@@ -41,18 +53,13 @@ function writeGeometry(value) {
 
 function icon(name) {
   const paths = {
-    notebook: <><path d="M6 3h9l3 3v15H6z" /><path d="M14 3v4h4M9 11h6m-6 4h6" /></>,
     list: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></>,
     add: <><path d="M12 5v14M5 12h14" /></>,
     save: <><path d="M5 3h12l4 4v14H3V3z" /><path d="M7 3v6h10V3M7 21v-7h10v7" /></>,
     minimize: <path d="M5 12h14" />,
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
-    chevron: <path d="m9 18 6-6-6-6" />,
     more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
     remove: <path d="M5 12h14" />,
-    resize: <path d="M8 21h13V8M21 8 8 21m6-13h7" />,
-    center: <><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" /><path d="M8 8h8v8H8z" /></>,
-    reset: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></>,
     clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   }
   return <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
@@ -63,13 +70,12 @@ function formatDate(value) {
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
 }
 
-function NoteList({ notes, activeNote, loading, error, onSelect, onCreate, onDelete, onClose, onRetry }) {
+function NoteList({ notes, activeNote, loading, error, onSelect, onCreate, onDelete, onRetry }) {
   const [deleting, setDeleting] = useState(null)
   return (
     <section className="notebook-note-list" aria-labelledby="notebook-list-title">
       <header className="notebook-note-list-header">
-        <div><p className="notebook-eyebrow">Study notes</p><h3 id="notebook-list-title">All notes</h3></div>
-        <button type="button" className="notebook-icon-button" aria-label="Close notes list" onClick={onClose}>{icon('close')}</button>
+        <h3 id="notebook-list-title">All notes</h3>
       </header>
       {error && <p className="notebook-inline-error" role="alert">{error} <button type="button" onClick={onRetry}>Retry</button></p>}
       <div className="notebook-note-list-scroll viewer-scrollbar">
@@ -77,8 +83,7 @@ function NoteList({ notes, activeNote, loading, error, onSelect, onCreate, onDel
           <article className="notebook-note-row" data-active={note.id === activeNote?.id} key={note.id}>
             {deleting === note.id ? (
               <div className="notebook-delete-confirm" role="group" aria-label={`Delete ${note.title}`}>
-                <span>Delete this note?</span>
-                <button type="button" disabled={loading} onClick={async () => { if (await onDelete(note.id)) setDeleting(null) }}>Delete note</button>
+                <button type="button" disabled={loading} onClick={async () => { if (await onDelete(note.id)) setDeleting(null) }}>Delete Note?</button>
                 <button type="button" onClick={() => setDeleting(null)}>Cancel</button>
               </div>
             ) : (
@@ -103,15 +108,20 @@ function NoteList({ notes, activeNote, loading, error, onSelect, onCreate, onDel
 export default function NotebookWindow({ open, onClose, triggerRef, notes, system, region, part, onFocusPart, otherDialogOpen = false, minimized, onMinimizedChange }) {
   const dialogRef = useRef(null)
   const surfaceRef = useRef(null)
-  const dragHandleRef = useRef(null)
-  const titleRef = useRef(null)
+  const menuButtonRef = useRef(null)
+  const menuRef = useRef(null)
   const closeRef = useRef(null)
   const pointerRef = useRef(null)
   const [desktop, setDesktop] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogId = useId()
   const geometryRef = useRef(null)
+  const minimizedRef = useRef(minimized)
   const returnFocusRef = useRef(true)
+
+  useEffect(() => {
+    minimizedRef.current = minimized
+  }, [minimized])
 
   useEffect(() => {
     const media = window.matchMedia('(min-width: 1100px) and (pointer: fine)')
@@ -126,9 +136,10 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     geometryRef.current = next
     const dialog = dialogRef.current
     if (dialog && desktop) {
-      dialog.style.width = `${next.width}px`
-      dialog.style.height = `${next.height}px`
-      dialog.style.transform = `translate3d(${next.x}px, ${next.y}px, 0)`
+      const visible = minimizedRef.current ? fitMinimizedGeometry(next) : next
+      dialog.style.width = visible.width + 'px'
+      dialog.style.height = visible.height + 'px'
+      dialog.style.transform = `translate3d(${visible.x}px, ${visible.y}px, 0)`
     }
     if (persist) writeGeometry(next)
     return next
@@ -204,16 +215,37 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     return () => window.removeEventListener('resize', onResize)
   }, [open, desktop, minimized, applyGeometry, initialGeometry])
 
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const onPointerDown = (event) => {
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      setMenuOpen(false)
+      menuButtonRef.current?.focus({ preventScroll: true })
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown, true)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown, true)
+    }
+  }, [menuOpen])
+
   const flushNotes = notes.flush
   const close = useCallback(async (restoreFocus = true) => {
     if (!await flushNotes()) return false
     returnFocusRef.current = restoreFocus
+    setMenuOpen(false)
     onClose()
     return true
   }, [flushNotes, onClose])
 
   const startPointer = (event, mode) => {
-    if (!desktop || event.button !== 0 || minimized) return
+    if (!desktop || event.button !== 0) return
     event.preventDefault()
     const current = geometryRef.current ?? initialGeometry()
     pointerRef.current = { mode, id: event.pointerId, x: event.clientX, y: event.clientY, geometry: current }
@@ -288,28 +320,23 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     }
   }
 
-  const center = () => {
-    const current = geometryRef.current ?? initialGeometry()
-    const viewer = document.querySelector('[data-viewer-page] .explore-viewer')?.getBoundingClientRect()
-    const origin = viewer && viewer.width > 0 ? viewer : { left: 0, top: 0, width: innerWidth, height: innerHeight }
-    applyGeometry({ ...current, x: origin.left + (origin.width - current.width) / 2, y: origin.top + (origin.height - current.height) / 2 })
-  }
-
-  const resetSize = () => {
-    const width = Math.min(DEFAULT_WIDTH, window.innerWidth - MARGIN * 2)
-    const height = Math.min(DEFAULT_HEIGHT, window.innerHeight - MARGIN * 2)
-    const current = geometryRef.current ?? initialGeometry()
-    applyGeometry({ ...current, width, height })
-  }
-
   const setMinimizedState = (value) => {
     onMinimizedChange(value)
+    minimizedRef.current = value
     const dialog = dialogRef.current
     const current = geometryRef.current
     if (dialog && desktop && current) {
-      dialog.style.transition = 'height 200ms cubic-bezier(.22,1,.36,1)'
-      dialog.style.height = `${value ? 72 : current.height}px`
-      window.setTimeout(() => { if (dialog) dialog.style.transition = '' }, 210)
+      const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0ms' : '200ms'
+      dialog.style.transition = 'width ' + duration + ' cubic-bezier(.22,1,.36,1), height ' + duration + ' cubic-bezier(.22,1,.36,1)'
+      if (value) {
+        const compact = fitMinimizedGeometry(current)
+        dialog.style.width = compact.width + 'px'
+        dialog.style.height = compact.height + 'px'
+        dialog.style.transform = `translate3d(${compact.x}px, ${compact.y}px, 0)`
+      } else {
+        applyGeometry(current)
+      }
+      window.setTimeout(() => { if (dialog) dialog.style.transition = '' }, duration === '0ms' ? 0 : 210)
     }
   }
 
@@ -338,28 +365,31 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     >
       <section ref={surfaceRef} className="notebook-surface" data-minimized={minimized}>
         <header className="notebook-header">
-          <div ref={dragHandleRef} className="notebook-heading-drag" role={desktop ? 'group' : undefined} tabIndex={desktop ? 0 : undefined}
-            aria-label={desktop ? 'Move notebook. Use arrow keys to move; hold Shift for smaller steps.' : undefined}
+          {desktop && <button type="button" className="notebook-drag-handle" aria-label="Move notebook. Use arrow keys to move; hold Shift for smaller steps."
             onPointerDown={(event) => startPointer(event, 'move')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'move')}>
-            <span className="notebook-mark">{icon('notebook')}</span>
-            <span className="notebook-heading-copy"><span className="notebook-eyebrow">Study notes</span><h2 id={titleId}>My notes</h2></span>
+            <span className="notebook-drag-line" aria-hidden="true" />
+          </button>}
+          <div className="notebook-header-brand">
+            <span className="notebook-header-pen"><PenIcon size={24} /></span>
+            <h2 id={titleId} className="notebook-study-title">Study notes</h2>
           </div>
           <div className="notebook-header-actions">
-            <button type="button" className="notebook-icon-button" aria-label="All notes" aria-expanded={notes.listOpen} aria-controls={`${dialogId}-list`} onClick={() => notes.setListOpen(!notes.listOpen)}>{icon('list')}</button>
-            <button type="button" className="notebook-icon-button" aria-label="New note" title="New note" disabled={notes.loading} onClick={() => void notes.createNote()}>{icon('add')}</button>
-            <span className={`notebook-save-status notebook-save-status--${notes.saveStatus}`} role="status">{saveLabel}</span>
+            <button type="button" className="notebook-icon-button notebook-optional-action" aria-label="All notes" aria-expanded={notes.listOpen} aria-controls={dialogId + '-list'} onClick={() => notes.setListOpen(!notes.listOpen)}>{icon('list')}</button>
+            <button type="button" className="notebook-icon-button notebook-optional-action" aria-label="New note" title="New note" disabled={notes.loading} onClick={() => void notes.createNote()}>{icon('add')}</button>
+            <span className={'notebook-save-status notebook-optional-action notebook-save-status--' + notes.saveStatus} role="status">{saveLabel}</span>
             {notes.saveStatus === 'error'
-              ? <button type="button" className="notebook-icon-button" aria-label="Retry saving note" title="Retry save" onClick={() => void notes.retry()}>{icon('save')}</button>
-              : <button type="button" className="notebook-icon-button" aria-label="Save note now" title="Save now" disabled={!notes.activeNote || notes.saveStatus === 'saved' || notes.saveStatus === 'saving'} onClick={() => void notes.flush()}>{icon('save')}</button>}
-            {desktop && <details className="notebook-window-menu" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
-              <summary aria-label="Notebook window options" title="Window options">{icon('more')}</summary>
-              <div className="notebook-window-menu-content">
-                <button type="button" onClick={() => { center(); setMenuOpen(false) }}>{icon('center')}Center window</button>
-                <button type="button" onClick={() => { resetSize(); setMenuOpen(false) }}>{icon('reset')}Reset size</button>
+              ? <button type="button" className="notebook-icon-button notebook-optional-action" aria-label="Retry saving note" title="Retry save" onClick={() => void notes.retry()}>{icon('save')}</button>
+              : <button type="button" className="notebook-icon-button notebook-optional-action" aria-label="Save note now" title="Save now" disabled={!notes.activeNote || notes.saveStatus === 'saved' || notes.saveStatus === 'saving'} onClick={() => void notes.flush()}>{icon('save')}</button>}
+            <details ref={menuRef} className="notebook-window-menu" open={menuOpen} onToggle={(event) => setMenuOpen(event.currentTarget.open)}>
+              <summary ref={menuButtonRef} aria-label="More notebook actions" title="More actions">{icon('more')}</summary>
+              <div className="notebook-window-menu-content" aria-label="Notebook actions">
+                <button type="button" onClick={() => { notes.setListOpen(!notes.listOpen); setMenuOpen(false) }}>{icon('list')}{notes.listOpen ? 'Back to note' : 'All notes'}</button>
+                <button type="button" disabled={notes.loading} onClick={() => { setMenuOpen(false); void notes.createNote() }}>{icon('add')}New note</button>
+                <button type="button" disabled={!notes.activeNote || notes.saveStatus === 'saved' || notes.saveStatus === 'saving'} onClick={() => { setMenuOpen(false); void (notes.saveStatus === 'error' ? notes.retry() : notes.flush()) }}>{icon('save')}{notes.saveStatus === 'error' ? 'Retry save' : 'Save now'}</button>
               </div>
-            </details>}
+            </details>
             {desktop && <button type="button" className="notebook-icon-button" aria-label={minimized ? 'Restore notebook' : 'Minimize notebook'} title={minimized ? 'Restore' : 'Minimize'} onClick={() => setMinimizedState(!minimized)}>{icon('minimize')}</button>}
-            <button ref={closeRef} type="button" className="notebook-icon-button" aria-label="Close My notes" title="Close" onClick={() => void close(true)}>{icon('close')}</button>
+            <button ref={closeRef} type="button" className="notebook-icon-button notebook-close-button" aria-label="Close notebook" title="Close" onClick={() => void close(true)}>{icon('close')}</button>
           </div>
         </header>
 
@@ -370,9 +400,9 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
           {notes.loading && !notes.activeNote ? <div className="notebook-empty" role="status">Loading your notes…</div>
             : notes.activeNote ? <>
               <label className="sr-only" htmlFor={`${dialogId}-note-title`}>Note title</label>
-              <input ref={titleRef} id={`${dialogId}-note-title`} className="notebook-title-input" value={notes.activeNote.title} maxLength={120} onChange={(event) => notes.edit({ title: event.target.value })} />
+              <input id={dialogId + '-note-title'} className="notebook-title-input" value={notes.activeNote.title === 'Untitled note' ? '' : notes.activeNote.title} placeholder="Untitled note" maxLength={120} onChange={(event) => notes.edit({ title: event.target.value })} />
               <NoteBodyEditor
-                id={`${dialogId}-note-body`}
+                id={dialogId + '-note-body'}
                 body={notes.activeNote.body}
                 currentSystem={system}
                 currentRegion={region}
@@ -382,16 +412,16 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
                 onFocusPart={focusPart}
               />
             </> : <div className="notebook-empty">
-              <span className="notebook-empty-mark">{icon('notebook')}</span>
+              <span className="notebook-empty-mark"><PenIcon size={28} /></span>
               <h3>{notes.error ? 'Notes are unavailable' : 'Start your first note'}</h3>
               <p>{notes.error ? 'Check your connection and retry. Your notes stay private to this browser.' : 'Capture anatomy details, then type @ to link a structure you are studying.'}</p>
               {notes.error ? <button type="button" className="notebook-primary-action" onClick={() => void notes.refresh()}>Retry</button> : <button type="button" className="notebook-primary-action" onClick={() => void notes.createNote()}>{icon('add')}Create note</button>}
             </div>}
         </div>
 
-        {notes.listOpen && <div id={`${dialogId}-list`} className="notebook-overlay-panel"><NoteList notes={notes.notes} activeNote={notes.activeNote} loading={notes.loading} error={notes.error} onSelect={notes.selectNote} onCreate={notes.createNote} onDelete={notes.deleteNote} onClose={() => notes.setListOpen(false)} onRetry={notes.refresh} /></div>}
+        {notes.listOpen && <div id={dialogId + '-list'} className="notebook-overlay-panel"><NoteList notes={notes.notes} activeNote={notes.activeNote} loading={notes.loading} error={notes.error} onSelect={notes.selectNote} onCreate={notes.createNote} onDelete={notes.deleteNote} onRetry={notes.refresh} /></div>}
 
-        {desktop && !minimized && <button type="button" className="notebook-resize-handle" aria-label="Resize notebook. Use arrow keys to resize; hold Shift for smaller steps." title="Resize notebook" onPointerDown={(event) => startPointer(event, 'resize')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'resize')}>{icon('resize')}</button>}
+        {desktop && !minimized && <button type="button" className="notebook-resize-handle" aria-label="Resize notebook. Use arrow keys to resize; hold Shift for smaller steps." title="Resize notebook" onPointerDown={(event) => startPointer(event, 'resize')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'resize')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 20H20V10Z" /></svg></button>}
       </section>
     </dialog>
   )

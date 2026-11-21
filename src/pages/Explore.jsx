@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
 import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
+import PenIcon from '../components/ui/PenIcon'
 import RegionList from '../components/explore/RegionList'
 import Wordmark from '../components/ui/Wordmark'
 import LoadingScreen from '../components/viewer/LoadingScreen'
@@ -143,19 +144,15 @@ export default function Explore() {
               <button type="button" className="explore-study-row" disabled>
                 <span className="explore-card-icon">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="8" />
-                    <circle cx="12" cy="12" r="3" />
-                    <path d="M12 4V2m8 10h2m-10 8v2M4 12H2" />
-                  </svg>
-                </span>
-                <span>Test</span>
-              </button>
-              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
-                <span className="explore-card-icon">
-                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M6 3h9l3 3v15H6z" />
                     <path d="M14 3v4h4M9 11h6m-6 4h6" />
                   </svg>
+                </span>
+                <span>Learn</span>
+              </button>
+              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
+                <span className="explore-card-icon">
+                  <PenIcon size={20} />
                 </span>
                   <span>My notes</span>
                   {notes.notes.length > 0 && <span className="explore-study-count" aria-label={`${notes.notes.length} saved notes`}>{notes.notes.length}</span>}
