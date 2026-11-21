@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { partById, partsOf } from '../../utils/parts'
-import { searchParts } from '../../utils/searchParts'
+import { partById } from '../../utils/parts'
+import NoteBodyEditor from './NoteBodyEditor'
 import './notes.css'
 
 const GEOMETRY_KEY = 'vesalius-notes:geometry'
@@ -49,8 +49,6 @@ function icon(name) {
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
     chevron: <path d="m9 18 6-6-6-6" />,
     more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
-    focus: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3" /></>,
     remove: <path d="M5 12h14" />,
     resize: <path d="M8 21h13V8M21 8 8 21m6-13h7" />,
     center: <><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3" /><path d="M8 8h8v8H8z" /></>,
@@ -63,63 +61,6 @@ function icon(name) {
 function formatDate(value) {
   if (!value) return ''
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(value))
-}
-
-function ReferencePicker({ currentSystem, currentRegion, currentPart, references, onAdd, onClose }) {
-  const [system, setSystem] = useState(currentSystem)
-  const [region, setRegion] = useState(currentRegion ?? 'head-and-neck')
-  const [query, setQuery] = useState('')
-  const searchId = useId()
-  const selectedKey = (part) => `${system}:${part.id}`
-  const list = searchParts(partsOf(system, region, false), query)
-  const quickPart = currentPart && partById(currentSystem, currentPart.id)
-  const alreadyAdded = (partSystem, partId) => references.some((item) => item.system === partSystem && item.partId === partId)
-
-  const addPart = (partSystem, part) => {
-    onAdd({ system: partSystem, partId: part.id, regionId: part.region, label: part.label })
-  }
-
-  return (
-    <section className="notebook-picker" aria-labelledby="notebook-picker-title">
-      <header className="notebook-picker-header">
-        <div>
-          <p className="notebook-eyebrow">Anatomy links</p>
-          <h3 id="notebook-picker-title">Reference a part</h3>
-        </div>
-        <button type="button" className="notebook-icon-button" aria-label="Close part picker" onClick={onClose}>{icon('close')}</button>
-      </header>
-      {quickPart && (
-        <button type="button" className="notebook-quick-reference" disabled={alreadyAdded(currentSystem, quickPart.id)} onClick={() => addPart(currentSystem, quickPart)}>
-          {icon('focus')}<span>Add current part: {quickPart.label}</span>{alreadyAdded(currentSystem, quickPart.id) ? 'Added' : icon('add')}
-        </button>
-      )}
-      <div className="notebook-picker-filters">
-        <div className="notebook-system-tabs" aria-label="Anatomy system">
-          {['skeletal', 'muscular'].map((item) => <button key={item} type="button" aria-pressed={system === item} onClick={() => { setSystem(item); setRegion(item === currentSystem ? currentRegion ?? 'head-and-neck' : 'head-and-neck') }}>{item}</button>)}
-        </div>
-        <label className="sr-only" htmlFor={`${searchId}-region`}>Body region</label>
-        <select id={`${searchId}-region`} value={region} onChange={(event) => setRegion(event.target.value)}>
-          <option value="head-and-neck">Head &amp; Neck</option>
-          <option value="chest-and-upper-back">Chest &amp; Upper Back</option>
-          <option value="abdomen-and-lower-back">Abdomen &amp; Lower Back</option>
-          <option value="arm-and-hand">Arm &amp; Hand</option>
-          <option value="leg-and-foot">Leg &amp; Foot</option>
-        </select>
-      </div>
-      <label className="notebook-search">
-        {icon('search')}
-        <span className="sr-only">Search parts</span>
-        <input id={searchId} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search parts" />
-      </label>
-      <ul className="notebook-part-results viewer-scrollbar" aria-label="Matching anatomy parts">
-        {list.map((part) => {
-          const added = alreadyAdded(system, part.id)
-          return <li key={selectedKey(part)}><button type="button" disabled={added} onClick={() => addPart(system, part)}><span>{part.label}</span><span>{added ? 'Added' : icon('add')}</span></button></li>
-        })}
-        {!list.length && <li className="notebook-no-results">No parts match “{query.trim()}”.</li>}
-      </ul>
-    </section>
-  )
 }
 
 function NoteList({ notes, activeNote, loading, error, onSelect, onCreate, onDelete, onClose, onRetry }) {
@@ -167,7 +108,6 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   const closeRef = useRef(null)
   const pointerRef = useRef(null)
   const [desktop, setDesktop] = useState(false)
-  const [pickerOpen, setPickerOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogId = useId()
   const geometryRef = useRef(null)
@@ -405,8 +345,8 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
             <span className="notebook-heading-copy"><span className="notebook-eyebrow">Study notes</span><h2 id={titleId}>My notes</h2></span>
           </div>
           <div className="notebook-header-actions">
-            <button type="button" className="notebook-icon-button" aria-label="All notes" aria-expanded={notes.listOpen} aria-controls={`${dialogId}-list`} onClick={() => { setPickerOpen(false); notes.setListOpen(!notes.listOpen) }}>{icon('list')}</button>
-            <button type="button" className="notebook-icon-button" aria-label="New note" title="New note" disabled={notes.loading} onClick={() => { setPickerOpen(false); void notes.createNote() }}>{icon('add')}</button>
+            <button type="button" className="notebook-icon-button" aria-label="All notes" aria-expanded={notes.listOpen} aria-controls={`${dialogId}-list`} onClick={() => notes.setListOpen(!notes.listOpen)}>{icon('list')}</button>
+            <button type="button" className="notebook-icon-button" aria-label="New note" title="New note" disabled={notes.loading} onClick={() => void notes.createNote()}>{icon('add')}</button>
             <span className={`notebook-save-status notebook-save-status--${notes.saveStatus}`} role="status">{saveLabel}</span>
             {notes.saveStatus === 'error'
               ? <button type="button" className="notebook-icon-button" aria-label="Retry saving note" title="Retry save" onClick={() => void notes.retry()}>{icon('save')}</button>
@@ -426,33 +366,30 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
         {notes.error && notes.saveStatus !== 'error' && <p className="notebook-inline-error" role="alert">{notes.error}</p>}
         {notes.error && notes.saveStatus === 'error' && <p className="notebook-inline-error" role="alert">{notes.error} <button type="button" onClick={() => void notes.retry()}>Retry</button></p>}
 
-        <div className="notebook-content" inert={minimized || notes.listOpen || pickerOpen}>
+        <div className="notebook-content" inert={minimized || notes.listOpen}>
           {notes.loading && !notes.activeNote ? <div className="notebook-empty" role="status">Loading your notes…</div>
             : notes.activeNote ? <>
               <label className="sr-only" htmlFor={`${dialogId}-note-title`}>Note title</label>
               <input ref={titleRef} id={`${dialogId}-note-title`} className="notebook-title-input" value={notes.activeNote.title} maxLength={120} onChange={(event) => notes.edit({ title: event.target.value })} />
-              <label className="sr-only" htmlFor={`${dialogId}-note-body`}>Note body</label>
-              <textarea id={`${dialogId}-note-body`} className="notebook-body-input viewer-scrollbar" value={notes.activeNote.body} maxLength={20000} onChange={(event) => notes.edit({ body: event.target.value })} placeholder="Write what you want to remember…" />
-              <section className="notebook-references" aria-labelledby={`${dialogId}-references-title`}>
-                <div className="notebook-references-heading"><h3 id={`${dialogId}-references-title`}>Referenced parts</h3><button type="button" className="notebook-reference-add" disabled={notes.activeNote.references.length >= 20} onClick={() => { notes.setListOpen(false); setPickerOpen(true) }}>{icon('add')}Reference part</button></div>
-                <div className="notebook-reference-chips">
-                  {notes.activeNote.references.map((reference) => <span className="notebook-reference-chip" key={`${reference.system}:${reference.partId}`}>
-                    <button type="button" className="notebook-reference-focus" onClick={() => void focusPart(reference)}>{reference.label}</button>
-                    <button type="button" className="notebook-reference-remove" aria-label={`Remove ${reference.label}`} onClick={() => notes.toggleReference(reference)}>{icon('close')}</button>
-                  </span>)}
-                  {!notes.activeNote.references.length && <p className="notebook-no-references">Link anatomy parts to keep these notes close to what you are studying.</p>}
-                </div>
-              </section>
+              <NoteBodyEditor
+                id={`${dialogId}-note-body`}
+                body={notes.activeNote.body}
+                currentSystem={system}
+                currentRegion={region}
+                currentPart={part}
+                disabled={notes.loading || minimized || notes.listOpen}
+                onChange={notes.edit}
+                onFocusPart={focusPart}
+              />
             </> : <div className="notebook-empty">
               <span className="notebook-empty-mark">{icon('notebook')}</span>
               <h3>{notes.error ? 'Notes are unavailable' : 'Start your first note'}</h3>
-              <p>{notes.error ? 'Check your connection and retry. Your notes stay private to this browser.' : 'Capture anatomy details, then link the structures you are studying.'}</p>
+              <p>{notes.error ? 'Check your connection and retry. Your notes stay private to this browser.' : 'Capture anatomy details, then type @ to link a structure you are studying.'}</p>
               {notes.error ? <button type="button" className="notebook-primary-action" onClick={() => void notes.refresh()}>Retry</button> : <button type="button" className="notebook-primary-action" onClick={() => void notes.createNote()}>{icon('add')}Create note</button>}
             </div>}
         </div>
 
         {notes.listOpen && <div id={`${dialogId}-list`} className="notebook-overlay-panel"><NoteList notes={notes.notes} activeNote={notes.activeNote} loading={notes.loading} error={notes.error} onSelect={notes.selectNote} onCreate={notes.createNote} onDelete={notes.deleteNote} onClose={() => notes.setListOpen(false)} onRetry={notes.refresh} /></div>}
-        {pickerOpen && notes.activeNote && <div className="notebook-overlay-panel"><ReferencePicker currentSystem={system} currentRegion={region} currentPart={part} references={notes.activeNote.references} onAdd={(reference) => notes.toggleReference(reference)} onClose={() => setPickerOpen(false)} /></div>}
 
         {desktop && !minimized && <button type="button" className="notebook-resize-handle" aria-label="Resize notebook. Use arrow keys to resize; hold Shift for smaller steps." title="Resize notebook" onPointerDown={(event) => startPointer(event, 'resize')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'resize')}>{icon('resize')}</button>}
       </section>

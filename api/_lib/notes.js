@@ -1,6 +1,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import { partById } from '../../src/utils/parts.js'
+import { parseNoteBody } from '../../src/utils/noteContent.js'
 
 const COOKIE_NAME = 'vs_notes_owner'
 const COOKIE_AGE = 60 * 60 * 24 * 365
@@ -86,10 +87,27 @@ function validatePayload(payload, partial = false) {
   } else if (!partial) title = 'Untitled note'
 
   let body
+  let inlineReferences = []
   if ('body' in payload) {
     if (typeof payload.body !== 'string') throw new NotesError('Note body must be text.', 400)
-    if (payload.body.length > MAX_NOTE_BODY) throw new NotesError(`Note body must be ${MAX_NOTE_BODY} characters or fewer.`, 413)
     body = payload.body
+    let segments
+    try { segments = parseNoteBody(body) } catch { throw new NotesError('Note contains an invalid anatomy reference.', 400) }
+    let visibleLength = 0
+    const unique = new Map()
+    for (const segment of segments) {
+      if (segment.type === 'text') {
+        visibleLength += segment.text.length
+        continue
+      }
+      const part = partById(segment.system, segment.partId)
+      if (!part) throw new NotesError('A referenced anatomy part does not exist.', 400)
+      visibleLength += part.label.length
+      unique.set(`${segment.system}:${segment.partId}`, { system: segment.system, partId: segment.partId })
+    }
+    if (visibleLength > MAX_NOTE_BODY) throw new NotesError(`Note body must be ${MAX_NOTE_BODY} characters or fewer.`, 413)
+    if (unique.size > MAX_REFERENCES) throw new NotesError(`A note can reference at most ${MAX_REFERENCES} unique parts.`, 413)
+    inlineReferences = [...unique.values()]
   } else if (!partial) body = ''
 
   let references
@@ -112,6 +130,14 @@ function validatePayload(payload, partial = false) {
     }
     references = [...unique.values()]
   } else if (!partial) references = []
+
+  if (inlineReferences.length && references !== undefined) {
+    const submitted = new Set(references.map(({ system, partId }) => `${system}:${partId}`))
+    if (submitted.size !== inlineReferences.length || inlineReferences.some(({ system, partId }) => !submitted.has(`${system}:${partId}`))) {
+      throw new NotesError('References must match the anatomy links in the note.', 400)
+    }
+  }
+  if (body !== undefined && (inlineReferences.length || references === undefined)) references = inlineReferences
 
   return { ...(title !== undefined && { title }), ...(body !== undefined && { body }), ...(references !== undefined && { references }) }
 }
