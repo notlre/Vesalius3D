@@ -174,10 +174,18 @@ function RegionBody({ system, region, part, showFascia, onSelectPart }) {
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose }) {
-  const [chatOpen, setChatOpen] = useState(false)
+export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat }) {
+  const [localChatOpen, setLocalChatOpen] = useState(false)
+  const chatOpen = controlledChatOpen ?? localChatOpen
   const chatTrigger = useRef(null)
-  const closeChat = useCallback(() => setChatOpen(false), [])
+  const closeChat = useCallback(() => {
+    if (onCloseChat) onCloseChat()
+    else setLocalChatOpen(false)
+  }, [onCloseChat])
+  const requestChatOpen = () => {
+    if (onOpenChat) void onOpenChat()
+    else setLocalChatOpen(true)
+  }
   const contextLabel = part?.label ?? regionData.regions.find((item) => item.id === region)?.[system].label ?? 'Whole body'
 
   return (
@@ -209,7 +217,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           </section>
         )}
         {chat && (
-          <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={() => setChatOpen(true)}>
+          <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={requestChatOpen}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
               <path d="M7 10h8M7 14h5" />

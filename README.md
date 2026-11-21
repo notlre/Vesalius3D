@@ -43,6 +43,7 @@ Vesalius3D is an interactive anatomy site for students, covering the **skeletal*
 | **Landing page** | Scroll-reveal sections and region cards built from static figure cutouts |
 | **3D viewer** | Live skeletal and muscular models with react-three-fiber and drei |
 | **Region camera** | Pick a region and the camera moves to it |
+| **Study notebook** | Create and autosave anatomy notes, link parts, and move or resize the desktop notebook |
 | **Ask Vesalius** | AI chat grounded in the site's own definitions, with citations |
 | **Responsive** | Phone, tablet and desktop layouts |
 | **Design-led** | The Figma mockup is the source of truth for look and layout |
@@ -163,6 +164,30 @@ Re-run `build:kb` after content edits and commit the finished `kb.json`. A parti
 - Prompt rules reduce unsupported answers but cannot guarantee accuracy or block every prompt injection.
 
 </details>
+
+## Study Notebook
+
+The Explore page includes a multi-note notebook. Notes autosave to Neon PostgreSQL and can link anatomy parts from either system. Desktop users can move and resize the notebook; phones and compact tablets get a full-screen editor. Notes belong to the current browser and do not sync across devices.
+
+### Database setup
+
+1. Create a Neon PostgreSQL database.
+2. Run [`db/migrations/001_create_notes.sql`](db/migrations/001_create_notes.sql) once in the Neon SQL Editor.
+3. Copy `.env.example` to `.env.local`, then set `DATABASE_URL` to the Neon connection string.
+4. Set `NOTES_COOKIE_SECRET` to a random secret with at least 32 characters.
+5. Add both values to the Vercel Development, Preview, and Production environments.
+
+Run the app and API locally with `npx vercel dev`. Vercel Functions use the same-origin cookie to identify the browser; the browser cannot read the cookie or any database credentials.
+
+| Method | Endpoint | Success status |
+|---|---|---:|
+| `GET` | `/api/notes` | `200` |
+| `POST` | `/api/notes` | `201` |
+| `GET` | `/api/notes/:id` | `200` |
+| `PATCH` | `/api/notes/:id` | `200` |
+| `DELETE` | `/api/notes/:id` | `204` |
+
+Invalid input returns `400` or `413`, missing notes return `404`, unsupported methods return `405`, cross-origin writes return `403`, and unavailable storage returns `503`.
 
 ## Project Structure
 

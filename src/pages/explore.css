@@ -175,6 +175,8 @@
 }
 
 .explore-study-row:disabled { cursor: default; opacity: 1; }
+.explore-study-row[aria-expanded="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--acc); }
+.explore-study-count { display: grid; min-width: 22px; height: 22px; margin-left: auto; place-items: center; border: 1px solid var(--line); border-radius: 999px; padding-inline: 5px; color: var(--ink); font-size: 10px; font-variant-numeric: tabular-nums; }
 
 .viewer-icon-button {
   display: grid;

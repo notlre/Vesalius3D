@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
 import { useChat } from '../hooks/useChat'
@@ -7,6 +7,8 @@ import RegionList from '../components/explore/RegionList'
 import Wordmark from '../components/ui/Wordmark'
 import LoadingScreen from '../components/viewer/LoadingScreen'
 import Rings from '../components/viewer/Rings'
+import NotebookWindow from '../components/notes/NotebookWindow'
+import { useNotes } from '../hooks/useNotes'
 import './explore.css'
 
 const Viewer = lazy(() => import('../components/viewer/Viewer'))
@@ -34,18 +36,41 @@ export default function Explore() {
   // control users have to learn.
   const highlightColor = system === 'muscular' ? '#ffca67' : '#7c3aed'
   const panelTrigger = useRef(null)
+  const notesTrigger = useRef(null)
+  const [notebookOpen, setNotebookOpen] = useState(false)
+  const [notebookMinimized, setNotebookMinimized] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
+  const notes = useNotes()
   const closePanel = () => {
     togglePanel()
     requestAnimationFrame(() => panelTrigger.current?.focus())
+  }
+  const openChat = async () => {
+    if (notebookOpen) {
+      if (!await notes.flush()) return false
+      setNotebookOpen(false)
+    }
+    setChatOpen(true)
+    return true
+  }
+  const closeChat = () => setChatOpen(false)
+  const openNotebook = async () => {
+    if (notebookOpen) {
+      if (await notes.flush()) setNotebookOpen(false)
+      return
+    }
+    setChatOpen(false)
+    setNotebookMinimized(false)
+    setNotebookOpen(true)
   }
   const chat = useChat({ system, region: framedRegion, partId: part?.id ?? null }, focusAnatomy)
 
   // Esc returns the camera to the whole body
   useEffect(() => {
-    const onKeyDown = (e) => e.key === 'Escape' && resetView()
+    const onKeyDown = (e) => e.key === 'Escape' && !notebookOpen && !chatOpen && resetView()
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [resetView])
+  }, [resetView, notebookOpen, chatOpen])
 
   const viewerLayout = 'explore-viewer h-[clamp(20rem,60vh,32rem)] app:col-span-2 viewer:col-span-2 viewer:col-start-2 viewer:row-span-3 viewer:row-start-1 viewer:h-auto viewer:min-h-0'
 
@@ -125,14 +150,15 @@ export default function Explore() {
                 </span>
                 <span>Test</span>
               </button>
-              <button type="button" className="explore-study-row" disabled>
+              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
                 <span className="explore-card-icon">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M6 3h9l3 3v15H6z" />
                     <path d="M14 3v4h4M9 11h6m-6 4h6" />
                   </svg>
                 </span>
-                <span>My notes</span>
+                  <span>My notes</span>
+                  {notes.notes.length > 0 && <span className="explore-study-count" aria-label={`${notes.notes.length} saved notes`}>{notes.notes.length}</span>}
               </button>
             </div>
           </section>
@@ -156,13 +182,27 @@ export default function Explore() {
           <div className="min-h-0 overflow-hidden">
             <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} onClose={closePanel} />
+                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} />
                 </Suspense>
             </div>
           </div>
         </div>
         </div>
       </div>
+
+      <NotebookWindow
+        open={notebookOpen}
+        onClose={() => setNotebookOpen(false)}
+        triggerRef={notesTrigger}
+        notes={notes}
+        system={system}
+        region={framedRegion}
+        part={part}
+        onFocusPart={focusAnatomy}
+        otherDialogOpen={chatOpen}
+        minimized={notebookMinimized}
+        onMinimizedChange={setNotebookMinimized}
+      />
     </main>
   )
 }
