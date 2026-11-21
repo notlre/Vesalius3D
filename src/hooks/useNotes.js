@@ -2,8 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 const DEBOUNCE_MS = 800
 const LAST_NOTE_KEY = 'vesalius-notes:last-note'
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 async function request(path, options = {}) {
+  const startedAt = performance.now()
+  const method = options.method ?? 'GET'
   const response = await fetch(path, {
     ...options,
     headers: options.body ? { 'Content-Type': 'application/json', ...options.headers } : options.headers,
@@ -11,6 +14,10 @@ async function request(path, options = {}) {
   })
   if (response.status === 204) return null
   const value = await response.json().catch(() => ({}))
+  if (import.meta.env.DEV) {
+    const operation = path.includes('include=active') ? 'bootstrap' : method.toLowerCase()
+    console.debug(`[notes:${operation}] ${response.status} · ${(performance.now() - startedAt).toFixed(0)} ms client · ${response.headers.get('server-timing') ?? 'no server timing'}`)
+  }
   if (!response.ok) throw new Error(value.error || 'Notebook could not be saved. Try again.')
   return value
 }
@@ -24,7 +31,16 @@ const notePayload = (note) => ({
 const samePayload = (left, right) => JSON.stringify(left) === JSON.stringify(right)
 
 function readLastNoteId() {
-  try { return localStorage.getItem(LAST_NOTE_KEY) } catch { return null }
+  try {
+    const id = localStorage.getItem(LAST_NOTE_KEY)
+    return UUID.test(id ?? '') ? id : null
+  } catch { return null }
+}
+
+function bootstrapUrl(activeId = readLastNoteId()) {
+  const query = new URLSearchParams({ include: 'active' })
+  if (activeId) query.set('activeId', activeId)
+  return `/api/notes?${query}`
 }
 
 function saveLastNoteId(id) {
@@ -63,19 +79,11 @@ export function useNotes() {
     setLoading(true)
     setError('')
     try {
-      const { notes: summaries } = await request('/api/notes', { signal: controller.signal })
+      const { notes: summaries, activeNote } = await request(bootstrapUrl(), { signal: controller.signal })
+      if (controller.signal.aborted) return false
       setNotes(summaries)
-      const lastId = readLastNoteId()
-      const selected = summaries.find(({ id }) => id === lastId) ?? summaries[0]
-      if (selected) {
-        const note = await request(`/api/notes/${selected.id}`, { signal: controller.signal })
-        if (controller.signal.aborted) return false
-        setActive(note)
-        savedRef.current = { id: note.id, payload: notePayload(note) }
-      } else {
-        setActive(null)
-        savedRef.current = null
-      }
+      setActive(activeNote)
+      savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
       loadedRef.current = true
       setSaveStatus('saved')
       return true
@@ -264,19 +272,13 @@ export function useNotes() {
     setLoading(true)
     setError('')
     try {
-      const { notes: summaries } = await request('/api/notes')
-      setNotes(summaries)
       const current = activeRef.current
+      const { notes: summaries, activeNote } = await request(bootstrapUrl(current?.id ?? readLastNoteId()))
+      setNotes(summaries)
       const activeStillExists = current && summaries.some(({ id }) => id === current.id)
-      const selected = activeStillExists ? null : summaries[0]
-      if (current && !activeStillExists) {
-        setActive(null)
-        savedRef.current = null
-      }
-      if (selected) {
-        const note = await request(`/api/notes/${selected.id}`)
-        setActive(note)
-        savedRef.current = { id: note.id, payload: notePayload(note) }
+      if (!activeStillExists) {
+        setActive(activeNote)
+        savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
       }
       loadedRef.current = true
       return true
