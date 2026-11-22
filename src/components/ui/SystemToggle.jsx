@@ -1,4 +1,4 @@
-export default function SystemToggle({ system, onChange, className = '', disabled = false }) {
+export default function SystemToggle({ system, onChange, onSoundSwitch, className = '', disabled = false }) {
   const muscular = system === 'muscular'
 
   return (
@@ -8,7 +8,10 @@ export default function SystemToggle({ system, onChange, className = '', disable
       aria-label="Muscular model"
       aria-checked={muscular}
       disabled={disabled}
-      onClick={() => onChange(muscular ? 'skeletal' : 'muscular')}
+      onClick={() => {
+        onSoundSwitch?.(!muscular)
+        onChange(muscular ? 'skeletal' : 'muscular')
+      }}
       className={`inline-flex min-h-11 touch-manipulation items-center gap-2.5 rounded-full px-2 font-sans text-[13px] font-medium text-ink disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       <span aria-hidden="true" className="relative h-6 w-11 shrink-0 rounded-full border border-line bg-pan">

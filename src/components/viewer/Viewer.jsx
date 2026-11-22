@@ -40,6 +40,7 @@ export default function Viewer({
   forceLabelsOff = false,
   showFascia,
   onToggleFascia,
+  sounds,
   className = '',
 }) {
   const [wantMuscular, setWantMuscular] = useState(system === 'muscular')
@@ -119,6 +120,7 @@ export default function Viewer({
   const commitSpread = () => {
     if (!spread.current.changing) return
     spread.current.changing = false
+    sounds.playAction()
     setFitRequest({ key: spreadKey, value: spread.current.value, committed: true })
   }
 
@@ -155,6 +157,7 @@ export default function Viewer({
         onToggleLabels={() => setLabels((value) => !value)}
         showFascia={showFascia}
         onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
+        sounds={sounds}
       />
       <ViewerBoundary key={canvasKey} fallback={
         <LoadingScreen system={system} error onRetry={canvasKey > 0 ? retryCanvas : undefined} />

@@ -16,14 +16,38 @@ function LearnIcon({ size = 20 }) {
   )
 }
 
-export default function LearnPanel({ learn, onClose }) {
+export default function LearnPanel({ learn, onClose, sounds }) {
   const { session } = learn
+  const { playAction, playTyping, playCorrect, playIncorrect } = sounds
   const nameModeRef = useRef(null)
   const nameInputRef = useRef(null)
   const questionHeadingRef = useRef(null)
   const findAnswerRef = useRef(null)
   const nextRef = useRef(null)
   const resultsHeadingRef = useRef(null)
+  const compositionRef = useRef(false)
+  const compositionEndRef = useRef(false)
+
+  const submitNameAnswer = (event) => {
+    event.preventDefault()
+    const correct = learn.submitName()
+    if (correct === true) playCorrect()
+    else if (correct === false) playIncorrect()
+  }
+
+  const handleNameInput = (event) => {
+    const nativeEvent = event.nativeEvent
+    if (compositionRef.current || compositionEndRef.current || nativeEvent.isComposing) return
+    const inputType = nativeEvent.inputType ?? ''
+    if (inputType === 'insertText' || inputType.startsWith('deleteContent')) playTyping()
+  }
+
+  const handleCompositionEnd = () => {
+    compositionRef.current = false
+    compositionEndRef.current = true
+    playTyping()
+    setTimeout(() => { compositionEndRef.current = false }, 0)
+  }
 
   useEffect(() => {
     if (!session) return
@@ -91,7 +115,7 @@ export default function LearnPanel({ learn, onClose }) {
       {session.phase === 'chooser' && (
         <>
           <div className="learn-mode-grid">
-            <button ref={nameModeRef} type="button" className="learn-mode-card" onClick={() => learn.start('nameIt')}>
+            <button ref={nameModeRef} type="button" className="learn-mode-card" onClick={() => { playAction(); learn.start('nameIt') }}>
               <span className="learn-mode-icon"><LearnIcon size={30} /></span>
               <span className="learn-mode-copy">
                 <span className="learn-mode-title">Name It</span>
@@ -99,7 +123,7 @@ export default function LearnPanel({ learn, onClose }) {
               </span>
               <ArrowRightIcon size={20} className="learn-mode-arrow" />
             </button>
-            <button type="button" className="learn-mode-card" onClick={() => learn.start('findIt')}>
+            <button type="button" className="learn-mode-card" onClick={() => { playAction(); learn.start('findIt') }}>
               <span className="learn-mode-icon learn-mode-search" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="10.8" cy="10.8" r="7.2" />
@@ -125,13 +149,16 @@ export default function LearnPanel({ learn, onClose }) {
                   {session.feedback.correct ? 'Correct.' : `Not quite. The answer is ${current.name}`}
                 </p>
               )}
-              <form className="learn-answer-form" onSubmit={(event) => { event.preventDefault(); learn.submitName() }}>
+              <form className="learn-answer-form" onSubmit={submitNameAnswer}>
                 <label className="sr-only" htmlFor="learn-answer">Name the highlighted part</label>
                 <input
                   ref={nameInputRef}
                   id="learn-answer"
                   value={learn.answer}
                   onChange={(event) => learn.setAnswer(event.target.value)}
+                  onInput={handleNameInput}
+                  onCompositionStart={() => { compositionRef.current = true }}
+                  onCompositionEnd={handleCompositionEnd}
                   disabled={session.phase === 'feedback'}
                   placeholder="Enter the name of the part…"
                   autoComplete="off"
@@ -142,7 +169,7 @@ export default function LearnPanel({ learn, onClose }) {
                     <ArrowRightIcon size={21} />
                   </button>
                 ) : (
-                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={learn.advance} aria-label="Next question">
+                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={() => { playAction(); learn.advance() }} aria-label="Next question">
                     <ArrowRightIcon size={21} />
                   </button>
                 )}
@@ -164,7 +191,7 @@ export default function LearnPanel({ learn, onClose }) {
                           type="button"
                           className="learn-answer-reveal"
                           aria-label={`Show ${current.name} in the model`}
-                          onClick={learn.revealFindAnswer}
+                          onClick={() => { playAction(); learn.revealFindAnswer() }}
                         >
                         {current.name}
                         </button>
@@ -173,7 +200,7 @@ export default function LearnPanel({ learn, onClose }) {
                   </p>
                 )}
                 {session.phase === 'feedback' && (
-                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={learn.advance}>
+                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={() => { playAction(); learn.advance() }}>
                     Next <ArrowRightIcon size={18} />
                   </button>
                 )}
@@ -197,8 +224,8 @@ export default function LearnPanel({ learn, onClose }) {
           <p className="learn-results-progress">Region progress <strong>{progressBest.percentage}%</strong></p>
           {!session.persisted && <p className="learn-storage-message" role="status">Browser storage is unavailable. Progress lasts for this visit only.</p>}
           <div className="learn-result-actions">
-            <button type="button" className="learn-secondary-action" onClick={learn.retry}>Retry</button>
-            <button type="button" className="learn-secondary-action" onClick={learn.changeMode}>Change mode</button>
+            <button type="button" className="learn-secondary-action" onClick={() => { playAction(); learn.retry() }}>Retry</button>
+            <button type="button" className="learn-secondary-action" onClick={() => { playAction(); learn.changeMode() }}>Change mode</button>
             <button type="button" className="learn-primary-text-action" onClick={onClose}>Close</button>
           </div>
         </div>

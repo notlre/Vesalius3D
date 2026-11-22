@@ -30,17 +30,22 @@ export function useLearn() {
         feedback: { correct },
       }
     })
+    return correct
   }, [])
 
   const submitName = useCallback((value = answer) => {
-    if (!session || session.phase !== 'question' || session.mode !== 'nameIt') return
-    submit(answerMatchesLearnPart(session.questions[session.index], value))
+    if (!session || session.phase !== 'question' || session.mode !== 'nameIt') return null
+    const correct = answerMatchesLearnPart(session.questions[session.index], value)
+    submit(correct)
     setAnswer('')
+    return correct
   }, [answer, session, submit])
 
   const submitFind = useCallback((partId) => {
-    if (!session || session.phase !== 'question' || session.mode !== 'findIt') return
-    submit(session.questions[session.index].partIds.includes(partId))
+    if (!session || session.phase !== 'question' || session.mode !== 'findIt') return null
+    const correct = session.questions[session.index].partIds.includes(partId)
+    submit(correct)
+    return correct
   }, [session, submit])
 
   const revealFindAnswer = useCallback(() => {
