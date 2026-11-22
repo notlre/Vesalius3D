@@ -143,7 +143,7 @@ export default function Explore() {
       </div>
 
       <p className="explore-intro motion-safe:animate-info-in motion-safe:[animation-delay:var(--motion-step)] m-0 max-w-[34ch] font-sans text-sm leading-[1.4] text-mut app:col-span-2 app:text-sm viewer:pointer-events-none viewer:z-10 viewer:col-span-1 viewer:col-start-1 viewer:row-start-2">
-        A digital anatomy textbook. Pick a region on the model or from the list.
+        A digital anatomy textbook.
       </p>
 
       <div className={viewerLayout}>

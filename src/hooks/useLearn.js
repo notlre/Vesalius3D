@@ -9,14 +9,14 @@ export function useLearn() {
 
   const open = useCallback((system, region) => {
     setAnswer('')
-    setSession({ system, region, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, feedback: null, persisted: true })
+    setSession({ system, region, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, answers: [], feedback: null, persisted: true })
   }, [])
 
   const start = useCallback((mode, current = session) => {
     if (!current) return
     const questions = createLearnQuestions(current.system, current.region)
     setAnswer('')
-    setSession({ ...current, phase: questions.length ? 'question' : 'empty', mode, questions, index: 0, correct: 0, feedback: null, persisted: true })
+    setSession({ ...current, phase: questions.length ? 'question' : 'empty', mode, questions, index: 0, correct: 0, answers: [], feedback: null, persisted: true })
   }, [session])
 
   const submit = useCallback((correct) => {
@@ -26,6 +26,7 @@ export function useLearn() {
         ...current,
         phase: 'feedback',
         correct: current.correct + Number(correct),
+        answers: [...(current.answers ?? []), correct],
         feedback: { correct },
       }
     })
@@ -41,6 +42,13 @@ export function useLearn() {
     if (!session || session.phase !== 'question' || session.mode !== 'findIt') return
     submit(session.questions[session.index].partIds.includes(partId))
   }, [session, submit])
+
+  const revealFindAnswer = useCallback(() => {
+    setSession((current) => {
+      if (!current || current.mode !== 'findIt' || current.phase !== 'feedback' || current.feedback.correct) return current
+      return { ...current, feedback: { ...current.feedback, revealed: true } }
+    })
+  }, [])
 
   const advance = useCallback(() => {
     if (!session || session.phase !== 'feedback') return
@@ -59,7 +67,7 @@ export function useLearn() {
   const changeMode = useCallback(() => {
     if (!session) return
     setAnswer('')
-    setSession({ ...session, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, feedback: null })
+    setSession({ ...session, phase: 'chooser', mode: null, questions: [], index: 0, correct: 0, answers: [], feedback: null })
   }, [session])
 
   const retry = useCallback(() => {
@@ -82,6 +90,7 @@ export function useLearn() {
   const activeModelPartIds = useMemo(() => {
     if (!session || !currentQuestion) return null
     if (session.mode === 'nameIt' && session.phase !== 'results') return currentQuestion.practiceIds
+    if (session.mode === 'findIt' && session.phase === 'feedback' && !session.feedback.correct && !session.feedback.revealed) return null
     if (session.phase === 'feedback' || session.phase === 'results') return currentQuestion.partIds
     return null
   }, [currentQuestion, session])
@@ -97,6 +106,7 @@ export function useLearn() {
     start,
     submitName,
     submitFind,
+    revealFindAnswer,
     advance,
     changeMode,
     retry,

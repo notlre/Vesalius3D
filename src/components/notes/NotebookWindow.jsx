@@ -112,7 +112,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   const menuRef = useRef(null)
   const closeRef = useRef(null)
   const pointerRef = useRef(null)
-  const [desktop, setDesktop] = useState(false)
+  const [floating, setFloating] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogId = useId()
   const geometryRef = useRef(null)
@@ -124,8 +124,8 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   }, [minimized])
 
   useEffect(() => {
-    const media = window.matchMedia('(min-width: 1100px) and (pointer: fine)')
-    const update = () => setDesktop(media.matches)
+    const media = window.matchMedia('(min-width: 640px)')
+    const update = () => setFloating(media.matches)
     update()
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
@@ -135,7 +135,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     const next = fitGeometry(value)
     geometryRef.current = next
     const dialog = dialogRef.current
-    if (dialog && desktop) {
+    if (dialog && floating) {
       const visible = minimizedRef.current ? fitMinimizedGeometry(next) : next
       dialog.style.width = visible.width + 'px'
       dialog.style.height = visible.height + 'px'
@@ -143,14 +143,14 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     }
     if (persist) writeGeometry(next)
     return next
-  }, [desktop])
+  }, [floating])
 
   const initialGeometry = useCallback(() => {
     const saved = geometryRef.current ?? readGeometry()
     if (saved) return fitGeometry(saved)
     const width = Math.min(DEFAULT_WIDTH, Math.max(MIN_WIDTH, window.innerWidth - MARGIN * 2))
     const height = Math.min(DEFAULT_HEIGHT, Math.max(MIN_HEIGHT, window.innerHeight - MARGIN * 2))
-    const viewer = document.querySelector('[data-viewer-page] .explore-viewer')?.getBoundingClientRect()
+    const viewer = document.querySelector('[data-viewer-page] .explore-viewer-stage')?.getBoundingClientRect()
     const center = viewer && viewer.width > 0
       ? { x: viewer.left + (viewer.width - width) / 2, y: viewer.top + (viewer.height - height) / 2 }
       : { x: (window.innerWidth - width) / 2, y: (window.innerHeight - height) / 2 }
@@ -163,8 +163,8 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     let closeTimer
     let frame
     if (open) {
-      const mode = desktop ? 'desktop' : 'mobile'
-      if (!desktop) {
+      const mode = floating ? 'floating' : 'modal'
+      if (!floating) {
         dialog.style.removeProperty('width')
         dialog.style.removeProperty('height')
         dialog.style.removeProperty('transform')
@@ -172,11 +172,11 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
       }
       if (dialog.open && dialog.dataset.mode !== mode) dialog.close()
       if (!dialog.open) {
-        if (desktop) dialog.show()
+        if (floating) dialog.show()
         else dialog.showModal()
         dialog.dataset.mode = mode
       }
-      if (desktop) applyGeometry(initialGeometry())
+      if (floating) applyGeometry(initialGeometry())
       frame = requestAnimationFrame(() => {
         dialog.dataset.state = 'open'
         closeRef.current?.focus({ preventScroll: true })
@@ -194,11 +194,11 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
       cancelAnimationFrame(frame)
       clearTimeout(closeTimer)
     }
-  }, [open, desktop, triggerRef, otherDialogOpen, applyGeometry, initialGeometry])
+  }, [open, floating, triggerRef, otherDialogOpen, applyGeometry, initialGeometry])
 
   useEffect(() => {
-    if (!desktop && minimized) onMinimizedChange(false)
-  }, [desktop, minimized, onMinimizedChange])
+    if (!floating && minimized) onMinimizedChange(false)
+  }, [floating, minimized, onMinimizedChange])
 
   const loadNotes = notes.load
   useEffect(() => {
@@ -206,14 +206,14 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   }, [open, loadNotes])
 
   useEffect(() => {
-    if (!open || !desktop) return undefined
+    if (!open || !floating) return undefined
     const onResize = () => {
       applyGeometry(geometryRef.current ?? initialGeometry())
       if (minimized && dialogRef.current) dialogRef.current.style.height = '72px'
     }
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
-  }, [open, desktop, minimized, applyGeometry, initialGeometry])
+  }, [open, floating, minimized, applyGeometry, initialGeometry])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -245,7 +245,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   }, [flushNotes, onClose])
 
   const startPointer = (event, mode) => {
-    if (!desktop || event.button !== 0) return
+    if (!floating || event.button !== 0) return
     event.preventDefault()
     const current = geometryRef.current ?? initialGeometry()
     pointerRef.current = { mode, id: event.pointerId, x: event.clientX, y: event.clientY, geometry: current }
@@ -301,7 +301,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   }
 
   const keyboardGeometry = (event, mode) => {
-    if (!desktop || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
+    if (!floating || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
     event.preventDefault()
     const step = event.shiftKey ? 4 : 16
     const current = geometryRef.current ?? initialGeometry()
@@ -325,7 +325,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
     minimizedRef.current = value
     const dialog = dialogRef.current
     const current = geometryRef.current
-    if (dialog && desktop && current) {
+    if (dialog && floating && current) {
       const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0ms' : '200ms'
       dialog.style.transition = 'width ' + duration + ' cubic-bezier(.22,1,.36,1), height ' + duration + ' cubic-bezier(.22,1,.36,1)'
       if (value) {
@@ -341,7 +341,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
   }
 
   const focusPart = async (reference) => {
-    if (!desktop && !await close(false)) return
+    if (!floating && !await close(false)) return
     const partData = partById(reference.system, reference.partId)
     if (partData) onFocusPart({ system: reference.system, region: partData.region, partId: reference.partId })
   }
@@ -359,13 +359,13 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
       className="notebook-dialog"
       data-state="closed"
       data-minimized={minimized}
-      aria-modal={desktop ? 'false' : 'true'}
+      aria-modal={floating ? 'false' : 'true'}
       aria-labelledby={titleId}
       onCancel={(event) => { event.preventDefault(); void close(true) }}
     >
       <section ref={surfaceRef} className="notebook-surface" data-minimized={minimized}>
         <header className="notebook-header">
-          {desktop && <button type="button" className="notebook-drag-handle" aria-label="Move notebook. Use arrow keys to move; hold Shift for smaller steps."
+          {floating && <button type="button" className="notebook-drag-handle" aria-label="Move notebook. Use arrow keys to move; hold Shift for smaller steps."
             onPointerDown={(event) => startPointer(event, 'move')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'move')}>
             <span className="notebook-drag-line" aria-hidden="true" />
           </button>}
@@ -388,7 +388,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
                 <button type="button" disabled={!notes.activeNote || notes.saveStatus === 'saved' || notes.saveStatus === 'saving'} onClick={() => { setMenuOpen(false); void (notes.saveStatus === 'error' ? notes.retry() : notes.flush()) }}>{icon('save')}{notes.saveStatus === 'error' ? 'Retry save' : 'Save now'}</button>
               </div>
             </details>
-            {desktop && <button type="button" className="notebook-icon-button" aria-label={minimized ? 'Restore notebook' : 'Minimize notebook'} title={minimized ? 'Restore' : 'Minimize'} onClick={() => setMinimizedState(!minimized)}>{icon('minimize')}</button>}
+            {floating && <button type="button" className="notebook-icon-button" aria-label={minimized ? 'Restore notebook' : 'Minimize notebook'} title={minimized ? 'Restore' : 'Minimize'} onClick={() => setMinimizedState(!minimized)}>{icon('minimize')}</button>}
             <button ref={closeRef} type="button" className="notebook-icon-button notebook-close-button" aria-label="Close notebook" title="Close" onClick={() => void close(true)}>{icon('close')}</button>
           </div>
         </header>
@@ -421,7 +421,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
 
         {notes.listOpen && <div id={dialogId + '-list'} className="notebook-overlay-panel"><NoteList notes={notes.notes} activeNote={notes.activeNote} loading={notes.loading} error={notes.error} onSelect={notes.selectNote} onCreate={notes.createNote} onDelete={notes.deleteNote} onRetry={notes.refresh} /></div>}
 
-        {desktop && !minimized && <button type="button" className="notebook-resize-handle" aria-label="Resize notebook. Use arrow keys to resize; hold Shift for smaller steps." title="Resize notebook" onPointerDown={(event) => startPointer(event, 'resize')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'resize')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 20H20V10Z" /></svg></button>}
+        {floating && !minimized && <button type="button" className="notebook-resize-handle" aria-label="Resize notebook. Use arrow keys to resize; hold Shift for smaller steps." title="Resize notebook" onPointerDown={(event) => startPointer(event, 'resize')} onPointerMove={movePointer} onPointerUp={endPointer} onPointerCancel={endPointer} onKeyDown={(event) => keyboardGeometry(event, 'resize')}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 20H20V10Z" /></svg></button>}
       </section>
     </dialog>
   )

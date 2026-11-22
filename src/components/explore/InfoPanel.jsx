@@ -77,7 +77,10 @@ function RegionBody({ system, region, part, showFascia, onSelectPart, overviewOn
       </h2>
 
       <div ref={detailsBody} className="viewer-scrollbar mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <div key={selectedId ?? 'region'} className="viewer-scrollbar viewer:max-h-[32dvh] viewer:shrink-0 viewer:overflow-y-auto">
+        <div
+          key={selectedId ?? 'region'}
+          className={`viewer-scrollbar viewer:shrink-0 ${overviewOnly ? 'viewer:max-h-none viewer:overflow-visible' : 'viewer:max-h-[32dvh] viewer:overflow-y-auto'}`}
+        >
           {part && !overviewOnly ? (
             <section aria-labelledby="selected-part-heading">
               <p className="m-0 viewer-section-label">Selected part</p>

@@ -124,6 +124,7 @@ export default function Viewer({
 
   return (
     <div
+      data-viewer-root
       className={`relative overflow-hidden rounded-[1.1rem] viewer:overflow-visible viewer:rounded-none viewer:pointer-events-none [&_[role=status]_button]:pointer-events-auto ${className}`}
     >
       <div className="viewer-plane-content pointer-events-none absolute inset-0">
@@ -131,31 +132,30 @@ export default function Viewer({
       </div>
       <div ref={frame} className="viewer-plane-content pointer-events-none absolute inset-0 z-10">
         <div ref={labelLayer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" />
-        <ViewerToolbar
-          onReset={onReset}
-          onZoom={(factor) => setCommand({ factor })}
-          zoomLocked={zoomLocked}
-          onToggleZoomLock={() => {
-            setCommand(null)
-            setZoomLocked((locked) => !locked)
-          }}
-          spreadKey={spreadKey}
-          canSpread={Boolean(framedRegion)}
-          isolated={Boolean(isolatedRegion)}
-          onToggleIsolation={onToggleIsolation}
-          onSpread={(value) => {
-            spread.current.value = value
-            spread.current.changing = true
-          }}
-          onSpreadCommit={commitSpread}
-          labels={labelsVisible}
-          labelsDisabled={forceLabelsOff}
-          onToggleLabels={() => setLabels((value) => !value)}
-          showFascia={showFascia}
-          onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
-        />
-
       </div>
+      <ViewerToolbar
+        onReset={onReset}
+        onZoom={(factor) => setCommand({ factor })}
+        zoomLocked={zoomLocked}
+        onToggleZoomLock={() => {
+          setCommand(null)
+          setZoomLocked((locked) => !locked)
+        }}
+        spreadKey={spreadKey}
+        canSpread={Boolean(framedRegion)}
+        isolated={Boolean(isolatedRegion)}
+        onToggleIsolation={onToggleIsolation}
+        onSpread={(value) => {
+          spread.current.value = value
+          spread.current.changing = true
+        }}
+        onSpreadCommit={commitSpread}
+        labels={labelsVisible}
+        labelsDisabled={forceLabelsOff}
+        onToggleLabels={() => setLabels((value) => !value)}
+        showFascia={showFascia}
+        onToggleFascia={system === 'muscular' ? onToggleFascia : undefined}
+      />
       <ViewerBoundary key={canvasKey} fallback={
         <LoadingScreen system={system} error onRetry={canvasKey > 0 ? retryCanvas : undefined} />
       }>
@@ -198,6 +198,7 @@ export default function Viewer({
               modelReady={modelReady}
               framedRegion={framedRegion}
               isolatedRegion={isolatedRegion}
+              learnActive={learnActive}
               framedPart={framedPart}
               framedParts={framedParts}
               resetToken={resetToken}
