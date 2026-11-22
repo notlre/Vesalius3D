@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react'
+
+const VIEWER_LAYOUT = '(min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px)'
+
 function Icon({ children }) {
   return (
     <svg
@@ -34,11 +38,7 @@ function Tool({ label, pressed, disabled, onClick, children }) {
   )
 }
 
-const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px bg-line" />
-
-/**
- * Floating bar at the bottom of the viewer: reset, zoom and region controls.
- */
+/** Floating 3D-view controls; the desktop layout places them beside Regions. */
 export default function ViewerToolbar({
   onReset,
   onZoom,
@@ -56,10 +56,21 @@ export default function ViewerToolbar({
   showFascia,
   onToggleFascia,
 }) {
+  const [vertical, setVertical] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia(VIEWER_LAYOUT)
+    const update = () => setVertical(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
   return (
     <div
       role="toolbar"
       aria-label="3D view tools"
+      aria-orientation={vertical ? 'vertical' : 'horizontal'}
       className="viewer-toolbar pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-[.8rem] border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
     >
       <Tool label="Reset view" onClick={onReset}>
@@ -86,19 +97,19 @@ export default function ViewerToolbar({
           <path d={zoomLocked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.7-1.5'} />
         </Icon>
       </Tool>
-      <Divider />
       <Tool label="Isolate region" pressed={isolated} disabled={!canSpread} onClick={onToggleIsolation}>
         <Icon>
           <path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5" />
           <circle cx="12" cy="12" r="3" />
         </Icon>
       </Tool>
-      <div className="flex min-w-0 flex-wrap items-center justify-center gap-x-2 px-1.5 text-[10px] text-ink">
-        <label className="flex min-h-9 items-center gap-2">
-          Take apart
+      <div className="viewer-toolbar-settings flex min-w-0 flex-wrap items-center justify-center gap-x-2 px-1.5 text-[10px] text-ink">
+        <label className="viewer-toolbar-setting viewer-toolbar-spread flex min-h-9 items-center gap-2">
+          <span>Take apart</span>
           <input
             key={spreadKey}
             type="range"
+            aria-orientation={vertical ? 'vertical' : 'horizontal'}
             min="0"
             max="100"
             defaultValue="0"
@@ -108,17 +119,17 @@ export default function ViewerToolbar({
             onPointerCancel={onSpreadCommit}
             onKeyUp={onSpreadCommit}
             onBlur={onSpreadCommit}
-            className="viewer-accent-control w-16 disabled:opacity-40"
+            className="viewer-accent-control viewer-toolbar-range w-16 disabled:opacity-40"
           />
         </label>
-        <label className="flex min-h-9 items-center gap-1.5">
+        <label className="viewer-toolbar-setting viewer-toolbar-check-setting flex min-h-9 items-center gap-1.5">
           <input type="checkbox" checked={labels} disabled={labelsDisabled} onChange={onToggleLabels} className="viewer-accent-control" />
-          Labels
+          <span>Labels</span>
         </label>
         {onToggleFascia && (
-          <label className="flex min-h-9 items-center gap-1.5">
+          <label className="viewer-toolbar-setting viewer-toolbar-fascia flex min-h-9 items-center gap-1.5">
             <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="viewer-accent-control" />
-            Show fascia
+            <span>Show fascia</span>
           </label>
         )}
       </div>

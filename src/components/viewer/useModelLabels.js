@@ -9,9 +9,11 @@ function positionLabels(current, camera, size, element, framedPart) {
   const { entries, point, corner, occupied } = current
   const amount = entries[0].piece.amount
   if (amount <= 0.35 && !(current.amount > 0.35)) return
+  const toolbarOrientation = current.toolbar?.getAttribute('aria-orientation') ?? 'horizontal'
   camera.updateMatrixWorld()
   current.nextCamera.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-  if (amount === current.amount && framedPart === current.selected && current.camera.equals(current.nextCamera)) return
+  if (amount === current.amount && framedPart === current.selected
+    && current.toolbarOrientation === toolbarOrientation && current.camera.equals(current.nextCamera)) return
   const selectionChanged = current.selected !== framedPart
   if (selectionChanged) {
     const selected = entries.find((entry) => entry.piece.part.id === framedPart)
@@ -21,13 +23,24 @@ function positionLabels(current, camera, size, element, framedPart) {
   current.camera.copy(current.nextCamera)
   current.amount = amount
   current.selected = framedPart
+  current.toolbarOrientation = toolbarOrientation
 
   const rect = element.getBoundingClientRect()
   const desktop = isPlaneLayout(element)
   const left = desktop ? rect.left : 0
   const top = desktop ? rect.top : 0
-  const bottom = rect.height - (current.toolbar?.offsetHeight ?? 0) - 16
+  const verticalToolbar = current.toolbar?.getAttribute('aria-orientation') === 'vertical'
+  const toolbarRect = verticalToolbar ? current.toolbar.getBoundingClientRect() : null
+  const bottom = rect.height - (current.toolbar && !verticalToolbar ? current.toolbar.offsetHeight : 0) - 16
   occupied.length = 0
+  if (toolbarRect) {
+    occupied.push({
+      x: toolbarRect.left - left,
+      y: toolbarRect.top - top,
+      width: toolbarRect.width,
+      height: toolbarRect.height,
+    })
+  }
 
   for (const entry of current.ordered) {
     const { piece, button, width, height } = entry
@@ -102,7 +115,7 @@ export function useModelLabels({
     }
     layout.current = {
       entries, ordered: entries, camera: new Matrix4(), nextCamera: new Matrix4(), point: new Vector3(), corner: new Vector3(), occupied: [],
-      amount: NaN, selected: undefined, toolbar: layer.parentElement.querySelector('[role="toolbar"]'),
+      amount: NaN, selected: undefined, toolbar: layer.closest('[data-viewer-root]')?.querySelector('[role="toolbar"]'), toolbarOrientation: null,
     }
     return () => {
       entries.forEach(({ button }) => button.remove())
