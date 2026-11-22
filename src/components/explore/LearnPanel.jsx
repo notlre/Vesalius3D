@@ -39,7 +39,6 @@ export default function LearnPanel({ learn, onClose }) {
   const current = learn.currentQuestion
   const progressBest = learn.regionProgress(session.system, session.region, total)
   const previousBest = learn.bestForMode(session.system, session.region, session.mode, total)
-  const progressLabel = (mode) => scoreLabel(learn.bestForMode(session.system, session.region, mode, total))
   const percentage = session.phase === 'results' && session.score
     ? Math.round((session.score.correct / session.score.total) * 100)
     : 0
@@ -47,8 +46,7 @@ export default function LearnPanel({ learn, onClose }) {
   return (
     <section id="learn-panel" className="learn-panel" aria-label="Learn session" data-phase={session.phase}>
       <div className="learn-panel-heading">
-        <span className="learn-panel-icon"><LearnIcon /></span>
-        <div className="min-w-0">
+        <div className="learn-panel-heading-copy">
           <p className="learn-panel-kicker">Learn · {regionText?.label ?? 'Selected region'}</p>
           <h2 ref={session.phase === 'results' ? resultsHeadingRef : undefined} tabIndex={session.phase === 'results' ? -1 : undefined} className="learn-panel-title">
             {session.phase === 'chooser' ? 'Choose a mode'
@@ -63,14 +61,13 @@ export default function LearnPanel({ learn, onClose }) {
 
       {session.phase === 'chooser' && (
         <>
-          <p className="learn-panel-description">Practice the major parts in this region. Choose how you want to learn.</p>
           <div className="learn-mode-grid">
             <button ref={nameModeRef} type="button" className="learn-mode-card" onClick={() => learn.start('nameIt')}>
               <span className="learn-mode-icon"><LearnIcon size={30} /></span>
               <span className="learn-mode-copy">
                 <span className="learn-mode-title">Name It</span>
                 <span className="learn-mode-description">Identify the highlighted major part.</span>
-                <span className="learn-mode-best">{total} questions · Best {progressLabel('nameIt')}</span>
+                <span className="learn-mode-count">{total} questions</span>
               </span>
               <ArrowRightIcon size={20} className="learn-mode-arrow" />
             </button>
@@ -84,7 +81,7 @@ export default function LearnPanel({ learn, onClose }) {
               <span className="learn-mode-copy">
                 <span className="learn-mode-title">Find It</span>
                 <span className="learn-mode-description">Locate and select the named major part.</span>
-                <span className="learn-mode-best">{total} questions · Best {progressLabel('findIt')}</span>
+                <span className="learn-mode-count">{total} questions</span>
               </span>
               <ArrowRightIcon size={20} className="learn-mode-arrow" />
             </button>

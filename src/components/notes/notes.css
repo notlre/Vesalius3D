@@ -206,7 +206,7 @@
 .notebook-resize-handle { position: absolute; right: 0; bottom: 0; z-index: 3; display: grid; width: 44px; height: 44px; place-items: center; border: 0; border-radius: 9px 0 14px; background: transparent; color: var(--mut); cursor: nwse-resize; touch-action: none; }
 .notebook-resize-handle svg { width: 24px; height: 24px; }
 
-@media (min-width: 1100px) and (pointer: fine) {
+@media (min-width: 640px) {
   .notebook-dialog { inset: 0 auto auto 0; width: 620px; height: 580px; transition: transform 160ms cubic-bezier(.22, 1, .36, 1); }
   .notebook-dialog::backdrop { background: transparent; }
   .notebook-surface { transform-origin: left center; }
@@ -217,6 +217,9 @@
   .notebook-content { padding-inline: 20px; }
   .notebook-header { padding-inline: 18px; }
   .notebook-note-list { padding-inline: 20px; }
+}
+
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
   .notebook-window-menu summary:hover,
   .notebook-icon-button:hover:not(:disabled),
   .notebook-delete-button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--acc); }
