@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
+import { useExploreSounds } from '../audio/useExploreSounds'
 import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
 import PenIcon from '../components/ui/PenIcon'
@@ -17,7 +18,7 @@ import './explore.css'
 const Viewer = lazy(() => import('../components/viewer/Viewer'))
 const InfoPanel = lazy(() => import('../components/explore/InfoPanel'))
 
-export default function Explore() {
+function ExploreContent() {
   const {
     system,
     panelOpen,
@@ -50,7 +51,22 @@ export default function Explore() {
   const [missingRegion, setMissingRegion] = useState(false)
   const notes = useNotes()
   const learn = useLearn()
+  const sounds = useExploreSounds()
+  const { playAction, playCorrect, playIncorrect } = sounds
+  const selectRegionWithSound = useCallback((id) => {
+    playAction()
+    selectRegion(id)
+  }, [playAction, selectRegion])
+  const selectPartWithSound = useCallback((piece) => {
+    playAction()
+    selectPart(piece)
+  }, [playAction, selectPart])
+  const focusAnatomyWithSound = useCallback((target) => {
+    playAction()
+    focusAnatomy(target)
+  }, [playAction, focusAnatomy])
   const closePanel = () => {
+    playAction()
     togglePanel()
     requestAnimationFrame(() => panelTrigger.current?.focus())
   }
@@ -60,23 +76,36 @@ export default function Explore() {
       setNotebookOpen(false)
     }
     setChatOpen(true)
+    playAction()
     return true
   }
-  const closeChat = () => setChatOpen(false)
+  const closeChat = () => {
+    setChatOpen(false)
+    playAction()
+  }
   const closeLearnSession = learn.close
   const openNotebook = async () => {
     if (notebookOpen) {
-      if (await notes.flush()) setNotebookOpen(false)
+      if (await notes.flush()) {
+        setNotebookOpen(false)
+        playAction()
+      }
       return
     }
     setChatOpen(false)
     setNotebookMinimized(false)
     setNotebookOpen(true)
+    playAction()
+  }
+  const closeNotebook = () => {
+    setNotebookOpen(false)
+    playAction()
   }
   const closeLearn = useCallback(() => {
     closeLearnSession()
+    playAction()
     requestAnimationFrame(() => learnTrigger.current?.focus())
-  }, [closeLearnSession])
+  }, [closeLearnSession, playAction])
   const openLearn = async () => {
     if (learn.active || openingLearn.current) return
     if (!framedRegion) {
@@ -94,6 +123,7 @@ export default function Explore() {
       setChatOpen(false)
       setMissingRegion(false)
       learn.open(system, framedRegion)
+      playAction()
     } finally {
       openingLearn.current = false
     }
@@ -163,17 +193,22 @@ export default function Explore() {
           framedParts={learn.active ? learn.activeModelPartIds : null}
           resetToken={resetToken}
           onReset={learn.active ? refitView : resetView}
-          onSelectRegion={selectRegion}
-          onSelectPart={selectPart}
-          onLearnPick={(piece) => learn.submitFind(piece.id)}
+          onSelectRegion={selectRegionWithSound}
+          onSelectPart={selectPartWithSound}
+          onLearnPick={(piece) => {
+            const correct = learn.submitFind(piece.id)
+            if (correct === true) playCorrect()
+            else if (correct === false) playIncorrect()
+          }}
           learnActive={learn.active}
           forceLabelsOff={learn.active}
           showFascia={showFascia}
           onToggleFascia={toggleFascia}
+          sounds={sounds}
           className="h-full w-full min-h-0"
         />
         </Suspense>
-        <LearnPanel learn={learn} onClose={closeLearn} />
+        <LearnPanel learn={learn} onClose={closeLearn} sounds={sounds} />
       </div>
 
       <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] app:col-span-2 app:grid-cols-2 viewer:contents">
@@ -181,9 +216,9 @@ export default function Explore() {
           <section className="explore-card" aria-labelledby="regions-heading">
             <div className="explore-card-header">
               <h2 id="regions-heading" className="explore-card-title">Regions</h2>
-              <SystemToggle system={system} onChange={setSystem} disabled={learn.controlsLocked} className="explore-card-system" />
+              <SystemToggle system={system} onChange={setSystem} onSoundSwitch={sounds.playSwitch} disabled={learn.controlsLocked} className="explore-card-system" />
             </div>
-            <RegionList system={system} region={framedRegion} onSelect={selectRegion} progressForRegion={learn.regionProgress} locked={learn.controlsLocked} />
+            <RegionList system={system} region={framedRegion} onSelect={selectRegionWithSound} progressForRegion={learn.regionProgress} locked={learn.controlsLocked} />
           </section>
 
           <section className="explore-card" aria-labelledby="study-heading">
@@ -214,7 +249,7 @@ export default function Explore() {
         </div>
 
         <div className="explore-panel-dock viewer:z-10 viewer:col-start-3 viewer:row-span-3 viewer:row-start-1">
-          <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-label="Open panel" title="Open panel" aria-expanded={panelOpen} aria-controls="model-information" onClick={togglePanel}>
+          <button ref={panelTrigger} type="button" className="viewer-panel-toggle" data-open={panelOpen} inert={panelOpen} aria-label="Open panel" title="Open panel" aria-expanded={panelOpen} aria-controls="model-information" onClick={() => { playAction(); togglePanel() }}>
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
               <path d="M7 10h8M7 14h5" />
@@ -231,7 +266,7 @@ export default function Explore() {
           <div className="min-h-0 overflow-hidden">
             <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPart} chat={chat} onFocus={focusAnatomy} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
+                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPartWithSound} chat={chat} onFocus={focusAnatomyWithSound} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
                 </Suspense>
             </div>
           </div>
@@ -241,17 +276,21 @@ export default function Explore() {
 
       <NotebookWindow
         open={notebookOpen}
-        onClose={() => setNotebookOpen(false)}
+        onClose={closeNotebook}
         triggerRef={notesTrigger}
         notes={notes}
         system={system}
         region={framedRegion}
         part={part}
-        onFocusPart={focusAnatomy}
+        onFocusPart={focusAnatomyWithSound}
         otherDialogOpen={chatOpen}
         minimized={notebookMinimized}
         onMinimizedChange={setNotebookMinimized}
       />
     </main>
   )
+}
+
+export default function Explore() {
+  return <ExploreContent />
 }

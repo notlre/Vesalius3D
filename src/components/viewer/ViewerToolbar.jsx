@@ -55,8 +55,10 @@ export default function ViewerToolbar({
   onToggleLabels,
   showFascia,
   onToggleFascia,
+  sounds,
 }) {
   const [vertical, setVertical] = useState(false)
+  const { enabled: soundEnabled, toggleEnabled, playAction, playSwitch } = sounds
 
   useEffect(() => {
     const media = window.matchMedia(VIEWER_LAYOUT)
@@ -73,31 +75,31 @@ export default function ViewerToolbar({
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
       className="viewer-toolbar pointer-events-auto absolute bottom-3 left-1/2 z-20 flex w-max max-w-[calc(100%-1rem)] -translate-x-1/2 flex-wrap items-center justify-center rounded-[.8rem] border border-line bg-pan/90 p-1 backdrop-blur-md app:bottom-4"
     >
-      <Tool label="Reset view" onClick={onReset}>
+      <Tool label="Reset view" onClick={() => { playAction(); onReset() }}>
         <Icon>
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
           <path d="M3 3v5h5" />
         </Icon>
       </Tool>
-      <Tool label="Zoom out" disabled={zoomLocked} onClick={() => onZoom(1.3)}>
+      <Tool label="Zoom out" disabled={zoomLocked} onClick={() => { playAction(); onZoom(1.3) }}>
         <Icon>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5M8 11h6" />
         </Icon>
       </Tool>
-      <Tool label="Zoom in" disabled={zoomLocked} onClick={() => onZoom(1 / 1.3)}>
+      <Tool label="Zoom in" disabled={zoomLocked} onClick={() => { playAction(); onZoom(1 / 1.3) }}>
         <Icon>
           <circle cx="11" cy="11" r="7" />
           <path d="m20 20-3.5-3.5M8 11h6M11 8v6" />
         </Icon>
       </Tool>
-      <Tool label="Lock camera zoom" pressed={zoomLocked} onClick={onToggleZoomLock}>
+      <Tool label="Lock camera zoom" pressed={zoomLocked} onClick={() => { playSwitch(!zoomLocked); onToggleZoomLock() }}>
         <Icon>
           <rect x="5" y="11" width="14" height="10" rx="2" />
           <path d={zoomLocked ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.7-1.5'} />
         </Icon>
       </Tool>
-      <Tool label="Isolate region" pressed={isolated} disabled={!canSpread} onClick={onToggleIsolation}>
+      <Tool label="Isolate region" pressed={isolated} disabled={!canSpread} onClick={() => { playSwitch(!isolated); onToggleIsolation() }}>
         <Icon>
           <path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5" />
           <circle cx="12" cy="12" r="3" />
@@ -123,12 +125,16 @@ export default function ViewerToolbar({
           />
         </label>
         <label className="viewer-toolbar-setting viewer-toolbar-check-setting flex min-h-9 items-center gap-1.5">
-          <input type="checkbox" checked={labels} disabled={labelsDisabled} onChange={onToggleLabels} className="viewer-accent-control" />
+          <input type="checkbox" checked={labels} disabled={labelsDisabled} onChange={() => { playSwitch(!labels); onToggleLabels() }} className="viewer-accent-control" />
           <span>Labels</span>
+        </label>
+        <label className="viewer-toolbar-setting viewer-toolbar-check-setting flex min-h-9 items-center gap-1.5">
+          <input type="checkbox" aria-label="Sound" checked={soundEnabled} onChange={toggleEnabled} className="viewer-accent-control" />
+          <span>Sound</span>
         </label>
         {onToggleFascia && (
           <label className="viewer-toolbar-setting viewer-toolbar-fascia flex min-h-9 items-center gap-1.5">
-            <input type="checkbox" checked={showFascia} onChange={onToggleFascia} className="viewer-accent-control" />
+            <input type="checkbox" checked={showFascia} onChange={() => { playSwitch(!showFascia); onToggleFascia() }} className="viewer-accent-control" />
             <span>Show fascia</span>
           </label>
         )}
