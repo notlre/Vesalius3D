@@ -39,6 +39,7 @@
 
 .explore-controls {
   display: grid;
+  min-width: 0;
   align-content: start;
 }
 
