@@ -63,7 +63,14 @@ function buildPieces(scene, parser, system) {
     for (const piece of group) {
       const limb = piece.part.region === 'arm-and-hand' || piece.part.region === 'leg-and-foot'
       const factor = system === 'muscular' ? 2 : limb ? 1.7 : 1.6
-      piece.worldOffset.copy(piece.center).sub(center).multiplyScalar(factor)
+      piece.worldOffset.copy(piece.center).sub(center)
+      if (limb) {
+        // Preserve limb shape while moving its parts outward across the body.
+        piece.worldOffset.x = piece.worldOffset.x * 1.35 + Math.sign(piece.center.x || 1) * 0.12
+        piece.worldOffset.y *= 0.25
+        piece.worldOffset.z *= 1.25
+      }
+      piece.worldOffset.multiplyScalar(factor)
       const inverse = new Matrix3().setFromMatrix4(piece.node.parent.matrixWorld).invert()
       piece.offset.copy(piece.worldOffset).applyMatrix3(inverse)
     }
@@ -119,24 +126,29 @@ function applyOpacity(piece, modelOpacity) {
   }
 }
 
-function getOutlineObjects(built, selectedParts, hoveredPart, outlinedRegion, showFascia) {
+function getOutlineObjects(built, selectedParts, hoveredPart, outlinedRegion, showFascia, learnActive) {
   const pieces = selectedParts.length
-    ? selectedParts.map((id) => built.piecesById.get(id)).filter(Boolean)
+    ? [
+      ...selectedParts.map((id) => built.piecesById.get(id)),
+      ...(!learnActive && hoveredPart != null ? [built.piecesById.get(hoveredPart)] : []),
+    ]
     : outlinedRegion
       ? built.piecesByRegion.get(outlinedRegion) ?? []
       : [built.piecesById.get(hoveredPart)].filter(Boolean)
 
   return pieces
+    .filter(Boolean)
     .filter(({ part }) => showFascia || part.kind !== 'fascia')
     .flatMap(({ meshes }) => meshes.map(({ mesh }) => mesh))
 }
 
-function updateModel(built, framedParts, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
+function updateModel(built, framedParts, framedRegion, showFascia, isolatedRegion, learnActive, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged) {
   if (selectionChanged) {
     for (const piece of built.pieces) {
       const fasciaVisible = showFascia || piece.part.kind !== 'fascia'
-      const pickable = fasciaVisible && (!isolatedRegion || piece.part.region === isolatedRegion)
-      piece.node.visible = fasciaVisible && (pickable || piece.opacity > 0)
+      const inLearnRegion = !learnActive || piece.part.region === framedRegion
+      const pickable = fasciaVisible && inLearnRegion && (!isolatedRegion || piece.part.region === isolatedRegion)
+      piece.node.visible = fasciaVisible && inLearnRegion && (pickable || piece.opacity > 0)
       for (const { mesh, raycast } of piece.meshes) {
         mesh.raycast = pickable ? raycast : noRaycast
       }
@@ -178,6 +190,7 @@ export default function ModelView({
   hold,
   framedRegion,
   isolatedRegion,
+  learnActive = false,
   framedPart,
   framedParts,
   spread,
@@ -304,7 +317,8 @@ export default function ModelView({
 
     const previous = visual.current
     const selectionChanged = syncMaterials.current || previous?.region !== framedRegion
-      || previous?.parts !== selectedPartKey || previous?.fascia !== showFascia || previous?.isolated !== isolatedRegion
+      || previous?.parts !== selectedPartKey || previous?.fascia !== showFascia
+      || previous?.isolated !== isolatedRegion || previous?.learnActive !== learnActive
     const input = pointer.current
     if (input) {
       if (selectionChanged) input.dirty = true
@@ -317,7 +331,7 @@ export default function ModelView({
     const tint = framedRegion ?? hover
     if (selectionChanged || hover !== previous?.hover || hoveredPart !== previous?.hoveredPart) {
       const outlinedRegion = selectedPartIds.length === 0 && hoveredPart === null ? tint : null
-      onOutlineObjects(system, getOutlineObjects(built, selectedPartIds, hoveredPart, outlinedRegion, showFascia))
+      onOutlineObjects(system, getOutlineObjects(built, selectedPartIds, hoveredPart, outlinedRegion, showFascia, learnActive))
     }
     const amount = spread.current.value
     const spreadChanged = previous?.amount !== amount
@@ -329,8 +343,8 @@ export default function ModelView({
     }
 
     const instant = syncMaterials.current || reduced
-    moving.current = updateModel(built, selectedPartIds, framedRegion, showFascia, isolatedRegion, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
-    visual.current = { region: framedRegion, parts: selectedPartKey, fascia: showFascia, isolated: isolatedRegion, amount, tint, hover, hoveredPart }
+    moving.current = updateModel(built, selectedPartIds, framedRegion, showFascia, isolatedRegion, learnActive, amount, selectionChanged, instant, delta, modelOpacity, fadeChanged)
+    visual.current = { region: framedRegion, parts: selectedPartKey, fascia: showFascia, isolated: isolatedRegion, learnActive, amount, tint, hover, hoveredPart }
     syncMaterials.current = false
   })
 

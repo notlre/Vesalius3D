@@ -67,7 +67,6 @@ export default function LearnPanel({ learn, onClose }) {
               <span className="learn-mode-copy">
                 <span className="learn-mode-title">Name It</span>
                 <span className="learn-mode-description">Identify the highlighted major part.</span>
-                <span className="learn-mode-count">{total} questions</span>
               </span>
               <ArrowRightIcon size={20} className="learn-mode-arrow" />
             </button>
@@ -81,7 +80,6 @@ export default function LearnPanel({ learn, onClose }) {
               <span className="learn-mode-copy">
                 <span className="learn-mode-title">Find It</span>
                 <span className="learn-mode-description">Locate and select the named major part.</span>
-                <span className="learn-mode-count">{total} questions</span>
               </span>
               <ArrowRightIcon size={20} className="learn-mode-arrow" />
             </button>

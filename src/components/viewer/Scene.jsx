@@ -57,6 +57,7 @@ export default function Scene({
   modelReady,
   framedRegion,
   isolatedRegion,
+  learnActive,
   framedPart,
   framedParts,
   resetToken,
@@ -133,6 +134,7 @@ export default function Scene({
                 hold={!modelReady}
                 framedRegion={framedRegion}
                 isolatedRegion={isolatedRegion}
+                learnActive={learnActive}
                 framedPart={framedPart}
                 framedParts={framedParts}
                 spread={spread}

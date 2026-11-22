@@ -198,6 +198,7 @@ export default function Viewer({
               modelReady={modelReady}
               framedRegion={framedRegion}
               isolatedRegion={isolatedRegion}
+              learnActive={learnActive}
               framedPart={framedPart}
               framedParts={framedParts}
               resetToken={resetToken}
