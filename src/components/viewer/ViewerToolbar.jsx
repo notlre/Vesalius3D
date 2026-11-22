@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const VIEWER_LAYOUT = '(min-width: 1100px) and (pointer: fine), (orientation: landscape) and (min-width: 768px) and (min-height: 600px)'
 
@@ -58,6 +58,7 @@ export default function ViewerToolbar({
   sounds,
 }) {
   const [vertical, setVertical] = useState(false)
+  const toolbarRef = useRef(null)
   const { enabled: soundEnabled, toggleEnabled, playAction, playSwitch } = sounds
 
   useEffect(() => {
@@ -68,8 +69,39 @@ export default function ViewerToolbar({
     return () => media.removeEventListener('change', update)
   }, [])
 
+  useEffect(() => {
+    const toolbar = toolbarRef.current
+    if (!vertical || !toolbar) return undefined
+
+    const viewer = toolbar.closest('[data-viewer-root]')
+    const regionCard = document.querySelector('#regions-heading')?.closest('.explore-card')
+    if (!viewer || !regionCard) return undefined
+
+    const alignToRegions = () => {
+      const top = regionCard.getBoundingClientRect().top - viewer.getBoundingClientRect().top 
+      toolbar.style.top = `${Math.max(0, top)}px`
+    }
+
+    alignToRegions()
+    const observer = new ResizeObserver(alignToRegions)
+    observer.observe(viewer)
+    observer.observe(regionCard)
+    const heading = document.querySelector('.explore-heading')
+    const intro = document.querySelector('.explore-intro')
+    if (heading) observer.observe(heading)
+    if (intro) observer.observe(intro)
+    window.addEventListener('resize', alignToRegions)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', alignToRegions)
+      toolbar.style.removeProperty('top')
+    }
+  }, [vertical])
+
   return (
     <div
+      ref={toolbarRef}
       role="toolbar"
       aria-label="3D view tools"
       aria-orientation={vertical ? 'vertical' : 'horizontal'}
