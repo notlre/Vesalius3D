@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { decodeSound, playSound, stopSound } from './soundEngine'
-import { click003Sound } from './sounds/click-003'
 import { clickSoftSound } from './sounds/click-soft'
 import { errorBuzzSound } from './sounds/error-buzz'
 import { successChimeSound } from './sounds/success-chime'
@@ -28,7 +27,6 @@ function savePreference(enabled) {
 
 const sounds = {
   action: { asset: clickSoftSound, volume: 0.14 },
-  typing: { asset: click003Sound, volume: 0.06, channel: 'typing', interrupt: true },
   switchOn: { asset: switchOnSound, volume: 0.14, channel: 'switch', interrupt: true },
   switchOff: { asset: switchOffSound, volume: 0.13, channel: 'switch', interrupt: true },
   correct: { asset: successChimeSound, volume: 0.22, channel: 'feedback', interrupt: true },
@@ -50,7 +48,6 @@ export function useExploreSounds() {
   }, [enabled])
 
   useEffect(() => () => {
-    stopSound('typing')
     stopSound('feedback')
     stopSound('switch')
   }, [])
@@ -67,11 +64,10 @@ export function useExploreSounds() {
     playCue(nextEnabled ? 'switchOn' : 'switchOff', force)
   }, [playCue])
   const playTyping = useCallback(() => {
-    if (!enabledRef.current) return
     const now = globalThis.performance?.now?.() ?? Date.now()
     if (now - lastTypingAt.current < 40) return
     lastTypingAt.current = now
-    playCue('typing')
+    playCue('action')
   }, [playCue])
   const playCorrect = useCallback(() => playCue('correct'), [playCue])
   const playIncorrect = useCallback(() => playCue('incorrect'), [playCue])
@@ -84,7 +80,6 @@ export function useExploreSounds() {
       playSwitch(true, true)
     } else {
       playSwitch(false, true)
-      stopSound('typing')
       stopSound('feedback')
       enabledRef.current = false
       setEnabled(false)

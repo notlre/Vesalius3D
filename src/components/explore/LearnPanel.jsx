@@ -16,7 +16,7 @@ function LearnIcon({ size = 20 }) {
   )
 }
 
-export default function LearnPanel({ learn, onClose, sounds }) {
+export default function LearnPanel({ learn, onClose, sounds, paused = false }) {
   const { session } = learn
   const { playAction, playTyping, playCorrect, playIncorrect } = sounds
   const nameModeRef = useRef(null)
@@ -30,6 +30,7 @@ export default function LearnPanel({ learn, onClose, sounds }) {
 
   const submitNameAnswer = (event) => {
     event.preventDefault()
+    if (session?.phase !== 'question' || !learn.answer.trim()) return
     const correct = learn.submitName()
     if (correct === true) playCorrect()
     else if (correct === false) playIncorrect()
@@ -52,12 +53,18 @@ export default function LearnPanel({ learn, onClose, sounds }) {
   useEffect(() => {
     if (!session) return
     if (session.phase === 'chooser') nameModeRef.current?.focus()
-    else if (session.phase === 'question' && session.mode === 'nameIt') nameInputRef.current?.focus()
+    else if ((session.phase === 'question' || session.phase === 'feedback') && session.mode === 'nameIt') nameInputRef.current?.focus()
     else if (session.phase === 'question') questionHeadingRef.current?.focus()
     else if (session.phase === 'feedback' && session.mode === 'findIt' && !session.feedback.correct && !session.feedback.revealed) findAnswerRef.current?.focus()
     else if (session.phase === 'feedback') nextRef.current?.focus()
     else if (session.phase === 'results') resultsHeadingRef.current?.focus()
   }, [session])
+
+  useEffect(() => {
+    if (paused || session?.phase !== 'feedback' || session.mode !== 'nameIt') return undefined
+    const timer = window.setTimeout(learn.advance, 800)
+    return () => window.clearTimeout(timer)
+  }, [learn.advance, paused, session?.index, session?.mode, session?.phase])
 
   if (!session) return null
   const regionText = regionData.regions.find(({ id }) => id === session.region)?.[session.system]
@@ -144,12 +151,11 @@ export default function LearnPanel({ learn, onClose, sounds }) {
         <>
           {session.mode === 'nameIt' ? (
             <>
-              {session.phase === 'feedback' && (
-                <p className={`learn-feedback learn-name-feedback ${session.feedback.correct ? 'is-correct' : 'is-incorrect'}`} role="status" aria-live="polite">
-                  {session.feedback.correct ? 'Correct.' : `Not quite. The answer is ${current.name}`}
-                </p>
-              )}
-              <form className="learn-answer-form" onSubmit={submitNameAnswer}>
+              <form
+                className="learn-answer-form"
+                data-answer-state={session.phase === 'feedback' ? (session.feedback.correct ? 'correct' : 'incorrect') : undefined}
+                onSubmit={submitNameAnswer}
+              >
                 <label className="sr-only" htmlFor="learn-answer">Name the highlighted part</label>
                 <input
                   ref={nameInputRef}
@@ -159,19 +165,18 @@ export default function LearnPanel({ learn, onClose, sounds }) {
                   onInput={handleNameInput}
                   onCompositionStart={() => { compositionRef.current = true }}
                   onCompositionEnd={handleCompositionEnd}
-                  disabled={session.phase === 'feedback'}
-                  placeholder="Enter the name of the part…"
+                  readOnly={session.phase === 'feedback'}
+                  aria-invalid={session.phase === 'feedback' && !session.feedback.correct ? 'true' : undefined}
+                  placeholder=""
                   autoComplete="off"
+                  enterKeyHint="done"
+                  spellCheck="false"
                   className="learn-answer-input"
                 />
-                {session.phase === 'question' ? (
-                  <button type="submit" className="learn-primary-action" aria-label="Submit answer" disabled={!learn.answer.trim()}>
-                    <ArrowRightIcon size={21} />
-                  </button>
-                ) : (
-                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={() => { playAction(); learn.advance() }} aria-label="Next question">
-                    <ArrowRightIcon size={21} />
-                  </button>
+                {session.phase === 'feedback' && (
+                  <p className="sr-only" role="status" aria-live="assertive">
+                    {session.feedback.correct ? 'Correct.' : `Not quite. The answer is ${current.name}.`}
+                  </p>
                 )}
               </form>
               {questionTracker}
