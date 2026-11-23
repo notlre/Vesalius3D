@@ -385,7 +385,7 @@
     padding: 6px 3px;
     border-radius: 14px;
     transform: none;
-    translate: none;
+    --tw-translate-x: 0;
   }
   .viewer-toolbar > button { width: 44px; height: 44px; }
   .viewer-toolbar-settings { width: 100%; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 8px; padding: 2px 4px 4px; }
