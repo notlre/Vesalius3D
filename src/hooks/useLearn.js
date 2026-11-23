@@ -35,9 +35,11 @@ export function useLearn() {
 
   const submitName = useCallback((value = answer) => {
     if (!session || session.phase !== 'question' || session.mode !== 'nameIt') return null
-    const correct = answerMatchesLearnPart(session.questions[session.index], value)
+    const question = session.questions[session.index]
+    const submittedAnswer = value.trim()
+    const correct = answerMatchesLearnPart(question, submittedAnswer)
     submit(correct)
-    setAnswer('')
+    setAnswer(correct ? submittedAnswer : question.name)
     return correct
   }, [answer, session, submit])
 

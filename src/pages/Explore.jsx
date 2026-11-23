@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useExploreState } from '../hooks/useExploreState'
 import { useExploreSounds } from '../audio/useExploreSounds'
 import { useChat } from '../hooks/useChat'
@@ -13,12 +13,14 @@ import NotebookWindow from '../components/notes/NotebookWindow'
 import { useNotes } from '../hooks/useNotes'
 import { useLearn } from '../hooks/useLearn'
 import LearnPanel from '../components/explore/LearnPanel'
+import LearnExitDialog from '../components/explore/LearnExitDialog'
 import './explore.css'
 
 const Viewer = lazy(() => import('../components/viewer/Viewer'))
 const InfoPanel = lazy(() => import('../components/explore/InfoPanel'))
 
 function ExploreContent() {
+  const navigate = useNavigate()
   const {
     system,
     panelOpen,
@@ -45,18 +47,57 @@ function ExploreContent() {
   const learnTrigger = useRef(null)
   const missingRegionTimer = useRef(null)
   const openingLearn = useRef(false)
+  const pendingLearnExit = useRef(null)
+  const learnExitTrigger = useRef(null)
   const [notebookOpen, setNotebookOpen] = useState(false)
   const [notebookMinimized, setNotebookMinimized] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [missingRegion, setMissingRegion] = useState(false)
+  const [learnExitOpen, setLearnExitOpen] = useState(false)
   const notes = useNotes()
   const learn = useLearn()
   const sounds = useExploreSounds()
   const { playAction, playCorrect, playIncorrect } = sounds
-  const selectRegionWithSound = useCallback((id) => {
+  const closeLearnSession = learn.close
+  const learnExitGuarded = Boolean(learn.session && learn.session.phase !== 'results')
+  const queueLearnExit = useCallback((action = null, sound = playAction) => {
+    pendingLearnExit.current = { action, sound }
+    learnExitTrigger.current = document.activeElement
+    setLearnExitOpen(true)
+  }, [playAction])
+  const runExploreAction = useCallback((action, sound = playAction) => {
+    if (learnExitGuarded) {
+      queueLearnExit(action, sound)
+      return
+    }
+    if (learn.active) closeLearnSession()
+    sound?.()
+    void action?.()
+  }, [closeLearnSession, learn.active, learnExitGuarded, playAction, queueLearnExit])
+  const continueLearning = useCallback(() => {
+    pendingLearnExit.current = null
+    setLearnExitOpen(false)
     playAction()
-    selectRegion(id)
-  }, [playAction, selectRegion])
+    requestAnimationFrame(() => {
+      const answer = document.querySelector('#learn-answer')
+      if (answer) answer.focus({ preventScroll: true })
+      else if (learnExitTrigger.current?.isConnected) learnExitTrigger.current.focus({ preventScroll: true })
+    })
+  }, [playAction])
+  const leaveLearning = useCallback(() => {
+    const pending = pendingLearnExit.current
+    pendingLearnExit.current = null
+    setLearnExitOpen(false)
+    closeLearnSession()
+    requestAnimationFrame(() => {
+      pending?.sound?.()
+      if (pending?.action) void pending.action()
+      else learnTrigger.current?.focus({ preventScroll: true })
+    })
+  }, [closeLearnSession])
+  const selectRegionWithSound = useCallback((id) => {
+    runExploreAction(() => selectRegion(id))
+  }, [runExploreAction, selectRegion])
   const selectPartWithSound = useCallback((piece) => {
     playAction()
     selectPart(piece)
@@ -83,20 +124,18 @@ function ExploreContent() {
     setChatOpen(false)
     playAction()
   }
-  const closeLearnSession = learn.close
-  const openNotebook = async () => {
+  const openNotebookNow = async () => {
     if (notebookOpen) {
       if (await notes.flush()) {
         setNotebookOpen(false)
-        playAction()
       }
       return
     }
     setChatOpen(false)
     setNotebookMinimized(false)
     setNotebookOpen(true)
-    playAction()
   }
+  const openNotebook = () => runExploreAction(openNotebookNow)
   const closeNotebook = () => {
     setNotebookOpen(false)
     playAction()
@@ -106,6 +145,10 @@ function ExploreContent() {
     playAction()
     requestAnimationFrame(() => learnTrigger.current?.focus())
   }, [closeLearnSession, playAction])
+  const requestCloseLearn = useCallback(() => {
+    if (learnExitGuarded) queueLearnExit()
+    else closeLearn()
+  }, [closeLearn, learnExitGuarded, queueLearnExit])
   const openLearn = async () => {
     if (learn.active || openingLearn.current) return
     if (!framedRegion) {
@@ -134,14 +177,15 @@ function ExploreContent() {
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key !== 'Escape') return
+      if (learnExitOpen) return
       if (learn.active) {
         e.preventDefault()
-        closeLearn()
+        requestCloseLearn()
       } else if (!notebookOpen && !chatOpen) resetView()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [resetView, notebookOpen, chatOpen, learn.active, closeLearn])
+  }, [resetView, notebookOpen, chatOpen, learn.active, learnExitOpen, requestCloseLearn])
 
   useEffect(() => () => clearTimeout(missingRegionTimer.current), [])
 
@@ -166,6 +210,11 @@ function ExploreContent() {
         <Link
           to="/"
           aria-label="Vesalius3D home"
+          onClick={(event) => {
+            if (!learn.active) return
+            event.preventDefault()
+            runExploreAction(() => navigate('/'))
+          }}
           className="motion-text motion-safe:animate-info-in font-sans text-xl font-bold tracking-tight text-ink app:text-2xl"
         >
           <Wordmark />
@@ -208,7 +257,7 @@ function ExploreContent() {
           className="h-full w-full min-h-0"
         />
         </Suspense>
-        <LearnPanel learn={learn} onClose={closeLearn} sounds={sounds} />
+        <LearnPanel learn={learn} onClose={requestCloseLearn} sounds={sounds} paused={learnExitOpen} />
       </div>
 
       <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] app:col-span-2 app:grid-cols-2 viewer:contents">
@@ -216,9 +265,9 @@ function ExploreContent() {
           <section className="explore-card" aria-labelledby="regions-heading">
             <div className="explore-card-header">
               <h2 id="regions-heading" className="explore-card-title">Regions</h2>
-              <SystemToggle system={system} onChange={setSystem} onSoundSwitch={sounds.playSwitch} disabled={learn.controlsLocked} className="explore-card-system" />
+              <SystemToggle system={system} onChange={(nextSystem) => runExploreAction(() => setSystem(nextSystem), () => sounds.playSwitch(nextSystem === 'muscular'))} className="explore-card-system" />
             </div>
-            <RegionList system={system} region={framedRegion} onSelect={selectRegionWithSound} progressForRegion={learn.regionProgress} locked={learn.controlsLocked} />
+            <RegionList system={system} region={framedRegion} onSelect={selectRegionWithSound} progressForRegion={learn.regionProgress} />
           </section>
 
           <section className="explore-card" aria-labelledby="study-heading">
@@ -237,7 +286,7 @@ function ExploreContent() {
                 <span>Learn</span>
               </button>
               {missingRegion && <p className="learn-region-notice" role="status" aria-live="polite">Select a region first.</p>}
-              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" disabled={learn.active} onClick={openNotebook}>
+              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
                 <span className="explore-card-icon">
                   <PenIcon size={20} />
                 </span>
@@ -287,6 +336,7 @@ function ExploreContent() {
         minimized={notebookMinimized}
         onMinimizedChange={setNotebookMinimized}
       />
+      <LearnExitDialog open={learnExitOpen} onContinue={continueLearning} onLeave={leaveLearning} />
     </main>
   )
 }
