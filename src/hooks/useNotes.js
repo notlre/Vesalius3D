@@ -14,12 +14,13 @@ async function request(path, options = {}) {
     credentials: 'same-origin',
   })
   if (response.status === 204) return null
-  const value = await response.json().catch(() => ({}))
+  const value = await response.json().catch(() => null)
+  if (response.ok && value == null) throw new Error('Notes service is unavailable.')
   if (import.meta.env.DEV) {
     const operation = path.includes('include=active') ? 'bootstrap' : method.toLowerCase()
     console.debug(`[notes:${operation}] ${response.status} · ${(performance.now() - startedAt).toFixed(0)} ms client · ${response.headers.get('server-timing') ?? 'no server timing'}`)
   }
-  if (!response.ok) throw new Error(value.error || 'Notebook could not be saved. Try again.')
+  if (!response.ok) throw new Error(value?.error || 'Notebook could not be saved. Try again.')
   return value
 }
 

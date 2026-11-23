@@ -60,6 +60,7 @@
 .notebook-surface[data-minimized="true"] .notebook-content,
 .notebook-surface[data-minimized="true"] .notebook-inline-error,
 .notebook-surface[data-minimized="true"] .notebook-overlay-panel { display: none; }
+.notebook-surface[data-minimized="true"] .notebook-window-menu { display: none; }
 
 .notebook-header {
   position: relative;
