@@ -19,7 +19,7 @@ function nameIndex(chunks) {
   return indexes.get(chunks)
 }
 
-function namedTargets(question, system, chunks) {
+function namedTargets(question, system, chunks, preferredParts = []) {
   const text = ` ${normalize(question)} `
   const occupied = []
   const targets = []
@@ -31,12 +31,17 @@ function namedTargets(question, system, chunks) {
         occupied.push([start, end])
         const before = text.slice(0, start).match(/(?:left|right|left and right|right and left)\s*$/)?.[0] ?? ''
         const after = text.slice(end - 1).match(/^\s*(?:bone|muscle)?\s*(left|right)?\s*(\d+)?/)
-        const sides = [...new Set(`${before} ${after?.[1] ?? ''}`.match(/left|right/g) ?? ['right'])]
+        const statedSides = [...new Set(`${before} ${after?.[1] ?? ''}`.match(/left|right/g) ?? [])]
+        const sides = statedSides.length ? statedSides : ['right']
         const ordinal = after?.[2]
         const candidates = entries.filter((entry) => !ordinal || entry.title.endsWith(` #${ordinal}`))
         const preferred = candidates.some((entry) => entry.system === system) ? candidates.filter((entry) => entry.system === system) : candidates
+        const referenced = !statedSides.length && preferredParts.filter((part) => part.system === preferred[0]?.system
+          && normalize(part.structure) === name && preferred.some((entry) => entry.id === part.id))
         for (const side of sides) {
-          const target = preferred.find((entry) => entry.side === side) ?? preferred[0]
+          const target = referenced.length
+            ? referenced.find((part) => part.side === side) ?? referenced[0]
+            : preferred.find((entry) => entry.side === side) ?? preferred[0]
           if (target && !targets.some(({ id }) => id === target.id)) targets.push(target)
         }
       }
@@ -55,13 +60,13 @@ export function resolveSubject(question, context, chunks, _messages = [], refere
   const asksMuscular = /\b(muscular|muscles?)\b/i.test(query)
   const asksSkeletal = /\b(skeletal|bones?)\b/i.test(query)
   const requestedSystem = asksMuscular === asksSkeletal ? null : asksMuscular ? 'muscular' : 'skeletal'
-  const explicit = namedTargets(query, requestedSystem ?? context.system, chunks)
   const attachedTargets = references.flatMap((reference) => {
     if (reference.kind === 'model') return []
     return chunks.filter((chunk) => chunk.system === reference.system
       && (reference.kind === 'part' ? chunk.kind === 'part' && chunk.partId === reference.partId
         : chunk.kind === 'region' && chunk.region === reference.region))
   })
+  const explicit = namedTargets(query, requestedSystem ?? context.system, chunks, attachedTargets)
   const targets = [...attachedTargets, ...explicit]
   const uniqueTargets = [...new Map(targets.map((target) => [target.id, target])).values()]
   const models = references.filter(({ kind }) => kind === 'model').map((reference) => ({

@@ -99,7 +99,9 @@ The API assigns notes to an anonymous browser using a signed, HTTP-only cookie. 
 
 Ask Vesalius uses Gemini for embeddings and streamed answers, and Upstash Redis for rate limits. The checked-in knowledge base at `api/_lib/kb.json` is used at runtime; Vercel builds do not call the embedding API.
 
-Chat questions can attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Selection-dependent wording such as “what is this?” asks for an attachment or named structure; the viewer selection alone is not treated as a reference. Cross-system questions retrieve evidence from both models and abstain when sources do not support the connection.
+Type `@` in the chat input to attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Selection-dependent wording such as “what is this?” asks for an attachment or named structure; the viewer selection alone is not treated as a reference. Cross-system questions retrieve evidence from both models and abstain when sources do not support the connection.
+
+Attachment lookups use a reviewed local evidence table. Requests to show supported muscle–bone attachments can switch models and highlight a group, with clickable result pills and citations. These are examples supported by current sources, not complete anatomical lists. Click a result to focus it, or its `@` action to attach it to the next question. The lookup can also find bones attached to a muscle. Movement or proximity alone does not establish an attachment. Ordinary explanation questions do not move the viewer.
 
 The default limits are 20 requests per IP per hour, 200 per project per Pacific day, 10 per project per rolling minute, and two concurrent requests. Chat is unavailable if Gemini or Redis is not configured.
 

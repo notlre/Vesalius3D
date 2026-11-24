@@ -29,6 +29,10 @@ function ExploreContent() {
     isolatedRegion,
     toggleIsolation,
     part,
+    selectedGroup,
+    focusGroup,
+    clearGroup,
+    navigationRevision,
     showFascia,
     toggleFascia,
     resetToken,
@@ -106,6 +110,10 @@ function ExploreContent() {
     playAction()
     focusAnatomy(target)
   }, [playAction, focusAnatomy])
+  const focusGroupWithSound = useCallback((target) => {
+    playAction()
+    focusGroup(target)
+  }, [playAction, focusGroup])
   const closePanel = () => {
     playAction()
     togglePanel()
@@ -165,13 +173,14 @@ function ExploreContent() {
       }
       setChatOpen(false)
       setMissingRegion(false)
+      clearGroup()
       learn.open(system, framedRegion)
       playAction()
     } finally {
       openingLearn.current = false
     }
   }
-  const chat = useChat({ system, region: framedRegion, partId: part?.id ?? null }, focusAnatomy)
+  const chat = useChat({ system, region: framedRegion, partId: part?.id ?? null }, focusAnatomy, focusGroup, navigationRevision)
 
   // Esc returns the camera to the whole body
   useEffect(() => {
@@ -239,7 +248,7 @@ function ExploreContent() {
           isolatedRegion={isolatedRegion}
           onToggleIsolation={toggleIsolation}
           framedPart={learn.active ? null : part?.id ?? null}
-          framedParts={learn.active ? learn.activeModelPartIds : null}
+          framedParts={learn.active ? learn.activeModelPartIds : selectedGroup?.partIds ?? null}
           resetToken={resetToken}
           onReset={learn.active ? refitView : resetView}
           onSelectRegion={selectRegionWithSound}
@@ -315,7 +324,7 @@ function ExploreContent() {
           <div className="min-h-0 overflow-hidden">
             <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={framedRegion} part={part} showFascia={showFascia} onSelectPart={selectPartWithSound} chat={chat} onFocus={focusAnatomyWithSound} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
+                  <InfoPanel system={system} region={framedRegion} part={part} selectedGroup={selectedGroup} onFocusGroup={focusGroupWithSound} showFascia={showFascia} onSelectPart={selectPartWithSound} chat={chat} onFocus={focusAnatomyWithSound} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
                 </Suspense>
             </div>
           </div>

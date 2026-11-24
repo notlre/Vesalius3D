@@ -1,56 +1,180 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { currentReference, referenceCatalog, referenceKey } from '../../utils/chatReferences'
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { partLabel, partReference, referenceCatalog, referenceKey } from '../../utils/chatReferences'
+import { groupTargets, validateFocusGroup, validateFocusTarget } from '../../utils/anatomyTargets'
 import { searchParts } from '../../utils/searchParts'
 import './chat.css'
 
 const STARTERS = ['What does the atlas do?', 'Where is the femur?', 'Which muscles move the thumb?']
+const CATEGORIES = [['model', 'Models'], ['region', 'Regions'], ['part', 'Parts']]
+
+function findReferenceTrigger(value, caret) {
+  const beforeCaret = value.slice(0, caret)
+  const start = beforeCaret.lastIndexOf('@')
+  if (start < 0) return null
+  const previous = beforeCaret[start - 1]
+  const boundaryChars = ['(', '[', '{', '"', "'", '<', ',', '.', ';', ':', '?', '!']
+  if (previous && !/\s/u.test(previous) && !boundaryChars.includes(previous)) return null
+  const query = beforeCaret.slice(start + 1)
+  if (/[\r\n]/u.test(query)) return null
+  return { start, end: caret, caret, query }
+}
 
 function AnswerText({ message, onFocus }) {
   return message.content.split(/(\[\d+\])/g).map((text, index) => {
     const source = message.complete && message.sources?.find((item) => `[${item.number}]` === text)
-    return source
-      ? source.type === 'website'
-        ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus(source.target)}>{text}</button>
-        : <a key={index} className="chat-inline-citation" href={source.url} target="_blank" rel="noreferrer" aria-label={`Open source ${source.number}, ${source.title}`}>{text}</a>
-      : text
+    const target = source?.type === 'website' ? validateFocusTarget(source.target) : null
+    return target
+      ? <button key={index} type="button" className="chat-inline-citation" aria-label={`Show source ${source.number}, ${source.title}`} onClick={() => onFocus?.(target)}>{text}</button>
+      : source?.type === 'document'
+        ? <a key={index} className="chat-inline-citation" href={source.url} target="_blank" rel="noreferrer" aria-label={`Open source ${source.number}, ${source.title}`}>{text}</a>
+        : text
   })
 }
 
-export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, system, context, part, triggerRef }) {
+function groupTitle(group, catalog) {
+  const region = catalog.find((item) => item.kind === 'region' && item.system === group.system && item.region === group.region)
+  const label = region?.label.split(' · ')[0] ?? group.region
+  return `${label} · ${group.system === 'skeletal' ? 'Skeletal' : 'Muscular'}`
+}
+
+function MessageGroups({ message, catalog, onFocusGroup }) {
+  const groups = []
+  const seen = new Set()
+  const addGroup = (group) => {
+    const valid = validateFocusGroup(group)
+    if (!valid) return
+    const key = `${valid.system}:${valid.region}`
+    if (seen.has(key)) return
+    seen.add(key)
+    groups.push(valid)
+  }
+  addGroup(message.focusGroup)
+  const evidenceTargets = message.relatedWasProvided
+    ? (message.related ?? []).map(({ target }) => target)
+    : message.focusGroup
+      ? (message.sources ?? []).flatMap((source) => {
+        const target = source?.type === 'website' ? validateFocusTarget(source.target) : null
+        return target ? [target] : []
+      })
+      : []
+  for (const group of groupTargets(evidenceTargets)) {
+    addGroup(group)
+  }
+  if (!groups.length) return null
+
+  return <div className="chat-result-groups" aria-label="Anatomy groups">
+    {groups.map((group) => {
+      const title = groupTitle(group, catalog)
+      const labels = group.partIds.map((partId) => partLabel(group.system, partId)).filter(Boolean)
+      return <section className="chat-result-group" key={`${group.system}:${group.region}`}>
+        <div>
+          <strong>{title}</strong>
+          <span>{group.partIds.length} {group.partIds.length === 1 ? 'part' : 'parts'}</span>
+        </div>
+        {labels.length > 0 && <ul aria-label={`${title} members`}>{labels.map((label) => <li key={label}>{label}</li>)}</ul>}
+        <button type="button" className="chat-group-action" onClick={() => {
+          const target = validateFocusGroup(group)
+          if (target) onFocusGroup?.(target)
+        }}>Show group in viewer</button>
+      </section>
+    })}
+  </div>
+}
+
+export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, contextLabel, system, triggerRef }) {
   const [draft, setDraft] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
   const [referenceCategory, setReferenceCategory] = useState('part')
   const [referenceQuery, setReferenceQuery] = useState('')
+  const [activeChoice, setActiveChoice] = useState(0)
+  const [referenceStatus, setReferenceStatus] = useState('')
   const panelId = useId()
+  const pickerListId = `${panelId}-reference-options`
   const input = useRef(null)
   const transcript = useRef(null)
   const referenceSearch = useRef(null)
-  const referenceButton = useRef(null)
+  const referenceOptions = useRef(null)
+  const pickerTrigger = useRef(null)
+  const pickerOpenRef = useRef(false)
+  const panelWasOpen = useRef(false)
+  const restoreCaret = useRef(null)
   const followAnswer = useRef(true)
   const { messages, loading, error, references, addReference, removeReference, send, stop, clear } = chat
   const catalog = useMemo(() => referenceCatalog(), [])
   const choices = useMemo(() => {
     const selected = new Set(references.map(referenceKey))
-    return searchParts(catalog, referenceQuery).filter((item) => item.kind === referenceCategory && !selected.has(referenceKey(item))).slice(0, 60)
+    return searchParts(catalog, referenceQuery)
+      .filter((item) => item.kind === referenceCategory && !selected.has(referenceKey(item)))
+      .slice(0, 60)
   }, [catalog, referenceCategory, referenceQuery, references])
+
+  const closePicker = useCallback((caret = pickerTrigger.current?.caret) => {
+    if (caret != null) restoreCaret.current = caret
+    pickerTrigger.current = null
+    setPickerOpen(false)
+    setReferenceQuery('')
+    setActiveChoice(0)
+  }, [])
+
+  const openPicker = useCallback((trigger) => {
+    pickerTrigger.current = trigger
+    setReferenceQuery(trigger.query)
+    setReferenceStatus('')
+    setActiveChoice(0)
+    setPickerOpen(true)
+  }, [])
+
+  const describeReferenceOutcome = (result, label) => {
+    if (result === 'duplicate') setReferenceStatus(`${label} is already attached.`)
+    else if (result === 'limit') setReferenceStatus('You can attach up to five anatomy references. Remove one to add another.')
+    else setReferenceStatus(`${label} added to your next question.`)
+  }
+
+  const selectReference = (reference) => {
+    const result = addReference(reference)
+    if (result === 'duplicate' || result === 'limit') {
+      describeReferenceOutcome(result, reference.label)
+      return
+    }
+    const trigger = pickerTrigger.current
+    if (trigger) {
+      const nextDraft = draft.slice(0, trigger.start) + draft.slice(trigger.end)
+      setDraft(nextDraft)
+      closePicker(trigger.start)
+    } else closePicker()
+    describeReferenceOutcome(result, reference.label)
+  }
+
+  const attachRelated = (item) => {
+    const target = validateFocusTarget(item.target)
+    const reference = target && partReference(target, item.label)
+    if (!reference) return
+    describeReferenceOutcome(addReference(reference), reference.label)
+  }
 
   useEffect(() => {
     if (!open) return
-    const trigger = triggerRef.current
-    input.current?.focus({ preventScroll: true })
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      if (pickerOpen) { setPickerOpen(false); return }
+      if (pickerOpenRef.current) { closePicker(); return }
       onClose()
     }
     document.addEventListener('keydown', onKeyDown, true)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown, true)
+    return () => document.removeEventListener('keydown', onKeyDown, true)
+  }, [open, onClose, closePicker])
+
+  useEffect(() => {
+    if (open) {
+      panelWasOpen.current = true
+      input.current?.focus({ preventScroll: true })
+    } else if (panelWasOpen.current) {
+      panelWasOpen.current = false
+      const trigger = triggerRef.current
       if (trigger?.isConnected) trigger.focus({ preventScroll: true })
     }
-  }, [open, onClose, triggerRef, pickerOpen])
+  }, [open, triggerRef])
 
   useEffect(() => {
     const element = transcript.current
@@ -59,17 +183,50 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
     }
   }, [messages, open])
 
-  useEffect(() => {
-    if (pickerOpen) referenceSearch.current?.focus()
-    else if (open) referenceButton.current?.focus({ preventScroll: true })
+  useLayoutEffect(() => {
+    pickerOpenRef.current = pickerOpen
+  }, [pickerOpen])
+
+  useLayoutEffect(() => {
+    if (pickerOpen) {
+      referenceSearch.current?.focus({ preventScroll: true })
+      return
+    }
+    if (!open) return
+    input.current?.focus({ preventScroll: true })
+    if (restoreCaret.current != null) {
+      const caret = restoreCaret.current
+      restoreCaret.current = null
+      input.current?.setSelectionRange(caret, caret)
+    }
   }, [pickerOpen, open])
+
+  useEffect(() => {
+    referenceOptions.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' })
+  }, [activeChoice, choices])
+
+  const handleDraftChange = (event) => {
+    const { value, selectionStart } = event.currentTarget
+    setDraft(value)
+    if (event.nativeEvent.isComposing) return
+    const trigger = findReferenceTrigger(value, selectionStart)
+    if (trigger) openPicker(trigger)
+  }
+
+  const handleCompositionEnd = (event) => {
+    const { value, selectionStart } = event.currentTarget
+    setDraft(value)
+    const trigger = findReferenceTrigger(value, selectionStart)
+    if (trigger) openPicker(trigger)
+  }
 
   const submit = (event) => {
     event.preventDefault()
-    if (loading || !draft.trim()) return
+    if (loading || pickerOpen || !draft.trim()) return
     followAnswer.current = true
     send(draft)
     setDraft('')
+    setReferenceStatus('')
     input.current?.focus()
   }
 
@@ -96,13 +253,13 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
             <p className="chat-eyebrow">Your anatomy study partner</p>
             <h2 id={panelId + '-title'} className="sr-only">Ask Vesalius</h2>
           </div>
-          <button type="button" onClick={() => { setPickerOpen(false); onClose() }} className="chat-icon-button" aria-label="Close chat and return to anatomy" title="Return to anatomy">
+          <button type="button" onClick={() => { closePicker(); onClose() }} className="chat-icon-button" aria-label="Close chat and return to anatomy" title="Return to anatomy">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </div>
         <div className="chat-context-row">
           <p className="chat-context"><span>{system === 'skeletal' ? 'Skeletal' : 'Muscular'}</span> · {contextLabel}</p>
-          <button type="button" disabled={loading || !(messages.length || draft || references.length)} onClick={() => { clear(); setDraft(''); setPickerOpen(false) }} className="chat-text-button">Clear chat</button>
+          <button type="button" disabled={loading || !(messages.length || draft || references.length)} onClick={() => { clear(); setDraft(''); setReferenceStatus(''); closePicker() }} className="chat-text-button">Clear chat</button>
         </div>
       </header>
 
@@ -138,29 +295,53 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
             <div className="chat-message-body">
               {message.content
                 ? <AnswerText message={message} onFocus={onFocus} />
-                : <span className="chat-pending" aria-label="Looking through the anatomy sources"><span aria-hidden="true"><i /><i /><i /></span></span>}
+                : loading && open && message.role === 'assistant' && !message.complete
+                  ? <span className="chat-pending" aria-label="Looking through the anatomy sources"><span aria-hidden="true"><i /><i /><i /></span></span>
+                  : null}
             </div>
             {message.role === 'user' && message.references?.length > 0 && <div className="chat-message-references" aria-label="Question references">{message.references.map((reference) => <span key={referenceKey(reference)}>{reference.label}</span>)}</div>}
+            {message.complete && message.related?.length > 0 && <div className="chat-related-results" aria-label="Related anatomy structures">
+              <p className="chat-eyebrow">Supported attachments</p>
+              <ul>
+                {message.related.map((item) => <li key={`${item.target.system}:${item.target.partId}`}>
+                  <button type="button" className="chat-related-pill" onClick={() => {
+                    const target = validateFocusTarget(item.target)
+                    if (target) onFocus?.(target)
+                  }} aria-label={`Show ${item.label} in viewer`}>
+                    <span>{item.label}</span>
+                    <small>Attachment · {item.sourceNumbers.map((number) => `[${number}]`).join(', ')}</small>
+                  </button>
+                  <button type="button" className="chat-related-attach" aria-label={`Attach ${item.label} to next question`} onClick={() => attachRelated(item)}>@ attach</button>
+                </li>)}
+              </ul>
+            </div>}
+            {message.complete && <MessageGroups message={message} catalog={catalog} onFocusGroup={onFocusGroup} />}
             {message.complete && message.sources?.length > 0 && (
               <div className="chat-sources">
                 <p className="chat-eyebrow">Sources</p>
                 <ul aria-label="Answer sources">
-                  {message.sources.map((source) => (
-                    <li key={source.number}>
-                      {source.type === 'website' ? <button type="button" onClick={() => onFocus(source.target)} className="chat-source-button">
+                  {message.sources.map((source) => {
+                    const target = source.type === 'website' ? validateFocusTarget(source.target) : null
+                    return <li key={source.number}>
+                      {target ? <button type="button" onClick={() => onFocus?.(target)} className="chat-source-button">
                         <span className="chat-source-number">{source.number}</span>
                         {source.title.replace('Vesalius3D · ', '')}
-                      </button> : <a href={source.url} target="_blank" rel="noreferrer" className="chat-source-button"><span className="chat-source-number">{source.number}</span>{source.title}</a>}
+                      </button> : source.type === 'website'
+                        ? <span className="chat-source-button"><span className="chat-source-number">{source.number}</span>{source.title.replace('Vesalius3D · ', '')}</span>
+                        : <a href={source.url} target="_blank" rel="noreferrer" className="chat-source-button"><span className="chat-source-number">{source.number}</span>{source.title}</a>}
                       {source.type !== 'website' && source.reference && (
                         <a href={source.reference.url} target="_blank" rel="noreferrer" className="chat-reference">Reference</a>
                       )}
                     </li>
-                  ))}
+                  })}
                 </ul>
               </div>
             )}
             {message.complete && message.focus && (
-              <button type="button" className="chat-text-button chat-show-again" onClick={() => onFocus(message.focus)}>Show again in viewer</button>
+              <button type="button" className="chat-text-button chat-show-again" onClick={() => {
+                const target = validateFocusTarget(message.focus)
+                if (target) onFocus?.(target)
+              }}>Show again in viewer</button>
             )}
           </article>
         ))}
@@ -169,47 +350,72 @@ export default function ChatPanel({ chat, onFocus, open, onClose, contextLabel, 
       <p role="status" className="sr-only">{loading ? 'Vesalius is answering.' : messages.at(-1)?.role === 'assistant' ? messages.at(-1).content : ''}</p>
       <footer className="chat-composer viewer-scrollbar">
         {error && <p role="alert" className="chat-error">{error}</p>}
-        {references.length > 0 && <div className="chat-reference-chips" aria-label="References for next question">{references.map((reference) => <span className="chat-reference-chip" key={referenceKey(reference)}>{reference.label}<button type="button" onClick={() => removeReference(reference)} aria-label={`Remove ${reference.label}`}>×</button></span>)}</div>}
+        {references.length > 0 && <div className="chat-reference-chips" aria-label="References for next question">{references.map((reference) => <span className="chat-reference-chip" key={referenceKey(reference)}>{reference.label}<button type="button" onClick={() => { removeReference(reference); setReferenceStatus(`${reference.label} removed.`) }} aria-label={`Remove ${reference.label}`}>×</button></span>)}</div>}
+        {(referenceStatus || references.length > 0) && <p role="status" className="chat-reference-status">{referenceStatus || `${references.length} of 5 anatomy references attached.`}</p>}
         {pickerOpen && open && <section className="chat-reference-picker" aria-label="Add an anatomy reference">
-          <div className="chat-reference-picker-head"><strong>Add a reference</strong><button type="button" className="chat-text-button" onClick={() => setPickerOpen(false)}>Done</button></div>
-          <div className="chat-reference-categories" aria-label="Reference type">{[['model', 'Models'], ['region', 'Regions'], ['part', 'Parts']].map(([kind, label]) => <button key={kind} type="button" aria-pressed={referenceCategory === kind} onClick={() => setReferenceCategory(kind)}>{label}</button>)}</div>
-          <input ref={referenceSearch} aria-label="Search anatomy references" value={referenceQuery} onChange={(event) => setReferenceQuery(event.target.value)} placeholder="Search models, regions, or parts" />
-          <div className="chat-reference-options" aria-label="Anatomy references">
-            {choices.map((reference) => <button key={referenceKey(reference)} type="button" disabled={references.length >= 5} onClick={() => { addReference(reference); setReferenceQuery('') }}><span>{reference.label}</span><small>{reference.kind}</small></button>)}
-            {!choices.length && <p>No matching references.</p>}
+          <div className="chat-reference-picker-head"><strong>Reference anatomy</strong><button type="button" className="chat-text-button" onClick={() => closePicker()}>Cancel</button></div>
+          <div className="chat-reference-categories" aria-label="Reference type">{CATEGORIES.map(([kind, label]) => <button key={kind} type="button" aria-pressed={referenceCategory === kind} onClick={() => { setReferenceCategory(kind); setActiveChoice(0) }}>{label}</button>)}</div>
+          <input
+            ref={referenceSearch}
+            role="combobox"
+            aria-label="Search anatomy references"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            aria-controls={pickerListId}
+            aria-activedescendant={choices[activeChoice] ? `${pickerListId}-option-${activeChoice}` : undefined}
+            value={referenceQuery}
+            onChange={(event) => { setReferenceQuery(event.target.value); setActiveChoice(0) }}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault()
+                if (choices.length) setActiveChoice((index) => (index + (event.key === 'ArrowDown' ? 1 : choices.length - 1)) % choices.length)
+              } else if (event.key === 'Enter') {
+                event.preventDefault()
+                if (choices.length) selectReference(choices[Math.min(activeChoice, choices.length - 1)])
+              }
+            }}
+            placeholder="Search models, regions, or parts"
+          />
+          <div ref={referenceOptions} id={pickerListId} role="listbox" aria-label="Anatomy references" className="chat-reference-options">
+            {choices.map((reference, index) => <button
+              key={referenceKey(reference)}
+              id={`${pickerListId}-option-${index}`}
+              type="button"
+              role="option"
+              aria-selected={activeChoice === index}
+              disabled={references.length >= 5}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => selectReference(reference)}
+            ><span>{reference.label}</span><small>{reference.kind}</small></button>)}
+            {!choices.length && <p role="status">No matching references.</p>}
           </div>
           {references.length >= 5 && <p className="chat-reference-limit">Remove a reference to add another.</p>}
         </section>}
-        <div className="chat-composer-tools">
-          <button ref={referenceButton} type="button" className="chat-reference-add" aria-expanded={pickerOpen} onClick={() => setPickerOpen((value) => !value)}>Add reference</button>
-          <button type="button" className="chat-reference-add" onClick={() => {
-            const reference = currentReference(context, part)
-            const label = reference.kind === 'model' ? `${system} model` : `${part?.label ?? contextLabel} · ${system}`
-            addReference({ ...reference, label })
-          }}>Add current selection</button>
-        </div>
         <details className="chat-privacy">
           <summary>Privacy &amp; study limits</summary>
           <p>Avoid personal details. Questions, recent chat context, and attached anatomy references go to Gemini’s free service and may be reviewed or used to improve Google products. Answers may be wrong. Educational anatomy only; no personal medical assessment or recommendations.</p>
         </details>
+        <p className="chat-reference-hint">Type @ to reference anatomy.</p>
         <form onSubmit={submit}>
           <label htmlFor={panelId + '-question'} className="sr-only">Your question</label>
           <div className="chat-input-pill">
-          <textarea
-            ref={input}
-            id={panelId + '-question'}
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            maxLength={500}
-            rows={1}
-            placeholder="Ask Vesalius"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event)
-            }}
-          />
+            <textarea
+              ref={input}
+              id={panelId + '-question'}
+              value={draft}
+              onChange={handleDraftChange}
+              onCompositionEnd={handleCompositionEnd}
+              maxLength={500}
+              rows={1}
+              placeholder="Ask Vesalius"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !pickerOpen) submit(event)
+              }}
+            />
             {loading
               ? <button type="button" onClick={stop} className="chat-send-button" aria-label="Stop answer" title="Stop answer"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg></button>
-              : <button type="submit" disabled={!draft.trim()} className="chat-send-button" aria-label="Send question" title="Send question"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6Z" /><path d="m11 13 10-10" /></svg></button>}
+              : <button type="submit" disabled={!draft.trim() || pickerOpen} className="chat-send-button" aria-label="Send question" title="Send question"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 3-6 18-4-8-8-4 18-6Z" /><path d="m11 13 10-10" /></svg></button>}
           </div>
         </form>
       </footer>

@@ -5,13 +5,16 @@ import { embed, gemini, ServiceError, TEXT_MODEL } from './_lib/gemini.js'
 import { loadKnowledge, retrieve } from './_lib/retrieve.js'
 import { makePrompt, NOT_COVERED, MEDICAL_REPLY, validateAnswer } from './_lib/prompt.js'
 import { geminiEvents } from './_lib/stream.js'
-import { partById } from './_lib/catalog.js'
+import { buildChunks, partById } from './_lib/catalog.js'
 import { resolveSubject } from './_lib/subject.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
+import { addAttachmentEvidence, attachmentClarification, attachmentReply, directAttachmentResult, planAttachmentLookup } from './_lib/attachmentLookup.js'
 
 const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
-const fixedReply = (answer, sources = [], focus = null) => new Response(encode({ type: 'result', value: { answer, sources, focus } }), { headers })
+const fixedReply = (answer, sources = [], focus = null, extra = {}) => new Response(encode({
+  type: 'result', value: { answer, sources, focus, ...extra },
+}), { headers })
 export const schema = {
   type: 'OBJECT',
   properties: {
@@ -44,9 +47,44 @@ export async function handleChat(request) {
       await finish()
       return fixedReply(MEDICAL_REPLY)
     }
-    const plan = planQuestion(question, { ...context, region: null, partId: null }, messages)
+    const subjectContext = { ...context, region: null, partId: null }
+    const catalogChunks = buildChunks()
+    const initialSubject = resolveSubject(question, subjectContext, catalogChunks, messages, references)
+    if (initialSubject.clarification) {
+      await finish()
+      return fixedReply(initialSubject.clarification)
+    }
+    if (initialSubject.targets.length + initialSubject.models.length > 5) {
+      await finish()
+      return fixedReply('Please narrow your question to at most five structures and a shorter description.')
+    }
+    const attachmentPlan = planAttachmentLookup(question, initialSubject)
+    if (attachmentPlan?.pure) {
+      if (attachmentPlan.kind === 'attachment' && !initialSubject.targets.length && !initialSubject.models.length) {
+        await finish()
+        const clarification = attachmentClarification()
+        return fixedReply(clarification.answer)
+      }
+      await finish()
+      const direct = attachmentReply({ ...attachmentPlan, question })
+      return fixedReply(direct.answer, direct.sources, direct.focus, {
+        ...(direct.related ? { related: direct.related } : {}),
+        ...(direct.focusGroup ? { focusGroup: direct.focusGroup } : {}),
+      })
+    }
+    const namedShow = !attachmentPlan ? directAttachmentResult(question, initialSubject) : null
+    if (namedShow && !namedShow.plan) {
+      await finish()
+      return fixedReply(namedShow.answer, namedShow.sources, namedShow.focus, {
+        ...(namedShow.focusGroup ? { focusGroup: namedShow.focusGroup } : {}),
+      })
+    }
+    const canUseQuestionShortcut = !initialSubject.targets.length && !initialSubject.models.length
+    const proposedPlan = planQuestion(question, subjectContext, messages)
+    const plan = canUseQuestionShortcut || proposedPlan.type === 'rag'
+      ? proposedPlan : { type: 'rag', context: subjectContext, scopeRegion: null, scopeTerm: null }
     const kb = plan.type === 'rag' ? await loadKnowledge() : null
-    const direct = answerPlannedQuestion(plan)
+    const direct = canUseQuestionShortcut ? answerPlannedQuestion(plan) : null
     if (direct) {
       await finish()
       return fixedReply(direct.answer, direct.sources, direct.focus)
@@ -109,7 +147,11 @@ export async function handleChat(request) {
           if (!complete) throw new Error('Incomplete stream')
           const result = validateAnswer(JSON.parse(raw), matches)
           // Viewer actions require an explicit location request, even if the model requests a focus.
-          if (!/\b(where|show|locate|find|see|point)\b/i.test(question)) result.focus = null
+          if (!/\b(where|show|locate|find|see|point)\b/i.test(question)
+            || /\b(?:not|never|without|don't|doesn't|do not|does not)\b.{0,50}\b(?:where|show|locate|find|see|point)\b/i.test(question)) result.focus = null
+          const relatedResult = attachmentPlan?.kind === 'attachment' && !attachmentPlan.pure
+            ? addAttachmentEvidence(result, attachmentPlan) : result
+          Object.assign(result, relatedResult)
           if (result.focus?.partId != null && !/\b(left|right)\b/i.test(result.answer)) {
             const focused = partById(result.focus.system, result.focus.partId)
             if (['left', 'right'].includes(focused.side)) result.answer += ` Showing ${focused.label}.`
