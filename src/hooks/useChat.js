@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { readEvents } from '../utils/chatStream'
-import { chatHistory } from '../utils/chatHistory'
 import { referenceKey, partLabel } from '../utils/chatReferences'
 import { validateFocusGroup, validateFocusTarget } from '../utils/anatomyTargets'
 
@@ -85,6 +84,7 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [retryStatus, setRetryStatus] = useState('')
   const [references, setReferences] = useState([])
   const active = useRef(null)
   const current = useRef({ context, onFocus, onFocusGroup, navigationRevision })
@@ -93,7 +93,10 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
   }, [context, onFocus, onFocusGroup, navigationRevision])
   useEffect(() => () => active.current?.abort(), [])
 
-  const stop = () => active.current?.abort()
+  const stop = () => {
+    active.current?.abort()
+    setRetryStatus('')
+  }
   const clear = () => {
     stop()
     setMessages([])
@@ -114,27 +117,33 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
     const question = text.trim()
     if (active.current || !question || question.length > 500) return
     const sentReferences = references.map((reference) => ({ ...reference }))
-    const referenceLabels = sentReferences.map((reference) => ({ ...reference }))
+    const userReferences = sentReferences.map((reference) => ({ ...reference }))
     const controller = new AbortController()
     active.current = controller
     const sentNavigationRevision = navigationRevision
     const userId = crypto.randomUUID()
     const answerId = crypto.randomUUID()
-    const selectionKey = sentReferences.map(referenceKey).sort().join('|')
-    const history = chatHistory(messages, selectionKey)
-      .concat({ role: 'user', content: question }).slice(-5)
     setMessages((previous) => [...previous,
-      { id: userId, role: 'user', content: question, references: referenceLabels, selectionKey },
-      { id: answerId, role: 'assistant', content: '', sources: [], selectionKey },
+      { id: userId, role: 'user', content: question, references: userReferences },
+      { id: answerId, role: 'assistant', content: '', sources: [] },
     ])
     setReferences([])
     setLoading(true)
     setError('')
+    setRetryStatus('')
     let result
+    let resultReceived = false
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history, context, references: sentReferences.map((reference) => Object.fromEntries(Object.entries(reference).filter(([key]) => key !== 'label'))) }), signal: controller.signal,
+        body: JSON.stringify({
+          messages: [{ role: 'user', content: question }],
+          context: { system: context.system },
+          references: sentReferences.map((reference) => Object.fromEntries(
+            Object.entries(reference).filter(([key]) => key !== 'label'),
+          )),
+        }),
+        signal: controller.signal,
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
@@ -143,7 +152,13 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
       await readEvents(response.body, (event) => {
         if (controller.signal.aborted) return
         if (event.type === 'error') throw new Error(event.value)
-        if (event.type === 'result') result = event.value
+        if (event.type === 'status') {
+          if (!resultReceived) setRetryStatus(typeof event.value === 'string' ? event.value : '')
+        } else if (event.type === 'result') {
+          setRetryStatus('')
+          result = event.value
+          resultReceived = true
+        }
       })
       if (!result || controller.signal.aborted) throw new Error('The answer was interrupted.')
       if (typeof result.answer !== 'string') throw new Error('The answer could not be validated.')
@@ -168,6 +183,7 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
         else if (focusGroup) current.current.onFocusGroup?.(focusGroup)
       }
     } catch (failure) {
+      setRetryStatus('')
       setMessages((previous) => previous.filter((message) => message.id !== answerId))
       setError(controller.signal.aborted ? 'Answer stopped.' : failure.message)
     } finally {
@@ -177,5 +193,5 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
       }
     }
   }
-  return { messages, loading, error, references, addReference, removeReference, send, stop, clear }
+  return { messages, loading, error, retryStatus, references, addReference, removeReference, send, stop, clear }
 }

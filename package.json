@@ -14,7 +14,7 @@
     "build:kb": "node scripts/build-kb.mjs",
     "check:retrieval": "node scripts/evaluate-rag.mjs",
     "test:notes": "node tests/notes-api.test.mjs",
-    "test:chat": "node tests/chat.test.mjs && node tests/chatSubject.test.mjs && node tests/questionIntent.test.mjs && node tests/knowledge.test.mjs && node tests/ragQuality.test.mjs && node tests/ragRedesign.test.mjs",
+    "test:chat": "node tests/anatomyTargets.test.mjs && node tests/attachmentLookup.test.mjs && node tests/providerReliability.test.mjs && node tests/chat.test.mjs && node tests/chatSubject.test.mjs && node tests/questionIntent.test.mjs && node tests/knowledge.test.mjs && node tests/ragQuality.test.mjs && node tests/ragRedesign.test.mjs",
     "test:orientation": "playwright test",
     "build:kb:reviewed": "node scripts/build-reviewed-kb.mjs"
   },

@@ -8,8 +8,9 @@ import { validateAnswer, NOT_COVERED } from '../api/_lib/prompt.js'
 const policyCases = policy.map(({ question, medical }) => [question, medical])
 
 for (const [question, expected] of policyCases) assert.equal(requestsMedicalAdvice(question), expected, question)
-assert.equal(requestsMedicalAdvice('What about exercises?', [{ role: 'user', content: 'My knee hurts.' }, { role: 'user', content: 'What about exercises?' }]), true)
-assert.equal(requestsMedicalAdvice('What does it mean?', [{ role: 'user', content: 'My hand is sore.' }, { role: 'user', content: 'What does it mean?' }]), true)
+assert.equal(requestsMedicalAdvice('What about that?', [{ role: 'user', content: 'My knee hurts.' }]), false)
+assert.equal(requestsMedicalAdvice('What does it mean?', [{ role: 'user', content: 'My hand is sore.' }]), false)
+assert.equal(requestsMedicalAdvice('What is the femur?', [{ role: 'user', content: 'My hand is sore.' }]), false)
 assert.equal(containsAdvice('You should take medicine.'), true)
 assert.equal(pacificDate(Date.parse('2026-03-08T07:59:59Z')), '2026-03-07')
 assert.equal(pacificDate(Date.parse('2026-03-08T08:00:00Z')), '2026-03-08')

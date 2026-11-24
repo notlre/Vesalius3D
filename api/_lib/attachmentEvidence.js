@@ -1,6 +1,6 @@
 import muscular from '../../src/data/muscularDescriptions.json' with { type: 'json' }
 import skeletal from '../../src/data/skeletalDescriptions.json' with { type: 'json' }
-import { buildChunks } from './catalog.js'
+import { buildChunks, partById } from './catalog.js'
 
 // Fixed reviewed snapshots. Runtime source edits must fail validation rather than silently
 // changing the meaning of an already-reviewed edge.
@@ -257,8 +257,8 @@ const muscleReviews = {
     omissions: [],
   },
   'Tibialis posterior muscle': {
-    edges: [{ bone: 'Navicular bone' }],
-    omissions: ['“Other midfoot bones” is plural and does not identify exact catalog entries.'],
+    edges: [],
+    omissions: ['The source describes a tendon path to the navicular but does not explicitly establish a muscle–bone attachment; “other midfoot bones” also does not identify exact catalog entries.'],
   },
   'Vastus lateralis muscle': {
     edges: [{ bone: 'Femur' }],
@@ -333,6 +333,14 @@ function statementText(definition, field) {
   return field === 'description' ? definition.description : definition.details?.[field]
 }
 
+function assertCatalogPart(chunk, context) {
+  const part = ['skeletal', 'muscular'].includes(chunk?.system) ? partById(chunk.system, chunk.partId) : null
+  assertion(part && chunk.kind === 'part' && chunk.id === `${chunk.system}:part:${part.id}`
+    && chunk.structure === part.structure && chunk.region === part.region
+    && chunk.side === part.side && chunk.title === part.label,
+  `invalid catalog identity for ${context}`)
+}
+
 export function buildAttachmentEvidence(chunks = buildChunks()) {
   const attachmentDefinitions = Object.entries(muscular.parts)
     .filter(([, definition]) => typeof definition.details?.Attachments === 'string')
@@ -342,6 +350,7 @@ export function buildAttachmentEvidence(chunks = buildChunks()) {
   const activeEdges = []
   const ledger = []
   const sourceChunks = new Map(chunks.map((chunk) => [chunk.id, chunk]))
+  assertion(sourceChunks.size === chunks.length, 'duplicate source chunk identity')
 
   const addEdges = (structure, parts, reviewedEdges, field, quote, omissions) => {
     for (const reviewedEdge of reviewedEdges) {
@@ -359,6 +368,7 @@ export function buildAttachmentEvidence(chunks = buildChunks()) {
             muscle, bone, endpointRole: reviewedEdge.endpointRole ?? 'attachment',
             sourceIds: [...new Set(evidence.map(({ id }) => id))],
             evidenceField: field, evidenceQuote: quote, omissions,
+            evidenceStatements: [{ field, quote }],
           })
         }
       }
@@ -444,13 +454,41 @@ export function buildAttachmentEvidence(chunks = buildChunks()) {
   assertion(skeletal.parts['Xiphoid process'].description === xiphoidQuote, 'reviewed quote changed for skeletal Xiphoid process.description')
   const xiphoid = exactPart(chunks, 'skeletal', 'Xiphoid process', 'midline', xiphoidQuote)
   const diaphragm = exactPart(chunks, 'muscular', 'Diaphragm', 'midline')
-  activeEdges.push({ muscle: diaphragm, bone: xiphoid, endpointRole: 'attachment', sourceIds: [xiphoid.id], evidenceField: 'description', evidenceQuote: xiphoidQuote })
+  activeEdges.push({
+    muscle: diaphragm, bone: xiphoid, endpointRole: 'attachment', sourceIds: [xiphoid.id],
+    evidenceField: 'description', evidenceQuote: xiphoidQuote,
+    evidenceStatements: [{ field: 'description', quote: xiphoidQuote }],
+  })
 
-  const uniqueEdges = [...new Map(activeEdges.map((edge) => [`${edge.muscle.id}:${edge.bone.id}`, edge])).values()]
+  const uniqueEdgesByKey = new Map()
+  for (const edge of activeEdges) {
+    const key = `${edge.muscle.id}:${edge.bone.id}`
+    const previous = uniqueEdgesByKey.get(key)
+    if (!previous) uniqueEdgesByKey.set(key, edge)
+    else {
+      previous.sourceIds = [...new Set([...previous.sourceIds, ...edge.sourceIds])]
+      previous.evidenceStatements = [...new Map([...previous.evidenceStatements, ...edge.evidenceStatements]
+        .map((statement) => [`${statement.field}:${statement.quote}`, statement])).values()]
+      previous.omissions = [...new Set([...(previous.omissions ?? []), ...(edge.omissions ?? [])])]
+    }
+  }
+  const uniqueEdges = [...uniqueEdgesByKey.values()]
   for (const edge of uniqueEdges) {
     assertion(edge.muscle.system === 'muscular' && edge.muscle.kind === 'part', `invalid muscle endpoint ${edge.muscle.id}`)
     assertion(edge.bone.system === 'skeletal' && edge.bone.kind === 'part', `invalid bone endpoint ${edge.bone.id}`)
+    assertCatalogPart(edge.muscle, `muscle endpoint ${edge.muscle.id}`)
+    assertCatalogPart(edge.bone, `bone endpoint ${edge.bone.id}`)
+    assertion(['attachment', 'origin', 'insertion'].includes(edge.endpointRole), `invalid endpoint role for ${edge.muscle.title} → ${edge.bone.title}`)
     assertion(edge.sourceIds.length > 0 && edge.sourceIds.every((id) => sourceChunks.has(id)), `invalid evidence source for ${edge.muscle.title} → ${edge.bone.title}`)
+    assertion(edge.evidenceStatements?.length > 0 && edge.evidenceStatements.every(({ quote }) => typeof quote === 'string' && quote.length > 0
+      && edge.sourceIds.some((id) => sourceChunks.get(id).text.includes(quote))), `missing exact quote for ${edge.muscle.title} → ${edge.bone.title}`)
+    for (const sourceId of edge.sourceIds) {
+      const source = sourceChunks.get(sourceId)
+      if (source.kind === 'part') assertCatalogPart(source, `evidence source ${source.id}`)
+    }
+    if (['left', 'right'].includes(edge.muscle.side) && ['left', 'right'].includes(edge.bone.side)) {
+      assertion(edge.muscle.side === edge.bone.side, `side mismatch for ${edge.muscle.title} → ${edge.bone.title}`)
+    }
   }
   return { ledger, edges: uniqueEdges, sourceChunks }
 }

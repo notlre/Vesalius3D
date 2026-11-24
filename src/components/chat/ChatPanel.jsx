@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { partLabel, partReference, referenceCatalog, referenceKey } from '../../utils/chatReferences'
+import { orderReferenceSuggestions, partLabel, partReference, referenceCatalog, referenceKey } from '../../utils/chatReferences'
 import { groupTargets, validateFocusGroup, validateFocusTarget } from '../../utils/anatomyTargets'
 import { searchParts } from '../../utils/searchParts'
 import './chat.css'
 
 const STARTERS = ['What does the atlas do?', 'Where is the femur?', 'Which muscles move the thumb?']
-const CATEGORIES = [['model', 'Models'], ['region', 'Regions'], ['part', 'Parts']]
 
 function findReferenceTrigger(value, caret) {
   const beforeCaret = value.slice(0, caret)
@@ -81,10 +80,9 @@ function MessageGroups({ message, catalog, onFocusGroup }) {
   </div>
 }
 
-export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, contextLabel, system, triggerRef }) {
+export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, contextLabel, context, part, system, triggerRef }) {
   const [draft, setDraft] = useState('')
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [referenceCategory, setReferenceCategory] = useState('part')
   const [referenceQuery, setReferenceQuery] = useState('')
   const [activeChoice, setActiveChoice] = useState(0)
   const [referenceStatus, setReferenceStatus] = useState('')
@@ -99,14 +97,23 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
   const panelWasOpen = useRef(false)
   const restoreCaret = useRef(null)
   const followAnswer = useRef(true)
-  const { messages, loading, error, references, addReference, removeReference, send, stop, clear } = chat
+  const { messages, loading, error, retryStatus, references, addReference, removeReference, send, stop, clear } = chat
   const catalog = useMemo(() => referenceCatalog(), [])
+  const contextSystem = context?.system
+  const contextRegion = context?.region
+  const partId = part?.id
+  const partRegion = part?.region
+  const currentView = useMemo(() => orderReferenceSuggestions(
+    catalog,
+    { system: contextSystem, region: contextRegion },
+    partId == null ? null : { id: partId, region: partRegion },
+  ), [catalog, contextSystem, contextRegion, partId, partRegion])
   const choices = useMemo(() => {
     const selected = new Set(references.map(referenceKey))
-    return searchParts(catalog, referenceQuery)
-      .filter((item) => item.kind === referenceCategory && !selected.has(referenceKey(item)))
+    return searchParts(currentView, referenceQuery)
+      .filter((item) => !selected.has(referenceKey(item)))
       .slice(0, 60)
-  }, [catalog, referenceCategory, referenceQuery, references])
+  }, [currentView, referenceQuery, references])
 
   const closePicker = useCallback((caret = pickerTrigger.current?.caret) => {
     if (caret != null) restoreCaret.current = caret
@@ -296,7 +303,10 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
               {message.content
                 ? <AnswerText message={message} onFocus={onFocus} />
                 : loading && open && message.role === 'assistant' && !message.complete
-                  ? <span className="chat-pending" aria-label="Looking through the anatomy sources"><span aria-hidden="true"><i /><i /><i /></span></span>
+                  ? <>
+                    <span className="chat-pending" aria-label="Looking through the anatomy sources"><span aria-hidden="true"><i /><i /><i /></span></span>
+                    {retryStatus && <span className="chat-retry-status" role="status">{retryStatus}</span>}
+                  </>
                   : null}
             </div>
             {message.role === 'user' && message.references?.length > 0 && <div className="chat-message-references" aria-label="Question references">{message.references.map((reference) => <span key={referenceKey(reference)}>{reference.label}</span>)}</div>}
@@ -354,7 +364,6 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
         {(referenceStatus || references.length > 0) && <p role="status" className="chat-reference-status">{referenceStatus || `${references.length} of 5 anatomy references attached.`}</p>}
         {pickerOpen && open && <section className="chat-reference-picker" aria-label="Add an anatomy reference">
           <div className="chat-reference-picker-head"><strong>Reference anatomy</strong><button type="button" className="chat-text-button" onClick={() => closePicker()}>Cancel</button></div>
-          <div className="chat-reference-categories" aria-label="Reference type">{CATEGORIES.map(([kind, label]) => <button key={kind} type="button" aria-pressed={referenceCategory === kind} onClick={() => { setReferenceCategory(kind); setActiveChoice(0) }}>{label}</button>)}</div>
           <input
             ref={referenceSearch}
             role="combobox"
@@ -392,11 +401,11 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
           </div>
           {references.length >= 5 && <p className="chat-reference-limit">Remove a reference to add another.</p>}
         </section>}
+        <p className="chat-reference-hint">Type @ to reference anatomy.</p>
         <details className="chat-privacy">
           <summary>Privacy &amp; study limits</summary>
-          <p>Avoid personal details. Questions, recent chat context, and attached anatomy references go to Gemini’s free service and may be reviewed or used to improve Google products. Answers may be wrong. Educational anatomy only; no personal medical assessment or recommendations.</p>
+          <p>Avoid personal details. Your current question and attached anatomy references go to Gemini’s free service and may be reviewed or used to improve Google products. Answers may be wrong. Educational anatomy only; no personal medical assessment or recommendations.</p>
         </details>
-        <p className="chat-reference-hint">Type @ to reference anatomy.</p>
         <form onSubmit={submit}>
           <label htmlFor={panelId + '-question'} className="sr-only">Your question</label>
           <div className="chat-input-pill">

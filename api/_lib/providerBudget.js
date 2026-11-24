@@ -29,7 +29,7 @@ redis.call('EXPIRE', KEYS[2], 259200)
 return 1
 `
 
-export async function reserveProvider(model, body, signal) {
+export async function reserveProvider(model, body, signal, { requestId, attempt = 1 } = {}) {
   signal?.throwIfAborted()
   const namespace = process.env.GEMINI_QUOTA_NAMESPACE
   const url = process.env.UPSTASH_REDIS_REST_URL
@@ -40,8 +40,12 @@ export async function reserveProvider(model, body, signal) {
   const requests = body.requests ?? [body]
   const cost = Buffer.byteLength(JSON.stringify(body), 'utf8') + 1024 * requests.length
   const prefix = `vesalius:provider:${namespace}:${model}`
+  const requestPart = typeof requestId === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(requestId)
+    ? requestId : randomUUID()
+  const attemptPart = Number.isInteger(attempt) && attempt > 0 && attempt <= 100 ? attempt : 1
+  const reservationId = `${requestPart}:${attemptPart}:${randomUUID()}`
   const command = ['EVAL', RESERVE_PROVIDER, 2, `${prefix}:minute`, `${prefix}:${pacificDate()}`,
-    Date.now(), requests.length, cost, budget.rpm, budget.tpm, budget.rpd, randomUUID()]
+    Date.now(), requests.length, cost, budget.rpm, budget.tpm, budget.rpd, reservationId]
   const response = await fetch(url, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(command), signal: AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(5000)]),

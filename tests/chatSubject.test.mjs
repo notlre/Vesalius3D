@@ -3,15 +3,20 @@ import { buildChunks } from '../api/_lib/catalog.js'
 import { resolveSubject } from '../api/_lib/subject.js'
 import { loadKnowledge, retrieve, NAMED_MIN_SCORE } from '../api/_lib/retrieve.js'
 import { normalize } from '../api/_lib/gemini.js'
-import { chatHistory } from '../src/utils/chatHistory.js'
-import { currentReference, referenceCatalog, referenceKey } from '../src/utils/chatReferences.js'
+import { orderReferenceSuggestions, referenceCatalog, referenceKey } from '../src/utils/chatReferences.js'
 
 const chunks = buildChunks()
 const catalog = referenceCatalog()
 assert.deepEqual(new Set(catalog.map(({ kind }) => kind)), new Set(['model', 'region', 'part']))
 assert.ok(catalog.some(({ kind, system }) => kind === 'model' && system === 'skeletal'))
 assert.ok(catalog.some(({ kind, system }) => kind === 'model' && system === 'muscular'))
-assert.equal(referenceKey(currentReference({ system: 'skeletal', region: null }, null)), 'model:skeletal')
+const selectedFemur = catalog.find(({ kind, system, label }) => kind === 'part' && system === 'skeletal' && label.startsWith('Femur (right)'))
+const orderedReferences = orderReferenceSuggestions(catalog, { system: 'skeletal', region: 'leg-and-foot' }, { id: selectedFemur.partId, region: selectedFemur.region })
+assert.deepEqual(orderedReferences.slice(0, 3).map(referenceKey), [
+  referenceKey(selectedFemur),
+  'region:skeletal:leg-and-foot',
+  'model:skeletal',
+])
 const region = (id, system = 'skeletal') => ({ system, region: id, partId: null })
 const head = region('head-and-neck')
 const chest = chunks.find((chunk) => chunk.kind === 'region' && chunk.system === 'skeletal' && chunk.title.includes('Chest'))
@@ -22,6 +27,8 @@ assert.match(solve('what part is this?', region(chest.region)).clarification, /A
 assert.match(solve('how about this?', region(leg.region)).clarification, /Add an anatomy reference/)
 assert.match(solve('what is this part? and what does it do in musuclar system', region(leg.region)).clarification, /Add an anatomy reference/)
 assert.match(solve('how about this?', { system: 'skeletal' }).clarification, /Add an anatomy reference/)
+assert.equal(solve('What does the radius do?', { system: 'muscular' }).targets[0].system, 'skeletal')
+assert.match(solve('Describe the Chest & Upper Back region.', { system: 'skeletal' }).clarification, /Which system do you mean/)
 const femur = chunks.find((chunk) => chunk.structure === 'Femur' && chunk.side === 'left')
 const selected = { system: femur.system, region: femur.region, partId: femur.partId }
 assert.match(solve('its function?', selected).clarification, /Add an anatomy reference/)
@@ -38,13 +45,6 @@ assert.equal(solve('What is its function?', selected, [], [{ kind: 'model', syst
 assert.equal(solve('Who won the NBA finals?', selected).kind, 'general')
 const prior = [{ role: 'user', content: 'What does the femur do?' }, { role: 'user', content: 'What about its function?' }]
 assert.match(solve(prior[1].content, { system: 'skeletal' }, prior).clarification, /Add an anatomy reference/)
-const history = [
-  { role: 'user', content: 'old head', selectionKey: 'head', complete: true },
-  { role: 'assistant', content: 'old answer', selectionKey: 'head', complete: true },
-  { role: 'user', content: 'leg', selectionKey: 'leg', complete: true },
-]
-assert.deepEqual(chatHistory(history, 'head'), [])
-assert.deepEqual(chatHistory(history, 'leg'), [{ role: 'user', content: 'leg' }])
 const kb = await loadKnowledge()
 const unrelated = kb.chunks.findIndex((chunk) => chunk.structure === 'Hyoid bone')
 const regionRef = { kind: 'region', system: 'skeletal', region: leg.region }

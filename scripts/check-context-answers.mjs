@@ -17,13 +17,15 @@ for (const [question, context] of [
 ]) {
   const subject = resolveSubject(question, context, kb.chunks)
   if (subject.clarification) {
-    assert.match(subject.clarification, /no individual part/i)
+    assert.match(subject.clarification, /Add an anatomy reference/)
     console.log(JSON.stringify({ question, pass: true, answer: subject.clarification }))
     continue
   }
-  const matches = retrieve(kb, await embed(subject.query), { ...context, question, subject, side: subject.targets[0]?.side })
+  const systems = new Set([...subject.targets, ...subject.models].map(({ system }) => system))
+  const system = systems.size === 1 ? [...systems][0] : 'both'
+  const matches = retrieve(kb, await embed(subject.query), { system, question, subject, side: subject.targets[0]?.side })
   const response = await gemini('generateContent', {
-    systemInstruction: { parts: [{ text: makePrompt(matches, context, subject) }] },
+    systemInstruction: { parts: [{ text: makePrompt(matches, subject) }] },
     contents: [{ role: 'user', parts: [{ text: question }] }],
     generationConfig: { temperature: 0.1, maxOutputTokens: 1500, responseMimeType: 'application/json' },
   }, { model: process.env.GEMINI_MODEL || TEXT_MODEL })

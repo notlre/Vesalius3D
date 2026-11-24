@@ -31,11 +31,9 @@ export async function validateRequest(request) {
   const references = body?.references ?? []
   if (!Array.isArray(messages) || messages.length < 1 || messages.length > 6
     || messages.at(-1)?.role !== 'user') throw new ServiceError('Send up to six messages ending with a question.', 400)
-  for (const message of messages) {
-    if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string'
-      || !message.content.trim() || message.content.length > (message.role === 'user' ? 500 : 3000)) {
-      throw new ServiceError('Questions must contain 1–500 characters.', 400)
-    }
+  const latest = messages.at(-1)
+  if (typeof latest.content !== 'string' || !latest.content.trim() || latest.content.length > 500) {
+    throw new ServiceError('Questions must contain 1–500 characters.', 400)
   }
   if (!context || !systems.includes(context.system)
     || (context.region != null && !regionIds.includes(context.region))
@@ -62,12 +60,10 @@ export async function validateRequest(request) {
   if (new Set(normalizedReferences.map(({ kind, system, region, partId }) => `${kind}:${system}:${region ?? ''}:${partId ?? ''}`)).size !== normalizedReferences.length) {
     throw new ServiceError('Remove duplicate anatomy references.', 400)
   }
-  const cleaned = messages.map(({ role, content }) => ({
-    role, content: content.replace(/\p{Cc}/gu, (character) => '\n\r\t'.includes(character) ? character : '').trim(),
-  }))
-  if (cleaned.some(({ content }) => !content)) throw new ServiceError('A question is required.', 400)
+  const content = latest.content.replace(/\p{Cc}/gu, (character) => '\n\r\t'.includes(character) ? character : '').trim()
+  if (!content) throw new ServiceError('A question is required.', 400)
   return {
-    messages: cleaned,
+    messages: [{ role: 'user', content }],
     context: { system: context.system, region: context.region, partId: context.partId },
     references: normalizedReferences,
   }

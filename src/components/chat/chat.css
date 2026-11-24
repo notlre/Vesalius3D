@@ -244,6 +244,13 @@
 .chat-pending{
   color: var(--mut);
 }
+.chat-retry-status{
+  display: block;
+  margin-top: 4px;
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .chat-inline-citation{
   display: inline;
   border-radius: 4px;
@@ -493,16 +500,6 @@
   background: var(--bg);
   color: var(--ink);
 }
-.chat-reference-categories { display: flex; gap: 6px; }
-.chat-reference-categories button {
-  min-height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 5px 10px;
-  color: var(--mut);
-  font-size: 12px;
-}
-.chat-reference-categories button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .chat-reference-options {
   min-height: 0;
   flex: 1;
@@ -563,7 +560,6 @@
 @media (prefers-reduced-motion: reduce) { .chat-pending i { animation: none; } }
 
 @media (max-width: 480px) {
-  .chat-reference-categories button { flex: 1; padding-inline: 6px; }
   .chat-related-results li { gap: 4px; }
   .chat-related-attach { padding-inline: 8px; }
 }

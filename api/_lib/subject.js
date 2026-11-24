@@ -23,6 +23,8 @@ function namedTargets(question, system, chunks, preferredParts = []) {
   const text = ` ${normalize(question)} `
   const occupied = []
   const targets = []
+  const defaultedPartIds = new Set()
+  const ambiguousNames = []
   for (const [name, entries] of nameIndex(chunks)) {
     let start = text.indexOf(` ${name} `)
     while (start >= 0) {
@@ -35,39 +37,55 @@ function namedTargets(question, system, chunks, preferredParts = []) {
         const sides = statedSides.length ? statedSides : ['right']
         const ordinal = after?.[2]
         const candidates = entries.filter((entry) => !ordinal || entry.title.endsWith(` #${ordinal}`))
-        const preferred = candidates.some((entry) => entry.system === system) ? candidates.filter((entry) => entry.system === system) : candidates
+        const referenceMatches = preferredParts.filter((part) => candidates.some((entry) => entry.id === part.id))
+        const systems = new Set(candidates.map(({ system: candidateSystem }) => candidateSystem))
+        const preferredSystem = system ?? (new Set(referenceMatches.map(({ system: candidateSystem }) => candidateSystem)).size === 1
+          ? referenceMatches[0].system : null)
+        if (!preferredSystem && systems.size > 1) {
+          ambiguousNames.push(name)
+          start = text.indexOf(` ${name} `, start + 1)
+          continue
+        }
+        const preferred = preferredSystem && candidates.some((entry) => entry.system === preferredSystem)
+          ? candidates.filter((entry) => entry.system === preferredSystem) : candidates
         const referenced = !statedSides.length && preferredParts.filter((part) => part.system === preferred[0]?.system
           && normalize(part.structure) === name && preferred.some((entry) => entry.id === part.id))
         for (const side of sides) {
           const target = referenced.length
             ? referenced.find((part) => part.side === side) ?? referenced[0]
             : preferred.find((entry) => entry.side === side) ?? preferred[0]
-          if (target && !targets.some(({ id }) => id === target.id)) targets.push(target)
+          if (target) {
+            if (!statedSides.length && !referenced.length && target.side === 'right') defaultedPartIds.add(target.id)
+            if (!targets.some(({ id }) => id === target.id)) targets.push(target)
+          }
         }
       }
       start = text.indexOf(` ${name} `, start + 1)
     }
   }
-  return targets
+  return { targets, defaultedPartIds: [...defaultedPartIds], ambiguousNames: [...new Set(ambiguousNames)] }
 }
 
 const resolved = (targets, query, origin) => ({ kind: targets.length > 1 ? 'multiple' : 'single', targets, query, origin })
 const clarify = (clarification) => ({ kind: 'clarification', targets: [], clarification })
 
-export function resolveSubject(question, context, chunks, _messages = [], references = []) {
+export function resolveSubject(question, _context, chunks, _messages = [], references = []) {
   void _messages
   const query = canonicalizeAnatomyTerms(question)
   const asksMuscular = /\b(muscular|muscles?)\b/i.test(query)
   const asksSkeletal = /\b(skeletal|bones?)\b/i.test(query)
-  const requestedSystem = asksMuscular === asksSkeletal ? null : asksMuscular ? 'muscular' : 'skeletal'
+  const mentionedSystem = asksMuscular === asksSkeletal ? null : asksMuscular ? 'muscular' : 'skeletal'
   const attachedTargets = references.flatMap((reference) => {
     if (reference.kind === 'model') return []
     return chunks.filter((chunk) => chunk.system === reference.system
       && (reference.kind === 'part' ? chunk.kind === 'part' && chunk.partId === reference.partId
         : chunk.kind === 'region' && chunk.region === reference.region))
   })
-  const explicit = namedTargets(query, requestedSystem ?? context.system, chunks, attachedTargets)
-  const targets = [...attachedTargets, ...explicit]
+  const referenceSystems = new Set(references.map(({ system }) => system))
+  const requestedSystem = mentionedSystem ?? (referenceSystems.size === 1 ? [...referenceSystems][0] : null)
+  const explicit = namedTargets(query, requestedSystem, chunks, attachedTargets)
+  if (explicit.ambiguousNames.length) return clarify(`Which system do you mean for ${explicit.ambiguousNames.join(', ')}: skeletal or muscular?`)
+  const targets = [...attachedTargets, ...explicit.targets]
   const uniqueTargets = [...new Map(targets.map((target) => [target.id, target])).values()]
   const models = references.filter(({ kind }) => kind === 'model').map((reference) => ({
     id: `model:${reference.system}`, kind: 'model', system: reference.system,
@@ -80,10 +98,11 @@ export function resolveSubject(question, context, chunks, _messages = [], refere
     return {
       ...resolved(uniqueTargets, `${query} | ${labels.join('; ')}`, references.length ? 'reference' : 'named'),
       models, referenceIds: attachedTargets.map(({ id }) => id),
+      defaultedSidePartIds: explicit.defaultedPartIds,
     }
   }
   if (/\b(this|that|it|its|these|those|selected|left one|right one|here|there)\b/i.test(query)) {
     return clarify('Add an anatomy reference or name the model, region, or part you mean.')
   }
-  return { kind: 'general', targets: [], models: [], query }
+  return { kind: 'general', targets: [], models: [], query, defaultedSidePartIds: [] }
 }

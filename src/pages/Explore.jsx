@@ -180,7 +180,7 @@ function ExploreContent() {
       openingLearn.current = false
     }
   }
-  const chat = useChat({ system, region: framedRegion, partId: part?.id ?? null }, focusAnatomy, focusGroup, navigationRevision)
+  const chat = useChat({ system }, focusAnatomy, focusGroup, navigationRevision)
 
   // Esc returns the camera to the whole body
   useEffect(() => {

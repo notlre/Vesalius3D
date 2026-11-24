@@ -39,7 +39,7 @@ for (let index = 0; index < cases.length; index++) {
   let value
   try {
   const response = await gemini('streamGenerateContent', {
-    systemInstruction: { parts: [{ text: makePrompt(matches, context, subject) }] },
+    systemInstruction: { parts: [{ text: makePrompt(matches, subject) }] },
     contents: [{ role: 'user', parts: [{ text: sample.question }] }],
     generationConfig: { temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema },
   }, { model: TEXT_MODEL, stream: true })

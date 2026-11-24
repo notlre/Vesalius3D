@@ -167,9 +167,17 @@ export function useExploreState() {
         collapseExplorePanel: false,
         dismissExploreRegion: false,
       })
+      setSelection((current) => ({
+        ...current,
+        panelOpen: true,
+        part: null,
+        group: nextGroup,
+        dismissed: false,
+        isolated: false,
+      }))
     }
     setResetToken((value) => value + 1)
-  }, [bumpNavigation, system, raw, update, replaceLocationState])
+  }, [bumpNavigation, system, raw, update, replaceLocationState, setSelection])
 
   const clearGroup = useCallback(() => {
     bumpNavigation()

@@ -5,6 +5,7 @@ import { partById } from '../../src/utils/parts.js'
 const region = 'chest-and-upper-back'
 const regionParts = index.muscular.filter((part) => part.region === region).slice(0, 12)
 const group = { system: 'muscular', region, partIds: regionParts.slice(0, 2).map(({ id }) => id) }
+const initialPart = regionParts.find(({ id }) => !group.partIds.includes(id))
 const maxGroup = { ...group, partIds: regionParts.map(({ id }) => id) }
 const fasciaPart = index.muscular.find((part) => part.kind === 'fascia')
 const fasciaCompanion = index.muscular.find((part) => part.region === fasciaPart.region && part.kind !== 'fascia')
@@ -75,6 +76,28 @@ test('a same-region chat group persists when navigating away and back', async ({
   await expect(page).toHaveURL(/region=arm-and-hand/)
   await page.goBack()
   await expect(page.getByRole('heading', { name: '2 related structures' })).toBeVisible()
+})
+
+test('applying a same-region group clears part focus and focusing a result preserves chat results', async ({ page }) => {
+  await page.route('**/api/chat', returnMockGroup)
+  await page.addInitScript((chatFocus) => {
+    window.history.replaceState({ usr: { chatFocus } }, '', window.location.href)
+  }, { system: group.system, region: group.region, partId: initialPart.id })
+  await page.goto(`/explore?system=${group.system}&region=${group.region}`)
+  await expect(page.locator('#selected-part-heading')).toContainText(initialPart.label)
+  await page.getByRole('button', { name: 'Ask Vesalius', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Your question' }).fill('Show these structures')
+  await page.getByRole('button', { name: 'Send question' }).click()
+
+  await expect(page.locator('.chat-context')).toContainText('2 related structures')
+  await expect(page.locator('.chat-related-results')).toBeVisible()
+  const focusedResult = partById(group.system, group.partIds[0])
+  await page.getByRole('button', { name: `Show ${focusedResult.label} in viewer` }).click()
+  await expect(page.locator('.chat-context')).toContainText(focusedResult.label)
+  await expect(page.locator('.chat-related-results')).toContainText(focusedResult.label)
+  await page.getByRole('button', { name: 'Close chat and return to anatomy' }).click()
+  await expect(page.locator('#selected-group-heading')).toHaveCount(0)
+  await expect(page.locator('#selected-part-heading')).toContainText(focusedResult.label)
 })
 
 test('invalid cross-region groups are ignored', async ({ page }) => {

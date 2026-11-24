@@ -28,7 +28,7 @@ test('region facts merge into one internal citation alongside an external PDF', 
   await expect(page.getByRole('log').locator('.chat-message-body').last()).toHaveText('Region [1]. More information [1]. PDF evidence [2].')
 })
 
-test('region changes keep the transcript and recent conversation history', async ({ page }) => {
+test('region changes keep the transcript but requests send only the current question and system', async ({ page }) => {
   const requests = []
   await page.route('**/api/chat', (route) => {
     requests.push(route.request().postDataJSON())
@@ -46,12 +46,10 @@ test('region changes keep the transcript and recent conversation history', async
   await input.fill('How about this?')
   await page.getByRole('button', { name: 'Send question' }).click()
   await expect.poll(() => requests.length).toBe(2)
-  expect(requests[1].messages).toEqual([
-    { role: 'user', content: 'What is the hyoid bone?' },
-    { role: 'assistant', content: 'A test response.' },
-    { role: 'user', content: 'How about this?' },
-  ])
-  expect(requests[1].context.region).not.toBe('head-and-neck')
+  expect(requests[1].messages).toEqual([{ role: 'user', content: 'How about this?' }])
+  expect(requests[1].context).toEqual({ system: 'skeletal' })
+  expect(requests[1].references).toEqual([])
+  expect(Object.keys(requests[1]).sort()).toEqual(['context', 'messages', 'references'])
   await expect(page.getByText('What is the hyoid bone?', { exact: true })).toBeVisible()
 })
 

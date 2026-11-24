@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { answerPlannedQuestion, planQuestion } from '../api/_lib/questionIntent.js'
 
 const skeletalContext = { system: 'skeletal', region: 'arm-and-hand', partId: null }
-assert.equal(planQuestion('What is the largest bone in this region?', { system: 'skeletal', region: null, partId: null }).type, 'rag')
+assert.deepEqual(planQuestion('What is the largest bone in this region?', { system: 'skeletal', region: null, partId: null }), {
+  type: 'reply', answer: 'Add an anatomy reference or name the region you mean.',
+})
 const muscleContext = { system: 'muscular', region: null, partId: null }
 
-const skeletalCount = planQuestion('What region of the body has the most parts?', skeletalContext, [])
+const skeletalCount = planQuestion('What region of the body has the most skeletal parts?', skeletalContext, [])
 assert.deepEqual(skeletalCount, { type: 'region-count', system: 'skeletal' })
 const skeletalAnswer = answerPlannedQuestion(skeletalCount)
 assert.match(skeletalAnswer.answer, /Leg & Foot.*62.*Arm & Hand.*60/)
@@ -17,16 +19,15 @@ const history = [
   { role: 'assistant', content: 'Leg & Foot has the most listed skeletal parts.' },
   { role: 'user', content: 'How about in muscular?' },
 ]
-const followup = planQuestion(history.at(-1).content, skeletalContext, history)
-assert.deepEqual(followup, { type: 'region-count', system: 'muscular' })
-assert.match(answerPlannedQuestion(followup).answer, /Head & Neck.*173.*Leg & Foot.*158/)
+const independentFollowup = planQuestion(history.at(-1).content, skeletalContext, history)
+assert.deepEqual(independentFollowup, { type: 'rag', context: { system: 'muscular', region: null, partId: null }, scopeRegion: null, scopeTerm: null })
 
 const directMuscleFollowup = planQuestion(
   'How about muscles? The one that contains the most amount of parts.',
   skeletalContext,
   history.slice(0, 2).concat({ role: 'user', content: 'How about muscles? The one that contains the most amount of parts.' }),
 )
-assert.deepEqual(directMuscleFollowup, { type: 'region-count', system: 'muscular' })
+assert.equal(directMuscleFollowup.type, 'rag')
 
 const biggestBone = answerPlannedQuestion(planQuestion('What region contains the biggest bone?', muscleContext, []))
 assert.match(biggestBone.answer, /femur.*longest, heaviest, and strongest bone/i)
@@ -44,9 +45,7 @@ assert.deepEqual(scopedBone, {
   context: { system: 'skeletal', region: 'arm-and-hand', partId: null },
 })
 const selectedRegion = planQuestion('What is the largest bone in this region?', skeletalContext, [])
-assert.equal(selectedRegion.type, 'rag')
-assert.equal(selectedRegion.scopeRegion, 'arm-and-hand')
-assert.notEqual(selectedRegion.fact, 'largest-bone')
+assert.deepEqual(selectedRegion, { type: 'reply', answer: 'Add an anatomy reference or name the region you mean.' })
 const unsupported = planQuestion('Which is the smallest bone?', skeletalContext, [])
 assert.equal(unsupported.type, 'rag')
 assert.equal(unsupported.comparisonTerm, 'smallest')
@@ -55,16 +54,18 @@ assert.match(strengthClarification.answer, /total force or force relative to siz
 
 const explicitSystem = planQuestion('What do muscles do?', skeletalContext, [])
 assert.deepEqual(explicitSystem, { type: 'rag', context: { system: 'muscular', region: null, partId: null }, scopeRegion: null, scopeTerm: null })
+assert.equal(planQuestion('Explain movement.', skeletalContext).context.system, null, 'viewer model must not scope an unnamed question')
 const selectedReference = planQuestion('What does this muscle do in the muscular system?', skeletalContext, [])
-assert.deepEqual(selectedReference, { type: 'rag', context: { system: 'muscular', region: 'arm-and-hand', partId: null }, scopeRegion: null, scopeTerm: null })
+assert.deepEqual(selectedReference, { type: 'rag', context: { system: 'muscular', region: null, partId: null }, scopeRegion: null, scopeTerm: null })
 
 const typoSystem = planQuestion('What does this part do in the musuclar system?', skeletalContext, [])
 assert.equal(typoSystem.context.system, 'muscular')
 assert.equal(planQuestion('What is the largest bone in the leg?', skeletalContext, []).scopeRegion, 'leg-and-foot')
 assert.equal(planQuestion('What is the largest bone in the leg?', skeletalContext, []).scopeTerm, 'leg')
-assert.equal(planQuestion('Which body region contains the most parts?', muscleContext, []).system, 'muscular')
+assert.deepEqual(planQuestion('Which body region contains the most parts?', muscleContext, []), {
+  type: 'reply', answer: 'Do you mean skeletal or muscular parts?',
+})
 const handCount = planQuestion('How many parts are in the hand region?', skeletalContext, [])
-assert.deepEqual(handCount, { type: 'region-part-count', system: 'skeletal', region: 'arm-and-hand', scopeTerm: 'hand' })
-assert.match(answerPlannedQuestion(handCount).answer, /groups the hand under Arm & Hand.*60 listed skeletal part entries/)
+assert.deepEqual(handCount, { type: 'reply', answer: 'Do you mean skeletal or muscular parts?' })
 
 console.log('Question intent checks passed: catalog rankings, system follow-ups, curated superlatives, and selection scope.')

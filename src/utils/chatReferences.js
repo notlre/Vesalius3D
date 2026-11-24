@@ -18,10 +18,24 @@ export function referenceCatalog() {
   ])
 }
 
-export function currentReference(context, part) {
-  if (part) return { kind: 'part', system: context.system, region: part.region, partId: part.id }
-  if (context.region) return { kind: 'region', system: context.system, region: context.region }
-  return { kind: 'model', system: context.system }
+function currentReferences(context, part) {
+  if (!systems.has(context?.system)) return []
+  const current = []
+  if (part) {
+    const selected = partReference({ system: context.system, region: part.region, partId: part.id })
+    if (selected) current.push(selected)
+  }
+  if (context.region) current.push({ kind: 'region', system: context.system, region: context.region })
+  current.push({ kind: 'model', system: context.system })
+  return current
+}
+
+export function orderReferenceSuggestions(references, context, part) {
+  const priority = new Map(currentReferences(context, part).map((reference, index) => [referenceKey(reference), index]))
+  return [...references].sort((left, right) => (
+    (priority.get(referenceKey(left)) ?? priority.size)
+    - (priority.get(referenceKey(right)) ?? priority.size)
+  ))
 }
 
 export function partLabel(system, partId) {

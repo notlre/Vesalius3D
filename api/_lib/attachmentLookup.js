@@ -7,12 +7,15 @@ const positiveRelation = /\b(?:attach(?:es|ed|ing|ment|ments)?|connect(?:s|ed|in
 const explicitShow = /\b(?:show|display|highlight|locate|find|point(?:\s+out)?|see)\b/i
 const extraExplanation = /\b(?:explain|why|how|function|functions|action|actions|movement|stabiliz\w*|rotate|rotation|move|moves|work|works|compare|difference)\b/i
 const unsupportedRelation = /\b(?:movement|stabiliz\w*|innervat\w*|nerve|nerves|tendon|tendons|ligament|ligaments|fascia|cartilage|joint|joints|organ|organs|vessel|vessels)\b/i
-const negated = (question) => /\b(?:not|never|without|don't|doesn't|do not|does not)\b.{0,50}\b(?:attach(?:es|ed|ing|ment|ments)?|connect(?:s|ed|ing)?|link(?:s|ed)?|join(?:s|ed)?|anchor(?:s|ed)?|origin(?:s)?|insert(?:s|ed|ing|ion|ions)?|show|display|highlight|locate|find|point|see)\b/i.test(question)
+const negatedRelation = (question) => /\b(?:not|never|without|don't|doesn't|do not|does not)\s+(?:(?:really|directly|actually|to)\s+)?(?:attach(?:es|ed|ing|ment|ments)?|connect(?:s|ed|ing)?|link(?:s|ed)?|join(?:s|ed|ing)?|anchor(?:s|ed|ing)?|origin(?:s)?|originat(?:e|es|ed|ing)|aris(?:e|es|en|ing)|insert(?:s|ed|ing|ion|ions)?)\b/i.test(question)
+const negatedDisplay = (question) => /\b(?:not|never|don't|doesn't|do not|does not)\s+(?:(?:please|just)\s+)?(?:show|display|highlight|locate|find|point(?:\s+out)?|see)\b/i.test(question)
+const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const simpleUnsupportedQuestion = (question) => !/[?].*[?]/s.test(question) && !/[;\n]/.test(question)
   && !/\b(?:and|also)\s+(?:what|which|why|how|where|explain|describe|tell me|can you)\b/i.test(question)
 const boundedQuestion = (question) => !extraExplanation.test(question)
   && !/;|\n|\b(?:and|also)\s+(?:what|which|why|how|where|explain|describe|tell me|can you)\b/i.test(question)
-const explicitShowRequest = (question) => explicitShow.test(question) && !negated(question) && boundedQuestion(question)
+const explicitShowIntent = (question) => explicitShow.test(question) && !negatedDisplay(question)
+const boundedExplicitShowRequest = (question) => explicitShowIntent(question) && boundedQuestion(question)
 const explicitRole = (question) => {
   const roles = []
   if (/\b(?:origins?|arises?|arising|originat(?:e|es|ed|ing))\b/i.test(question)) roles.push('origin')
@@ -99,6 +102,7 @@ function relatedSources(rows, initialSources = []) {
         const source = {
           ...chunk.source, number, type: 'website',
           title: chunk.source.title.replace(/^Vesalius3D · /, ''),
+          ...(chunk.reference ? { reference: chunk.reference } : {}),
           target: catalogTarget(chunk),
         }
         sources.push(source)
@@ -119,12 +123,21 @@ function groupFocus(related) {
 }
 
 function sideNote(question, subject) {
-  if (/\b(?:left|right)\b/i.test(question)) return ''
-  const sided = (subject.targets ?? []).filter(({ side }) => ['left', 'right'].includes(side))
-  if (!sided.length) return ''
-  return subject.origin === 'reference'
-    ? `Using the referenced ${sided[0].side} side. `
-    : 'Using the right side for unsided paired anatomy. '
+  const explicitSideFor = (target) => {
+    const name = normalize(target.structure ?? target.title).replace(/ (?:muscle|bone)$/, '')
+    const phrase = name.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    return new RegExp(`\\b(?:left|right)\\s+${phrase}\\b|\\b${phrase}\\s+(?:(?:on|from)\\s+)?(?:left|right)\\b`, 'i').test(normalize(question))
+  }
+  const referencedIds = new Set(subject.referenceIds ?? [])
+  const referencedSides = [...new Set((subject.targets ?? [])
+    .filter((target) => referencedIds.has(target.id) && ['left', 'right'].includes(target.side) && !explicitSideFor(target))
+    .map(({ side }) => side))]
+  const defaulted = (subject.targets ?? []).some(({ id }) => subject.defaultedSidePartIds?.includes(id))
+  const notes = []
+  if (referencedSides.length === 1) notes.push(`Using the referenced ${referencedSides[0]} side.`)
+  else if (referencedSides.length > 1) notes.push(`Using the referenced ${referencedSides.join(' and ')} sides.`)
+  if (defaulted) notes.push('Using the right side for unsided paired anatomy.')
+  return notes.length ? `${notes.join(' ')} ` : ''
 }
 
 function answerRows(question, subject, rows, related, truncated) {
@@ -138,7 +151,7 @@ function answerRows(question, subject, rows, related, truncated) {
 }
 
 function explicitNamedShow(question, subject) {
-  if (!explicitShowRequest(question)) return null
+  if (!boundedExplicitShowRequest(question)) return null
   const parts = (subject.targets ?? []).filter(({ kind, partId }) => kind === 'part' && partId != null)
   if (!parts.length || parts.length > 12) return null
   const chunks = [...new Map(parts.map((part) => [part.id, part])).values()]
@@ -150,7 +163,7 @@ function explicitNamedShow(question, subject) {
 }
 
 export function planAttachmentLookup(question, subject) {
-  if (negated(question)) return { kind: 'unsupported', pure: true }
+  if (negatedRelation(question)) return { kind: 'unsupported', pure: boundedQuestion(question) && simpleUnsupportedQuestion(question) }
   const attachmentRequested = positiveRelation.test(question)
   const singleRequest = simpleUnsupportedQuestion(question)
   if (unsupportedRelation.test(question) && !attachmentRequested) return { kind: 'unsupported', pure: singleRequest }
@@ -165,8 +178,8 @@ export function planAttachmentLookup(question, subject) {
   const requestedRoles = explicitRole(question)
   const edges = candidateEdges(subject, requestedRoles)
   const { rows, truncated } = resultRows(edges, subject)
-  const pure = boundedQuestion(question) && !/[?].*[?]/s.test(question) && !negated(question)
-  return { kind: 'attachment', pure, rows, truncated, subject, requestedRoles, hasExplicitShow: explicitShowRequest(question) }
+  const pure = boundedQuestion(question) && !/[?].*[?]/s.test(question)
+  return { kind: 'attachment', pure, rows, truncated, subject, requestedRoles, hasExplicitShow: explicitShowIntent(question) }
 }
 
 export function attachmentReply(plan) {
