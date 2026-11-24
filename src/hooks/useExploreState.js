@@ -97,7 +97,7 @@ export function useExploreState() {
   }, [])
 
   const focusAnatomy = useCallback((target) => {
-    if (!target || !SYSTEMS.includes(target.system) || !REGION_IDS.includes(target.region)) return
+    if (!target || !SYSTEMS.includes(target.system) || (target.region != null && !REGION_IDS.includes(target.region))) return
     const piece = target.partId == null ? null : partById(target.system, target.partId)
     if (target.partId != null && (!piece || piece.region !== target.region)) return
     if (piece?.kind === 'fascia') setShowFascia(true)

@@ -1,5 +1,5 @@
 const targetFor = (chunk) => chunk.kind === 'document' ? null : {
-  system: chunk.system, region: chunk.region, partId: chunk.partId ?? null,
+  system: chunk.system, region: chunk.region ?? null, partId: chunk.partId ?? null,
 }
 
 /** Consolidate displayed sources without discarding the original excerpt-level evidence. */

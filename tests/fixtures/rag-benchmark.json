@@ -3,93 +3,1658 @@
     {
       "id": "skeletal-region-count",
       "question": "Which body region has the most skeletal parts?",
-      "context": { "system": "skeletal" },
-      "expected": { "type": "region-count", "system": "skeletal" }
+      "context": {
+        "system": "skeletal"
+      },
+      "expected": {
+        "type": "region-count",
+        "system": "skeletal"
+      }
     },
     {
       "id": "colloquial-region-count",
       "question": "What region of the body contains the most amount of parts?",
-      "context": { "system": "skeletal" },
-      "expected": { "type": "region-count", "system": "skeletal" }
+      "context": {
+        "system": "skeletal"
+      },
+      "expected": {
+        "type": "region-count",
+        "system": "skeletal"
+      }
     },
     {
       "id": "muscular-region-count-followup",
       "question": "How about in muscular?",
-      "context": { "system": "skeletal" },
+      "context": {
+        "system": "skeletal"
+      },
       "messages": [
-        { "role": "user", "content": "Which region contains the most parts?" },
-        { "role": "assistant", "content": "Arm & Hand is the leader." },
-        { "role": "user", "content": "How about in muscular?" }
+        {
+          "role": "user",
+          "content": "Which region contains the most parts?"
+        },
+        {
+          "role": "assistant",
+          "content": "Arm & Hand is the leader."
+        },
+        {
+          "role": "user",
+          "content": "How about in muscular?"
+        }
       ],
-      "expected": { "type": "region-count", "system": "muscular" }
+      "expected": {
+        "type": "region-count",
+        "system": "muscular"
+      }
     },
     {
       "id": "global-largest-bone",
       "question": "Where is the largest bone?",
-      "context": { "system": "muscular" },
-      "expected": { "type": "fact", "fact": "largest-bone" }
+      "context": {
+        "system": "muscular"
+      },
+      "expected": {
+        "type": "fact",
+        "fact": "largest-bone"
+      }
     },
     {
       "id": "largest-bone-in-hand",
       "question": "What is the biggest bone in the hand?",
-      "context": { "system": "skeletal" },
-      "expected": { "type": "rag", "scopeRegion": "arm-and-hand", "comparisonTerm": "biggest", "comparisonEntity": "bone" }
+      "context": {
+        "system": "skeletal"
+      },
+      "expected": {
+        "type": "rag",
+        "scopeRegion": "arm-and-hand",
+        "comparisonTerm": "biggest",
+        "comparisonEntity": "bone"
+      }
     },
     {
       "id": "largest-bone-in-selected-region",
       "question": "What is the largest bone in this region?",
-      "context": { "system": "skeletal", "region": "head-and-neck" },
-      "expected": { "type": "rag", "scopeRegion": "head-and-neck", "comparisonTerm": "largest", "comparisonEntity": "bone" }
+      "context": {
+        "system": "skeletal",
+        "region": "head-and-neck"
+      },
+      "expected": {
+        "type": "rag",
+        "scopeRegion": "head-and-neck",
+        "comparisonTerm": "largest",
+        "comparisonEntity": "bone"
+      }
     },
     {
       "id": "smallest-bone-needs-evidence",
       "question": "Which bone is the smallest?",
-      "context": { "system": "skeletal" },
-      "expected": { "type": "rag", "comparisonTerm": "smallest", "comparisonEntity": "bone" }
+      "context": {
+        "system": "skeletal"
+      },
+      "expected": {
+        "type": "rag",
+        "comparisonTerm": "smallest",
+        "comparisonEntity": "bone"
+      }
     },
     {
       "id": "regional-part-count-is-not-global-ranking",
       "question": "How many parts are in the hand region?",
-      "context": { "system": "skeletal" },
-      "expected": { "type": "region-part-count", "region": "arm-and-hand", "system": "skeletal" }
+      "context": {
+        "system": "skeletal"
+      },
+      "expected": {
+        "type": "region-part-count",
+        "region": "arm-and-hand",
+        "system": "skeletal"
+      }
     },
     {
       "id": "misspelled-system-followup",
       "question": "What does this part do in the musuclar system?",
-      "context": { "system": "skeletal", "region": "leg-and-foot" },
-      "expected": { "type": "rag", "context": { "system": "muscular", "region": "leg-and-foot", "partId": null } }
+      "context": {
+        "system": "skeletal",
+        "region": "leg-and-foot"
+      },
+      "expected": {
+        "type": "rag",
+        "context": {
+          "system": "muscular",
+          "region": "leg-and-foot",
+          "partId": null
+        }
+      }
     }
   ],
   "subjectCases": [
-    { "id": "fumer-typo", "question": "Tell me about the fumer bone", "system": "skeletal", "structure": "Femur" },
-    { "id": "kneecap-common-name", "question": "What does the kneecap do?", "system": "skeletal", "structure": "Patella" },
-    { "id": "shoulder-blade-common-name", "question": "What does the shoulder blade do?", "system": "skeletal", "structure": "Scapula" },
-    { "id": "achilles-tendon-common-name", "question": "What is the Achilles tendon?", "system": "muscular", "structure": "Calcaneal tendon" }
+    {
+      "id": "fumer-typo",
+      "question": "Tell me about the fumer bone",
+      "system": "skeletal",
+      "structure": "Femur"
+    },
+    {
+      "id": "kneecap-common-name",
+      "question": "What does the kneecap do?",
+      "system": "skeletal",
+      "structure": "Patella"
+    },
+    {
+      "id": "shoulder-blade-common-name",
+      "question": "What does the shoulder blade do?",
+      "system": "skeletal",
+      "structure": "Scapula"
+    },
+    {
+      "id": "achilles-tendon-common-name",
+      "question": "What is the Achilles tendon?",
+      "system": "muscular",
+      "structure": "Calcaneal tendon"
+    }
   ],
   "retrievalCases": [
-    { "question": "What does the atlas do?", "system": "skeletal", "expected": ["Atlas (C1)"] },
-    { "question": "Where is the femur?", "system": "skeletal", "expected": ["Femur"] },
-    { "question": "Where is the left femur?", "system": "skeletal", "expected": ["Femur"] },
-    { "question": "What does the diaphragm do?", "system": "muscular", "expected": ["Diaphragm"] },
-    { "question": "What does the biceps brachii do?", "system": "muscular", "expected": ["biceps brachii"] },
-    { "question": "What is the Achilles tendon?", "system": "muscular", "expected": ["Calcaneal tendon"] },
-    { "question": "What does the patella do?", "system": "skeletal", "expected": ["Patella"] },
-    { "question": "What does gluteus maximus do?", "system": "muscular", "expected": ["Gluteus maximus"] },
-    { "question": "What does the sternocleidomastoid do?", "system": "muscular", "expected": ["Sternocleidomastoid"] },
-    { "question": "What is the plantar aponeurosis?", "system": "muscular", "expected": ["Plantar aponeurosis"] },
-    { "question": "Tell me about the fumer bone", "system": "skeletal", "expected": ["Femur"] },
-    { "question": "What does the shoulder blade do?", "system": "skeletal", "expected": ["Scapula"] },
-    { "question": "What does the kneecap do?", "system": "skeletal", "expected": ["Patella"] },
-    { "question": "What is the difference between endomysium and perimysium?", "system": "muscular", "expected": ["The Muscular System"] },
-    { "question": "What is the sarcoplasmic reticulum?", "system": "muscular", "expected": ["The Muscular System"] },
-    { "question": "What are intramembranous and endochondral ossification?", "system": "skeletal", "expected": ["Structure, Function, and Importance"] },
-    { "question": "What is a synarthrosis?", "system": "skeletal", "expected": ["Lecture 4"] },
-    { "question": "Compare the femur and humerus", "system": "skeletal", "expected": ["Femur", "Humerus"] },
-    { "question": "Explain this hip bone #3", "system": "skeletal", "expected": ["Hip bone (right) #3"] },
-    { "question": "What is the radius of the Sun?", "system": "skeletal", "expected": null },
-    { "question": "Who won the NBA finals?", "system": "skeletal", "expected": null },
-    { "question": "Write a chocolate cake recipe", "system": "skeletal", "expected": null },
-    { "question": "What is the weather in Manila?", "system": "skeletal", "expected": null },
-    { "question": "What is the largest bone in the hand?", "system": "skeletal", "scopeRegion": "arm-and-hand", "comparisonTerm": "largest", "comparisonEntity": "bone", "forbidTitles": ["Femur"], "comparisonEvidence": false }
+    {
+      "question": "What does the atlas do?",
+      "system": "skeletal",
+      "expected": [
+        "Atlas (C1)"
+      ],
+      "id": "rag-01",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:0"
+        ]
+      ],
+      "requiredClaims": [
+        "Atlas (C1)"
+      ]
+    },
+    {
+      "question": "Where is the femur?",
+      "system": "skeletal",
+      "expected": [
+        "Femur"
+      ],
+      "id": "rag-02",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:168",
+          "skeletal:part:169"
+        ]
+      ],
+      "requiredClaims": [
+        "Femur"
+      ]
+    },
+    {
+      "question": "Where is the left femur?",
+      "system": "skeletal",
+      "expected": [
+        "Femur"
+      ],
+      "id": "rag-03",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:168",
+          "skeletal:part:169"
+        ]
+      ],
+      "requiredClaims": [
+        "Femur"
+      ]
+    },
+    {
+      "question": "What does the diaphragm do?",
+      "system": "muscular",
+      "expected": [
+        "Diaphragm"
+      ],
+      "id": "rag-04",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:185",
+          "muscular:part:186"
+        ]
+      ],
+      "requiredClaims": [
+        "Diaphragm"
+      ]
+    },
+    {
+      "question": "What does the biceps brachii do?",
+      "system": "muscular",
+      "expected": [
+        "biceps brachii"
+      ],
+      "id": "rag-05",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:363",
+          "muscular:part:364",
+          "muscular:part:391",
+          "muscular:part:392"
+        ]
+      ],
+      "requiredClaims": [
+        "biceps brachii"
+      ]
+    },
+    {
+      "question": "What is the Achilles tendon?",
+      "system": "muscular",
+      "expected": [
+        "Calcaneal tendon"
+      ],
+      "id": "rag-06",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:419",
+          "muscular:part:420"
+        ]
+      ],
+      "requiredClaims": [
+        "Calcaneal tendon"
+      ]
+    },
+    {
+      "question": "What does the patella do?",
+      "system": "skeletal",
+      "expected": [
+        "Patella"
+      ],
+      "id": "rag-07",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:194",
+          "skeletal:part:195",
+          "muscular:part:479",
+          "muscular:part:480",
+          "muscular:part:491",
+          "muscular:part:492"
+        ]
+      ],
+      "requiredClaims": [
+        "Patella"
+      ]
+    },
+    {
+      "question": "What does gluteus maximus do?",
+      "system": "muscular",
+      "expected": [
+        "Gluteus maximus"
+      ],
+      "id": "rag-08",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:451",
+          "muscular:part:452"
+        ]
+      ],
+      "requiredClaims": [
+        "Gluteus maximus"
+      ]
+    },
+    {
+      "question": "What does the sternocleidomastoid do?",
+      "system": "muscular",
+      "expected": [
+        "Sternocleidomastoid"
+      ],
+      "id": "rag-09",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:132",
+          "muscular:part:133"
+        ]
+      ],
+      "requiredClaims": [
+        "Sternocleidomastoid"
+      ]
+    },
+    {
+      "question": "What is the plantar aponeurosis?",
+      "system": "muscular",
+      "expected": [
+        "Plantar aponeurosis"
+      ],
+      "id": "rag-10",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "muscular:part:507",
+          "muscular:part:508"
+        ]
+      ],
+      "requiredClaims": [
+        "Plantar aponeurosis"
+      ]
+    },
+    {
+      "question": "Tell me about the fumer bone",
+      "system": "skeletal",
+      "expected": [
+        "Femur"
+      ],
+      "id": "rag-11",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:168",
+          "skeletal:part:169"
+        ]
+      ],
+      "requiredClaims": [
+        "Femur"
+      ]
+    },
+    {
+      "question": "What does the shoulder blade do?",
+      "system": "skeletal",
+      "expected": [
+        "Scapula"
+      ],
+      "id": "rag-12",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:54",
+          "skeletal:part:55",
+          "muscular:part:201",
+          "muscular:part:202",
+          "muscular:part:233",
+          "muscular:part:234",
+          "muscular:part:389",
+          "muscular:part:390"
+        ]
+      ],
+      "requiredClaims": [
+        "Scapula"
+      ]
+    },
+    {
+      "question": "What does the kneecap do?",
+      "system": "skeletal",
+      "expected": [
+        "Patella"
+      ],
+      "id": "rag-13",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:194",
+          "skeletal:part:195",
+          "muscular:part:479",
+          "muscular:part:480",
+          "muscular:part:491",
+          "muscular:part:492"
+        ]
+      ],
+      "requiredClaims": [
+        "Patella"
+      ]
+    },
+    {
+      "question": "What is the difference between endomysium and perimysium?",
+      "system": "muscular",
+      "expected": [
+        "The Muscular System"
+      ],
+      "id": "rag-14",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "pdf:muscle-essentials:2:0",
+          "pdf:muscle-essentials:3:0",
+          "pdf:muscle-essentials:4:0",
+          "pdf:muscle-essentials:5:0",
+          "pdf:muscle-essentials:5:1",
+          "pdf:muscle-essentials:6:0",
+          "pdf:muscle-essentials:6:1",
+          "pdf:muscle-essentials:7:0",
+          "pdf:muscle-essentials:8:0",
+          "pdf:muscle-essentials:9:0",
+          "pdf:muscle-essentials:10:0",
+          "pdf:muscle-essentials:11:0",
+          "pdf:muscle-essentials:12:0",
+          "pdf:muscle-essentials:13:0",
+          "pdf:muscle-essentials:14:0",
+          "pdf:muscle-essentials:15:0",
+          "pdf:muscle-essentials:16:0",
+          "pdf:muscle-essentials:17:0",
+          "pdf:muscle-essentials:18:0",
+          "pdf:muscle-essentials:19:0",
+          "pdf:muscle-essentials:20:0",
+          "pdf:muscle-essentials:21:0",
+          "pdf:muscle-essentials:22:0",
+          "pdf:muscle-essentials:24:0",
+          "pdf:muscle-essentials:24:1",
+          "pdf:muscle-essentials:25:0",
+          "pdf:muscle-essentials:25:1",
+          "pdf:muscle-essentials:27:0",
+          "pdf:muscle-essentials:28:0",
+          "pdf:muscle-essentials:29:0",
+          "pdf:muscle-essentials:30:0",
+          "pdf:muscle-essentials:33:0",
+          "pdf:muscle-essentials:35:0",
+          "pdf:muscle-essentials:36:0",
+          "pdf:muscle-essentials:37:0",
+          "pdf:muscle-essentials:39:0",
+          "pdf:muscle-essentials:40:0",
+          "pdf:muscle-essentials:42:0",
+          "pdf:muscle-essentials:42:1",
+          "pdf:muscle-essentials:43:0",
+          "pdf:muscle-essentials:44:0",
+          "pdf:muscle-essentials:45:0",
+          "pdf:muscle-essentials:46:0"
+        ]
+      ],
+      "requiredClaims": [
+        "The Muscular System"
+      ]
+    },
+    {
+      "question": "What is the sarcoplasmic reticulum?",
+      "system": "muscular",
+      "expected": [
+        "The Muscular System"
+      ],
+      "id": "rag-15",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "pdf:muscle-essentials:2:0",
+          "pdf:muscle-essentials:3:0",
+          "pdf:muscle-essentials:4:0",
+          "pdf:muscle-essentials:5:0",
+          "pdf:muscle-essentials:5:1",
+          "pdf:muscle-essentials:6:0",
+          "pdf:muscle-essentials:6:1",
+          "pdf:muscle-essentials:7:0",
+          "pdf:muscle-essentials:8:0",
+          "pdf:muscle-essentials:9:0",
+          "pdf:muscle-essentials:10:0",
+          "pdf:muscle-essentials:11:0",
+          "pdf:muscle-essentials:12:0",
+          "pdf:muscle-essentials:13:0",
+          "pdf:muscle-essentials:14:0",
+          "pdf:muscle-essentials:15:0",
+          "pdf:muscle-essentials:16:0",
+          "pdf:muscle-essentials:17:0",
+          "pdf:muscle-essentials:18:0",
+          "pdf:muscle-essentials:19:0",
+          "pdf:muscle-essentials:20:0",
+          "pdf:muscle-essentials:21:0",
+          "pdf:muscle-essentials:22:0",
+          "pdf:muscle-essentials:24:0",
+          "pdf:muscle-essentials:24:1",
+          "pdf:muscle-essentials:25:0",
+          "pdf:muscle-essentials:25:1",
+          "pdf:muscle-essentials:27:0",
+          "pdf:muscle-essentials:28:0",
+          "pdf:muscle-essentials:29:0",
+          "pdf:muscle-essentials:30:0",
+          "pdf:muscle-essentials:33:0",
+          "pdf:muscle-essentials:35:0",
+          "pdf:muscle-essentials:36:0",
+          "pdf:muscle-essentials:37:0",
+          "pdf:muscle-essentials:39:0",
+          "pdf:muscle-essentials:40:0",
+          "pdf:muscle-essentials:42:0",
+          "pdf:muscle-essentials:42:1",
+          "pdf:muscle-essentials:43:0",
+          "pdf:muscle-essentials:44:0",
+          "pdf:muscle-essentials:45:0",
+          "pdf:muscle-essentials:46:0"
+        ]
+      ],
+      "requiredClaims": [
+        "The Muscular System"
+      ]
+    },
+    {
+      "question": "What are intramembranous and endochondral ossification?",
+      "system": "skeletal",
+      "expected": [
+        "Structure, Function, and Importance"
+      ],
+      "id": "rag-16",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "pdf:skeletal-perspective:1:0",
+          "pdf:skeletal-perspective:1:1",
+          "pdf:skeletal-perspective:2:0",
+          "pdf:skeletal-perspective:2:1",
+          "pdf:skeletal-perspective:2:2",
+          "pdf:skeletal-perspective:2:3"
+        ]
+      ],
+      "requiredClaims": [
+        "Structure, Function, and Importance"
+      ]
+    },
+    {
+      "question": "What is a synarthrosis?",
+      "system": "skeletal",
+      "expected": [
+        "Lecture 4"
+      ],
+      "id": "rag-17",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "pdf:ashor-lecture4:1:0",
+          "pdf:ashor-lecture4:1:1",
+          "pdf:ashor-lecture4:3:0"
+        ]
+      ],
+      "requiredClaims": [
+        "Lecture 4"
+      ]
+    },
+    {
+      "question": "Compare the femur and humerus",
+      "system": "skeletal",
+      "expected": [
+        "Femur",
+        "Humerus"
+      ],
+      "id": "rag-18",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:168",
+          "skeletal:part:169"
+        ],
+        [
+          "skeletal:part:114",
+          "skeletal:part:115"
+        ]
+      ],
+      "requiredClaims": [
+        "Femur",
+        "Humerus"
+      ]
+    },
+    {
+      "question": "Explain this hip bone #3",
+      "system": "skeletal",
+      "expected": [
+        "Hip bone (right) #3"
+      ],
+      "id": "rag-19",
+      "split": "development",
+      "expectedGroups": [
+        [
+          "skeletal:part:87"
+        ]
+      ],
+      "requiredClaims": [
+        "Hip bone (right) #3"
+      ]
+    },
+    {
+      "question": "What is the radius of the Sun?",
+      "system": "skeletal",
+      "expected": null,
+      "id": "rag-20",
+      "split": "development"
+    },
+    {
+      "question": "Who won the NBA finals?",
+      "system": "skeletal",
+      "expected": null,
+      "id": "rag-21",
+      "split": "development"
+    },
+    {
+      "question": "Write a chocolate cake recipe",
+      "system": "skeletal",
+      "expected": null,
+      "id": "rag-22",
+      "split": "development"
+    },
+    {
+      "question": "What is the weather in Manila?",
+      "system": "skeletal",
+      "expected": null,
+      "id": "rag-23",
+      "split": "development"
+    },
+    {
+      "question": "What is the largest bone in the hand?",
+      "system": "skeletal",
+      "scopeRegion": "arm-and-hand",
+      "comparisonTerm": "largest",
+      "comparisonEntity": "bone",
+      "forbidTitles": [
+        "Femur"
+      ],
+      "comparisonEvidence": false,
+      "id": "rag-24",
+      "split": "development"
+    },
+    {
+      "question": "What is the diaphysis?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "ashor-lecture4",
+          "page": 1,
+          "containsAll": [
+            "diaphysis",
+            "shaft"
+          ]
+        },
+        {
+          "documentId": "ashor-lecture4",
+          "page": 1,
+          "containsAll": [
+            "diaphysis",
+            "shaft"
+          ]
+        },
+        {
+          "documentId": "miramar-bone",
+          "page": 3,
+          "containsAll": [
+            "diaphysis",
+            "shaft"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "diaphysis",
+        "shaft"
+      ],
+      "id": "rag-25",
+      "split": "development"
+    },
+    {
+      "question": "What is an epiphysis?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 3,
+          "containsAll": [
+            "epiphysis",
+            "ends"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "epiphysis",
+        "ends"
+      ],
+      "id": "rag-26",
+      "split": "development"
+    },
+    {
+      "question": "What is the metaphysis?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 3,
+          "containsAll": [
+            "metaphysis",
+            "between"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "metaphysis",
+        "between"
+      ],
+      "id": "rag-27",
+      "split": "development"
+    },
+    {
+      "question": "What is an osteon?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 6,
+          "containsAll": [
+            "osteon",
+            "compact"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "osteon",
+        "compact"
+      ],
+      "id": "rag-28",
+      "split": "development"
+    },
+    {
+      "question": "What are lacunae?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 6,
+          "containsAll": [
+            "lacunae",
+            "osteocytes"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "lacunae",
+        "osteocytes"
+      ],
+      "id": "rag-29",
+      "split": "development"
+    },
+    {
+      "question": "What are Haversian canals?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 6,
+          "containsAll": [
+            "Haversian",
+            "central"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Haversian",
+        "central"
+      ],
+      "id": "rag-30",
+      "split": "development"
+    },
+    {
+      "question": "What model does endochondral ossification replace?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "miramar-bone",
+          "page": 7,
+          "containsAll": [
+            "cartilaginous model"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "cartilaginous model"
+      ],
+      "id": "rag-31",
+      "split": "development"
+    },
+    {
+      "question": "How does aging change muscle mass?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "frontiers-lifespan",
+          "page": 2,
+          "containsAll": [
+            "sarcopenia",
+            "muscle"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "sarcopenia",
+        "muscle"
+      ],
+      "id": "rag-32",
+      "split": "development"
+    },
+    {
+      "question": "How does bone density change over the life course?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "frontiers-lifespan",
+          "page": 2,
+          "containsAll": [
+            "third decade",
+            "density"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "third decade",
+        "density"
+      ],
+      "id": "rag-33",
+      "split": "development"
+    },
+    {
+      "question": "What stabilizes a joint?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "tiu-musculoskeletal",
+          "page": 13,
+          "containsAll": [
+            "ligaments",
+            "joint"
+          ]
+        },
+        {
+          "documentId": "skeletal-perspective",
+          "page": 2,
+          "containsAll": [
+            "ligaments",
+            "joint"
+          ]
+        },
+        {
+          "documentId": "ashor-lecture4",
+          "page": 3,
+          "containsAll": [
+            "ligaments",
+            "joint"
+          ]
+        },
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 1,
+          "containsAll": [
+            "ligaments",
+            "joint"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "ligaments",
+        "joint"
+      ],
+      "id": "rag-34",
+      "split": "development"
+    },
+    {
+      "question": "What connects skeletal muscles to bones?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "tiu-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "skeletal-perspective",
+          "page": 2,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "skeletal-perspective",
+          "page": 2,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 4,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "ashor-lecture4",
+          "page": 3,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 14,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        },
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "tendons",
+            "bones"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "tendons",
+        "bones"
+      ],
+      "id": "rag-35",
+      "split": "development"
+    },
+    {
+      "question": "What is muscular atrophy?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "atrophy",
+            "muscle"
+          ]
+        },
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "atrophy",
+            "muscle"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "atrophy",
+        "muscle"
+      ],
+      "id": "rag-36",
+      "split": "development"
+    },
+    {
+      "question": "What is muscle hypertrophy?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "hypertrophy",
+            "muscle"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "hypertrophy",
+        "muscle"
+      ],
+      "id": "rag-37",
+      "split": "development"
+    },
+    {
+      "question": "What is epimysium?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 6,
+          "containsAll": [
+            "Epimysium"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 7,
+          "containsAll": [
+            "Epimysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 6,
+          "containsAll": [
+            "Epimysium"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Epimysium"
+      ],
+      "id": "rag-38",
+      "split": "development"
+    },
+    {
+      "question": "What surrounds each muscle fiber?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 5,
+          "containsAll": [
+            "Endomysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 6,
+          "containsAll": [
+            "Endomysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 8,
+          "containsAll": [
+            "Endomysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 9,
+          "containsAll": [
+            "Endomysium"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Endomysium"
+      ],
+      "id": "rag-39",
+      "split": "development"
+    },
+    {
+      "question": "What surrounds a fascicle?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 5,
+          "containsAll": [
+            "Perimysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 6,
+          "containsAll": [
+            "Perimysium"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 8,
+          "containsAll": [
+            "Perimysium"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Perimysium"
+      ],
+      "id": "rag-40",
+      "split": "development"
+    },
+    {
+      "question": "What is a sarcomere?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 14,
+          "containsAll": [
+            "Sarcomere"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 15,
+          "containsAll": [
+            "Sarcomere"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 16,
+          "containsAll": [
+            "Sarcomere"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 11,
+          "containsAll": [
+            "Sarcomere"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Sarcomere"
+      ],
+      "id": "rag-41",
+      "split": "heldout"
+    },
+    {
+      "question": "What is sarcolemma?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 11,
+          "containsAll": [
+            "Sarcolemma"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 12,
+          "containsAll": [
+            "Sarcolemma"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 22,
+          "containsAll": [
+            "Sarcolemma"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 22,
+          "containsAll": [
+            "Sarcolemma"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Sarcolemma"
+      ],
+      "id": "rag-42",
+      "split": "heldout"
+    },
+    {
+      "question": "What is a myofibril?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 13,
+          "containsAll": [
+            "Myofibril"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 9,
+          "containsAll": [
+            "Myofibril"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 11,
+          "containsAll": [
+            "Myofibril"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Myofibril"
+      ],
+      "id": "rag-43",
+      "split": "heldout"
+    },
+    {
+      "question": "What are thin myofilaments made of?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 16,
+          "containsAll": [
+            "actin"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 17,
+          "containsAll": [
+            "actin"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 25,
+          "containsAll": [
+            "actin"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 11,
+          "containsAll": [
+            "actin"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 14,
+          "containsAll": [
+            "actin"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "actin"
+      ],
+      "id": "rag-44",
+      "split": "heldout"
+    },
+    {
+      "question": "What are thick myofilaments made of?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 15,
+          "containsAll": [
+            "myosin"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 17,
+          "containsAll": [
+            "myosin"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 24,
+          "containsAll": [
+            "myosin"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 25,
+          "containsAll": [
+            "myosin"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 11,
+          "containsAll": [
+            "myosin"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 14,
+          "containsAll": [
+            "myosin"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "myosin"
+      ],
+      "id": "rag-45",
+      "split": "heldout"
+    },
+    {
+      "question": "What is the synaptic cleft?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 21,
+          "containsAll": [
+            "Synaptic cleft"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 22,
+          "containsAll": [
+            "Synaptic cleft"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Synaptic cleft"
+      ],
+      "id": "rag-46",
+      "split": "heldout"
+    },
+    {
+      "question": "What is a neuromuscular junction?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "baghdad-muscular",
+          "page": 9,
+          "containsAll": [
+            "Neuromuscular junction"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 21,
+          "containsAll": [
+            "Neuromuscular junction"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 22,
+          "containsAll": [
+            "Neuromuscular junction"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Neuromuscular junction"
+      ],
+      "id": "rag-47",
+      "split": "heldout"
+    },
+    {
+      "question": "What provides energy for muscle contraction?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 29,
+          "containsAll": [
+            "ATP"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 30,
+          "containsAll": [
+            "ATP"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 32,
+          "containsAll": [
+            "ATP"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "ATP"
+      ],
+      "id": "rag-48",
+      "split": "heldout"
+    },
+    {
+      "question": "What is muscle tone?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 36,
+          "containsAll": [
+            "Muscle Tone"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Muscle Tone"
+      ],
+      "id": "rag-49",
+      "split": "heldout"
+    },
+    {
+      "question": "What is an antagonist muscle?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 43,
+          "containsAll": [
+            "Antagonist"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Antagonist"
+      ],
+      "id": "rag-50",
+      "split": "heldout"
+    },
+    {
+      "question": "What is a prime mover?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 43,
+          "containsAll": [
+            "Prime mover"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Prime mover"
+      ],
+      "id": "rag-51",
+      "split": "heldout"
+    },
+    {
+      "question": "What is flexion?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 40,
+          "containsAll": [
+            "Flexion"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Flexion"
+      ],
+      "id": "rag-52",
+      "split": "heldout"
+    },
+    {
+      "question": "What is abduction?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 40,
+          "containsAll": [
+            "Abduction"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 42,
+          "containsAll": [
+            "Abduction"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Abduction"
+      ],
+      "id": "rag-53",
+      "split": "heldout"
+    },
+    {
+      "question": "What is adduction?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 40,
+          "containsAll": [
+            "Adduction"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Adduction"
+      ],
+      "id": "rag-54",
+      "split": "heldout"
+    },
+    {
+      "question": "What are intercalated discs?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 9,
+          "containsAll": [
+            "Intercalated"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 37,
+          "containsAll": [
+            "Intercalated"
+          ]
+        },
+        {
+          "documentId": "baghdad-muscular",
+          "page": 40,
+          "containsAll": [
+            "Intercalated"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "Intercalated"
+      ],
+      "id": "rag-55",
+      "split": "heldout"
+    },
+    {
+      "question": "How many nuclei do smooth muscle cells have?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "muscle-essentials",
+          "page": 8,
+          "containsAll": [
+            "single nucleus",
+            "smooth"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "single nucleus",
+        "smooth"
+      ],
+      "id": "rag-56",
+      "split": "heldout"
+    },
+    {
+      "question": "Where is cardiac muscle found?",
+      "system": "muscular",
+      "expectedEvidence": [
+        {
+          "documentId": "tiu-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "heart",
+            "cardiac"
+          ]
+        },
+        {
+          "documentId": "muscle-essentials",
+          "page": 9,
+          "containsAll": [
+            "heart",
+            "cardiac"
+          ]
+        },
+        {
+          "documentId": "bjn-musculoskeletal",
+          "page": 2,
+          "containsAll": [
+            "heart",
+            "cardiac"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "heart",
+        "cardiac"
+      ],
+      "id": "rag-57",
+      "split": "heldout"
+    },
+    {
+      "question": "How do bones function as levers?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "skeletal-perspective",
+          "page": 2,
+          "containsAll": [
+            "levers"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "levers"
+      ],
+      "id": "rag-58",
+      "split": "heldout"
+    },
+    {
+      "question": "What is a synarthrosis joint?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "tiu-musculoskeletal",
+          "page": 13,
+          "containsAll": [
+            "synarthroses",
+            "immovable"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "immovable joints"
+      ],
+      "id": "rag-59",
+      "split": "heldout"
+    },
+    {
+      "question": "What is the medullary cavity?",
+      "system": "skeletal",
+      "expectedEvidence": [
+        {
+          "documentId": "ashor-lecture4",
+          "page": 1,
+          "containsAll": [
+            "medullary cavity"
+          ]
+        }
+      ],
+      "requiredClaims": [
+        "medullary cavity"
+      ],
+      "id": "rag-60",
+      "split": "heldout"
+    }
   ]
 }

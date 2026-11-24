@@ -170,6 +170,9 @@ export function planQuestion(question, context, messages = []) {
   const system = explicitSystem(question)
   const scope = regionScope(question, context)
   const scopeRegion = scope?.id ?? null
+  if (!scope && /\b(?:this|that|selected)\s+(?:body\s+)?(?:region|area)\b/i.test(normalized(question))) {
+    return { type: 'rag', context: { system: system ?? context.system, region: null, partId: null }, scopeRegion: null, scopeTerm: null }
+  }
   const scopedCount = scopedPartCountIntent(question, system ?? context.system, scope)
   if (scopedCount) return scopedCount
   const directCount = regionCountIntent(question, system ?? context.system, scopeRegion)

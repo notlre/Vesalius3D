@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { readEvents } from '../utils/chatStream'
 import { chatHistory } from '../utils/chatHistory'
+import { referenceKey } from '../utils/chatReferences'
 
 export function useChat(context, onFocus) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [references, setReferences] = useState([])
   const active = useRef(null)
-  const current = useRef({ context, onFocus, selection: 0 })
+  const current = useRef({ context, onFocus })
   useEffect(() => {
-    const changed = JSON.stringify(current.current.context) !== JSON.stringify(context)
-    current.current = { context, onFocus, selection: current.current.selection + Number(changed) }
+    current.current = { context, onFocus }
   }, [context, onFocus])
   useEffect(() => () => active.current?.abort(), [])
 
@@ -19,30 +20,37 @@ export function useChat(context, onFocus) {
     stop()
     setMessages([])
     setError('')
+    setReferences([])
   }
+
+  const addReference = (reference) => setReferences((previous) => previous.length >= 5
+    || previous.some((item) => referenceKey(item) === referenceKey(reference)) ? previous : [...previous, reference])
+  const removeReference = (reference) => setReferences((previous) => previous.filter((item) => referenceKey(item) !== referenceKey(reference)))
 
   const send = async (text) => {
     const question = text.trim()
     if (active.current || !question || question.length > 500) return
+    const sentReferences = references
+    const referenceLabels = sentReferences.map(({ label, ...reference }) => ({ ...reference, label }))
     const controller = new AbortController()
     active.current = controller
     const userId = crypto.randomUUID()
     const answerId = crypto.randomUUID()
-    const sentContext = JSON.stringify(context)
-    const selectionKey = `${sentContext}:${current.current.selection}`
+    const selectionKey = sentReferences.map(referenceKey).sort().join('|')
     const history = chatHistory(messages, selectionKey)
       .concat({ role: 'user', content: question }).slice(-5)
     setMessages((previous) => [...previous,
-      { id: userId, role: 'user', content: question, selectionKey },
+      { id: userId, role: 'user', content: question, references: referenceLabels, selectionKey },
       { id: answerId, role: 'assistant', content: '', sources: [], selectionKey },
     ])
+    setReferences([])
     setLoading(true)
     setError('')
     let result
     try {
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history, context }), signal: controller.signal,
+        body: JSON.stringify({ messages: history, context, references: sentReferences.map((reference) => Object.fromEntries(Object.entries(reference).filter(([key]) => key !== 'label'))) }), signal: controller.signal,
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
@@ -62,7 +70,7 @@ export function useChat(context, onFocus) {
         if (message.id === answerId) return { ...message, content: result.answer, sources: result.sources, focus: result.focus, complete: true }
         return message.id === userId ? { ...message, complete: true } : message
       }))
-      if (result.focus && `${JSON.stringify(current.current.context)}:${current.current.selection}` === selectionKey) current.current.onFocus(result.focus)
+      if (result.focus && JSON.stringify(current.current.context) === JSON.stringify(context)) current.current.onFocus(result.focus)
     } catch (failure) {
       setMessages((previous) => previous.filter((message) => message.id !== answerId))
       setError(controller.signal.aborted ? 'Answer stopped.' : failure.message)
@@ -73,5 +81,5 @@ export function useChat(context, onFocus) {
       }
     }
   }
-  return { messages, loading, error, send, stop, clear }
+  return { messages, loading, error, references, addReference, removeReference, send, stop, clear }
 }

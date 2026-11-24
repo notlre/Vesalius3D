@@ -99,7 +99,9 @@ The API assigns notes to an anonymous browser using a signed, HTTP-only cookie. 
 
 Ask Vesalius uses Gemini for embeddings and streamed answers, and Upstash Redis for rate limits. The checked-in knowledge base at `api/_lib/kb.json` is used at runtime; Vercel builds do not call the embedding API.
 
-The default limits are 20 requests per IP per hour, 200 per environment per day, 10 per environment per minute, and two concurrent requests. Chat is unavailable if Gemini or Redis is not configured.
+Chat questions can attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Selection-dependent wording such as “what is this?” asks for an attachment or named structure; the viewer selection alone is not treated as a reference. Cross-system questions retrieve evidence from both models and abstain when sources do not support the connection.
+
+The default limits are 20 requests per IP per hour, 200 per project per Pacific day, 10 per project per rolling minute, and two concurrent requests. Chat is unavailable if Gemini or Redis is not configured.
 
 ## Explore and Learn
 
@@ -130,7 +132,7 @@ Invalid requests return `400`, disallowed cross-origin mutations return `403`, m
 
 ## Knowledge sources
 
-Ask Vesalius uses the anatomy catalog, region descriptions, and selected passages from five anatomy PDFs. The original PDFs are not hosted by the site. Citations link to their source and use PDF page numbers. These materials are for learning, not independently validated clinical references.
+Ask Vesalius uses the anatomy catalog, region descriptions, and selected passages from eight anatomy PDFs. The original PDFs are not hosted by the site. Citations retain PDF page numbers and link to verified PDF or article URLs. These materials are for learning, not independently validated clinical references.
 
 After changing anatomy or source content, rebuild and check the knowledge base:
 
@@ -182,3 +184,25 @@ tests/                 Node and Playwright tests
 Named after Andreas Vesalius, whose 1543 *De humani corporis fabrica* helped shape modern anatomy.
 
 Third-party sound-code and asset notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+### Reviewed RAG builds and free-tier budgets
+
+Set `GEMINI_QUOTA_NAMESPACE` to the same stable value in production, preview, local builds, and evaluation sharing the Gemini project. The namespace is required; do not use environment-specific values. Provider reservations enforce 10 RPM / 200,000 input-token budget / 400 RPD for Flash-Lite and 60 RPM / 24,000 input-token budget / 800 RPD for embeddings. Input reservations conservatively use UTF-8 bytes plus overhead. These are application budgets, not a guarantee of Google capacity. Confirm current project quotas in AI Studio before deployment.
+
+Extraction preserves page-local section parents and sentence-bounded child evidence, including source offsets. Only reviewed passages enter the manifest. Article links retain page attribution without pretending an HTML URL is a PDF.
+
+```powershell
+python scripts/extract-pdf-sources.py
+python tests/structured_chunks_test.py
+npm run build:kb:reviewed
+npm run test:chat
+npm run check:retrieval
+```
+
+Extraction writes `tmp/rag-staging`; deployment does not run Python or regenerate embeddings. The reviewed build checkpoints up to 400 changed embedding inputs, reuses unchanged vectors, and copies a complete staged index and document set for the next deployment. On interruption or quota exhaustion, rerun the same build after capacity returns. Do not deploy while this local copy is in progress. The prior complete set is saved under `tmp/rag-rollback`.
+
+The 60-case retrieval evaluation uses 40 development cases to choose a threshold and reports 20 held-out cases separately. Its local query-vector cache avoids repeated provider calls. It caps new embedding calls at 120 per invocation; shared provider budgets still apply. `node scripts/evaluate-rag.mjs --baseline` requires the baseline snapshot under `tmp/rag-baseline`. Evaluation reports are local artifacts under `tmp/rag-evaluation`.
+
+Runtime uses at most one query embedding and one answer generation. Direct answers and explicit medical refusals use neither. Complete answers pass policy and citation checks before display. The helper explains structures, condition mechanisms, and aging; it declines personal assessment, treatment, doses, rehabilitation, and prevention plans. Citation checks do not establish semantic correctness. No autonomous retrieval retries, model fallback, paid cache, external reranker, or asynchronous Batch API are used.
+
+Generated-answer evaluation: `node scripts/check-rag-answers.mjs` reuses cached query vectors and saves answers with their actual evidence for manual review. Its persistent run budget includes failed attempts and stops at 30 generation calls. A provider outage does not count as successful semantic validation.

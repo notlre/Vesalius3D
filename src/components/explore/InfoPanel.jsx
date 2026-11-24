@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
+import modelOverviews from '../../data/modelOverviews.json'
 import skeletalDescriptions from '../../data/skeletalDescriptions.json'
 import muscularDescriptions from '../../data/muscularDescriptions.json'
 import { partsOf } from '../../utils/parts'
@@ -212,9 +213,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           <section className="flex-1" aria-labelledby="model-overview-title">
             <p className="viewer-section-label mt-0">Inside the atlas</p>
             <h2 id="model-overview-title" className="text-3xl font-normal tracking-tight text-ink">{system === 'skeletal' ? 'The skeletal system' : 'The muscular system'}</h2>
-            <p className="text-base leading-relaxed text-mut">{system === 'skeletal'
-              ? 'The skeleton supports the body, protects internal organs, and provides attachment points for muscles. Bones and joints work together to make movement possible.'
-              : 'Skeletal muscles contract to move bones, maintain posture, and stabilize joints. Tendons connect muscles to bones, while fascia surrounds and separates structures.'}</p>
+            <p className="text-base leading-relaxed text-mut">{modelOverviews[system]}</p>
             <p className="viewer-section-label mt-6">Explore this model</p>
             <p className="text-base leading-relaxed text-mut">{system === 'skeletal' ? '216 skeletal structures' : '563 muscular-system parts'} across five regions. Select a region to see its structures, then choose a part for its description.</p>
             <p className="text-sm leading-relaxed text-mut">Drag to rotate. Use the toolbar to zoom, reset the view, or show labels.</p>
@@ -231,7 +230,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           </button>
         )}
       </aside>
-      {chat && !learnActive && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} triggerRef={chatTrigger} />}
+      {chat && !learnActive && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} context={{ system, region, partId: part?.id ?? null }} part={part} triggerRef={chatTrigger} />}
     </div>
   )
 }

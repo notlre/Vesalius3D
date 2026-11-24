@@ -23,14 +23,23 @@ try {
   assert.equal(await readFile(path, 'utf8'), original)
   assert.equal(validateKnowledge(JSON.parse(original), old).vectors.length, 1)
   const checkpoint = JSON.parse(await readFile(path + '.checkpoint', 'utf8'))
-  assert.equal(checkpoint.vectors.filter(Boolean).length, 40)
+  assert.equal(checkpoint.vectors.filter(Boolean).length, 4)
   let embedded = 0
   await buildKnowledge({ chunks, path, pause: async () => {}, embed: async (texts) => {
     embedded += texts.length
     return texts.map(() => ({ values: vector }))
   } })
-  assert.equal(embedded, 41)
+  assert.equal(embedded, 77)
   assert.equal(validateKnowledge(JSON.parse(await readFile(path, 'utf8')), chunks).vectors.length, 81)
+  const contextualPath = join(directory, 'contextual.json')
+  let contextualCalls = 0
+  const contextualEmbed = async (texts) => { contextualCalls += texts.length; return texts.map(() => ({ values: vector })) }
+  const document = { id: 'contextual', kind: 'document', text: 'Evidence.', embeddingText: 'Section A | Evidence.' }
+  await buildKnowledge({ chunks: [document], path: contextualPath, embed: contextualEmbed, pause: async () => {} })
+  await buildKnowledge({ chunks: [{ ...document, embeddingText: 'Section B | Evidence.' }], path: contextualPath, embed: contextualEmbed, pause: async () => {} })
+  assert.equal(contextualCalls, 2, 'Changed embedding context must invalidate the vector')
+  await buildKnowledge({ chunks: [{ ...document, title: 'Metadata change', embeddingText: 'Section B | Evidence.' }], path: contextualPath, embed: contextualEmbed, pause: async () => {} })
+  assert.equal(contextualCalls, 2, 'Unchanged embedding input must reuse its vector')
   const real = await readFile(new URL('../api/_lib/kb.json', import.meta.url), 'utf8')
   let reads = 0
   const load = createKnowledgeLoader(async () => {

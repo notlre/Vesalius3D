@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { answerPlannedQuestion, planQuestion } from '../api/_lib/questionIntent.js'
 
 const skeletalContext = { system: 'skeletal', region: 'arm-and-hand', partId: null }
+assert.equal(planQuestion('What is the largest bone in this region?', { system: 'skeletal', region: null, partId: null }).type, 'rag')
 const muscleContext = { system: 'muscular', region: null, partId: null }
 
 const skeletalCount = planQuestion('What region of the body has the most parts?', skeletalContext, [])

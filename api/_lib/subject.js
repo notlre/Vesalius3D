@@ -1,5 +1,5 @@
-import regions from '../../src/data/regions.json' with { type: 'json' }
 import { canonicalizeAnatomyTerms } from './anatomyTerms.js'
+import modelOverviews from '../../src/data/modelOverviews.json' with { type: 'json' }
 
 const normalize = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
 const indexes = new WeakMap()
@@ -49,33 +49,36 @@ function namedTargets(question, system, chunks) {
 const resolved = (targets, query, origin) => ({ kind: targets.length > 1 ? 'multiple' : 'single', targets, query, origin })
 const clarify = (clarification) => ({ kind: 'clarification', targets: [], clarification })
 
-export function resolveSubject(question, context, chunks, messages = []) {
+export function resolveSubject(question, context, chunks, _messages = [], references = []) {
+  void _messages
   const query = canonicalizeAnatomyTerms(question)
   const asksMuscular = /\b(muscular|muscles?)\b/i.test(query)
   const asksSkeletal = /\b(skeletal|bones?)\b/i.test(query)
   const requestedSystem = asksMuscular === asksSkeletal ? null : asksMuscular ? 'muscular' : 'skeletal'
-  const explicit = namedTargets(query, context.system, chunks)
-  if (explicit.length) {
-    if (requestedSystem && explicit.some(({ system }) => system !== requestedSystem)) {
-      return clarify(`The named structure belongs to the ${explicit[0].system} system, but you asked about the ${requestedSystem} system. Please name a structure from the system you want to explore.`)
+  const explicit = namedTargets(query, requestedSystem ?? context.system, chunks)
+  const attachedTargets = references.flatMap((reference) => {
+    if (reference.kind === 'model') return []
+    return chunks.filter((chunk) => chunk.system === reference.system
+      && (reference.kind === 'part' ? chunk.kind === 'part' && chunk.partId === reference.partId
+        : chunk.kind === 'region' && chunk.region === reference.region))
+  })
+  const targets = [...attachedTargets, ...explicit]
+  const uniqueTargets = [...new Map(targets.map((target) => [target.id, target])).values()]
+  const models = references.filter(({ kind }) => kind === 'model').map((reference) => ({
+    id: `model:${reference.system}`, kind: 'model', system: reference.system,
+    title: `${reference.system === 'skeletal' ? 'Skeletal' : 'Muscular'} model`,
+    text: modelOverviews[reference.system],
+    source: { title: `Vesalius3D · ${reference.system === 'skeletal' ? 'Skeletal' : 'Muscular'} model`, url: `/explore?system=${reference.system}` },
+  }))
+  if (uniqueTargets.length || models.length) {
+    const labels = [...uniqueTargets.map(({ title }) => title), ...models.map(({ title }) => title)]
+    return {
+      ...resolved(uniqueTargets, `${query} | ${labels.join('; ')}`, references.length ? 'reference' : 'named'),
+      models, referenceIds: attachedTargets.map(({ id }) => id),
     }
-    return resolved(explicit, query, 'named')
   }
-  if (!/\b(this|that|it|its|these|those|selected|left one|right one)\b/i.test(query)) return { kind: 'general', targets: [], query }
-  const part = chunks.find((chunk) => chunk.kind === 'part' && chunk.system === context.system && chunk.partId === context.partId)
-  const region = chunks.find((chunk) => chunk.kind === 'region' && chunk.system === context.system && chunk.region === context.region)
-  const label = regions.regions.find(({ id }) => id === context.region)?.[context.system].label
-  if (requestedSystem && requestedSystem !== context.system) {
-    const selection = part ? ` The selected ${part.title} belongs to the ${context.system} system.` : ''
-    return clarify(`You’re viewing the ${context.system} system${label ? `, ${label}` : ''}.${selection} Which structure would you like explained in relation to the ${requestedSystem} system? Select a part or name it here.`)
+  if (/\b(this|that|it|its|these|those|selected|left one|right one|here|there)\b/i.test(query)) {
+    return clarify('Add an anatomy reference or name the model, region, or part you mean.')
   }
-  if (part) return resolved([part], `${query} | ${part.title} | ${context.system}`, 'selection')
-  if (region) {
-    if (/\bparts?\b|\bidentify\b/i.test(query)) return clarify(`You’ve selected ${label}, but no individual part. Which structure do you mean? Select a part in the viewer or name it here.`)
-    return resolved([region], `${query} | overview and function of ${region.title} | ${context.system}`, 'selection')
-  }
-  const previous = messages.filter(({ role }) => role === 'user').at(-2)?.content
-  const prior = previous ? namedTargets(canonicalizeAnatomyTerms(previous), context.system, chunks) : []
-  if (prior.length) return resolved(prior, `${query} | ${prior.map(({ title }) => title).join('; ')}`, 'history')
-  return clarify('No individual part or region is selected. Select a structure in the viewer or name it here so I can explain it.')
+  return { kind: 'general', targets: [], models: [], query }
 }

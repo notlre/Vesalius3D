@@ -6,16 +6,18 @@ import logging
 import re
 from pathlib import Path
 from pypdf import PdfReader
+from structured_chunks import split_children
 
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("--source-dir", type=Path, default=ROOT.parent / "sources")
-parser.add_argument("--output", type=Path, default=ROOT / "api/_lib/documents.json")
-parser.add_argument("--report-output", type=Path, default=ROOT / "scripts/pdf-source-report.json")
+parser.add_argument("--output", type=Path, default=ROOT / "tmp/rag-staging/documents.json")
+parser.add_argument("--report-output", type=Path, default=ROOT / "tmp/rag-staging/report.json")
 args = parser.parse_args()
 manifest = json.loads((ROOT / "scripts/pdf-sources.json").read_text(encoding="utf-8"))
 chunks = []
+parents = []
 report = []
 for source in manifest:
     path = args.source_dir / source["file"]
@@ -60,27 +62,57 @@ for source in manifest:
                 headings.append((len(text[:found].split()), heading))
                 search_from = found + len(heading)
         # Overlap never crosses a page, so every citation has an exact PDF page.
-        for number, start in enumerate(range(0, len(words), 200)):
-            excerpt = " ".join(words[start:start + 240])
-            if number and len(words[start:]) < 40:
-                break
-            section = next(((heading_index, heading) for heading_index, heading in reversed(headings) if heading_index <= start), None)
-            chunk = {
-                "id": f"pdf:{source['id']}:{page}:{number}", "kind": "document",
-                "system": source["system"], "region": None,
-                "title": f"{source['title']} · PDF p. {page}", "text": excerpt,
-                "documentId": source["id"], "page": page, "fileHash": digest,
-                "source": {"title": f"{source['title']} · PDF p. {page}", "url": f"{source['url']}#page={page}",
-                           "author": source["author"], "publisher": source["publisher"], "date": source["date"], "page": page}
-            }
-            if section:
-                chunk["section"] = section[1]
-            chunks.append(chunk)
-            count += 1
+        boundaries = [(0, headings[0][1] if headings and headings[0][0] == 0 else source['title'])]
+        for _, heading in headings:
+            # Short fragments are often diagram labels, not section headings.
+            if len(heading.split()) < 2 or heading.startswith(('•', '(')):
+                continue
+            position = text.find(heading)
+            if position > 0 and text[position - 1] == ' ':
+                boundaries.append((position, heading))
+        boundaries = sorted(dict(boundaries).items())
+        page_chunk = 0
+        raw_blocks = re.split(r'\n\s*\n|(?=^\s*(?:[•■]|[A-Z]\.|[0-9]+\.)\s+)', raw, flags=re.M)
+        for section_number, (section_start, heading) in enumerate(boundaries):
+            section_end = boundaries[section_number + 1][0] if section_number + 1 < len(boundaries) else len(text)
+            section_text = text[section_start:section_end].strip()
+            if len(section_text.split()) < 6:
+                continue
+            parent_id = f"parent:{source['id']}:{page}:{section_number}"
+            section_path = [source['title']] + ([heading] if heading != source['title'] else [])
+            prefix = " > ".join(section_path) + " | " + source['system'] + "\n"
+            parents.append({"id": parent_id, "documentId": source['id'], "page": page, "text": section_text})
+            blocks = []
+            block_cursor = 0
+            for raw_block in raw_blocks:
+                block = re.sub(r"\s+", " ", raw_block).strip()
+                position = section_text.find(block, block_cursor) if block else -1
+                if position >= 0:
+                    blocks.append((position, position + len(block), bool(re.match(r'^(?:[•■]|[A-Z]\.|[0-9]+\.)\s+', block))))
+                    block_cursor = position + len(block)
+            for offset, end_offset in split_children(section_text, prefix, blocks):
+                excerpt = section_text[offset:end_offset]
+                chunk = {
+                    "id": f"pdf:{source['id']}:{page}:{page_chunk}", "kind": "document",
+                    "system": source["system"], "region": None,
+                    "title": f"{source['title']} · PDF p. {page}", "text": excerpt,
+                    "documentId": source["id"], "page": page, "fileHash": digest,
+                    "parentId": parent_id, "sectionPath": section_path, "section": heading,
+                    "start": offset, "end": end_offset,
+                    "regions": source.get("regionsByPage", {}).get(str(page), source.get("regions", [])),
+                    "embeddingText": prefix + excerpt,
+                    "source": {"title": f"{source['title']} · PDF p. {page}",
+                               "url": f"{source['url'].split('#')[0]}#page={page}" if ".pdf" in source["url"].lower() else source["url"],
+                               "author": source["author"], "publisher": source["publisher"], "date": source["date"], "page": page}
+                }
+                chunks.append(chunk)
+                count += 1
+                page_chunk += 1
         
     report.append({**source, "sha256": digest, "totalPages": len(reader.pages), "chunks": count})
 args.output.parent.mkdir(parents=True, exist_ok=True)
 args.output.write_text(json.dumps(chunks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+args.output.with_name("parents.json").write_text(json.dumps(parents, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 args.report_output.parent.mkdir(parents=True, exist_ok=True)
 args.report_output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Prepared {len(chunks)} excerpts from {len(report)} PDFs.")

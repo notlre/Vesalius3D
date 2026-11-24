@@ -1,9 +1,10 @@
+import { requestsMedicalAdvice } from './_lib/policy.js'
 import { validateRequest } from './_lib/validate.js'
 import { reserveRequest } from './_lib/limits.js'
 import { embed, gemini, ServiceError, TEXT_MODEL } from './_lib/gemini.js'
 import { loadKnowledge, retrieve } from './_lib/retrieve.js'
-import { makePrompt, NOT_COVERED, validateAnswer } from './_lib/prompt.js'
-import { answerPrefix, geminiEvents } from './_lib/stream.js'
+import { makePrompt, NOT_COVERED, MEDICAL_REPLY, validateAnswer } from './_lib/prompt.js'
+import { geminiEvents } from './_lib/stream.js'
 import { partById } from './_lib/catalog.js'
 import { resolveSubject } from './_lib/subject.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
@@ -11,7 +12,7 @@ import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_
 const headers = { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 const encode = (event) => new TextEncoder().encode(JSON.stringify(event) + '\n')
 const fixedReply = (answer, sources = [], focus = null) => new Response(encode({ type: 'result', value: { answer, sources, focus } }), { headers })
-const schema = {
+export const schema = {
   type: 'OBJECT',
   properties: {
     medical: { type: 'BOOLEAN' },
@@ -36,21 +37,29 @@ export async function handleChat(request) {
     if (process.env.CHAT_ENABLED === 'false') throw new ServiceError('Chat is temporarily paused.')
     const origin = request.headers.get('origin')
     if (origin && origin !== new URL(request.url).origin) throw new ServiceError('Invalid request origin.', 403)
-    const { messages, context } = await validateRequest(request)
+    const { messages, context, references } = await validateRequest(request)
     const question = messages.at(-1).content
-    const plan = planQuestion(question, context, messages)
-    const kb = plan.type === 'rag' ? await loadKnowledge() : null
     release = await reserveRequest(request)
+    if (requestsMedicalAdvice(question, messages)) {
+      await finish()
+      return fixedReply(MEDICAL_REPLY)
+    }
+    const plan = planQuestion(question, { ...context, region: null, partId: null }, messages)
+    const kb = plan.type === 'rag' ? await loadKnowledge() : null
     const direct = answerPlannedQuestion(plan)
     if (direct) {
       await finish()
       return fixedReply(direct.answer, direct.sources, direct.focus)
     }
     const queryContext = plan.context ?? context
-    const subject = resolveSubject(question, queryContext, kb.chunks, messages)
+    const subject = resolveSubject(question, queryContext, kb.chunks, messages, references)
     if (subject.clarification) {
       await finish()
       return fixedReply(subject.clarification)
+    }
+    if (subject.targets.length + subject.models.length > 5 || Buffer.byteLength(subject.query, 'utf8') > 2048) {
+      await finish()
+      return fixedReply('Please narrow your question to at most five structures and a shorter description.')
     }
     const vector = await embed(subject.query, signal)
     const promptSubject = {
@@ -60,9 +69,17 @@ export async function handleChat(request) {
       comparisonTerm: plan.comparisonTerm,
       comparisonEntity: plan.comparisonEntity,
     }
-    const matches = retrieve(kb, vector, {
-      system: queryContext.system, question, subject, scopeRegion: plan.scopeRegion, side: subject.targets[0]?.side,
+    const systems = new Set([...subject.targets.map(({ system }) => system), ...subject.models.map(({ system }) => system)])
+    const asksOtherSystem = [...systems].some((value) => value === 'skeletal'
+      ? /\b(muscle|muscular)\b/i.test(question) : /\b(bone|skeletal)\b/i.test(question))
+    const asksConnection = /\b(bone|bones|skeletal)\b/i.test(question) && /\b(muscle|muscles|muscular)\b/i.test(question)
+    const searchSystem = systems.size > 1 || asksOtherSystem || asksConnection ? 'both'
+      : [...systems][0] ?? queryContext.system
+    const retrieved = retrieve(kb, vector, {
+      system: searchSystem, question, subject, scopeRegion: plan.scopeRegion, side: subject.targets[0]?.side,
     })
+    const modelEvidence = plan.scopeRegion ? [] : subject.models.map((chunk) => ({ chunk, score: 1, pinned: true }))
+    const matches = [...modelEvidence, ...retrieved.slice(0, Math.max(0, 5 - modelEvidence.length))]
     if (!matches.length || plan.comparisonTerm && !hasComparativeEvidence(matches, plan.comparisonTerm, plan.comparisonEntity, plan.scopeTerm)) {
       await finish()
       return fixedReply(NOT_COVERED)
@@ -76,22 +93,17 @@ export async function handleChat(request) {
     const stream = new ReadableStream({
       async start(output) {
         let raw = ''
-        let visible = ''
         let complete = false
         try {
           for await (const event of geminiEvents(upstream.body)) {
             if (signal.aborted) throw new Error('Request ended')
+            if (event.usageMetadata) console.info(JSON.stringify({ event: 'chat:usage', inputTokens: event.usageMetadata.promptTokenCount, outputTokens: event.usageMetadata.candidatesTokenCount }))
             const candidate = event.candidates?.[0]
             if (candidate?.finishReason && candidate.finishReason !== 'STOP') throw new Error('Incomplete answer')
             for (const part of candidate?.content?.parts ?? []) {
               if (!part.thought) raw += part.text ?? ''
             }
             if (raw.length > 20000) throw new Error('Answer too large')
-            const next = answerPrefix(raw)
-            if (/^\s*\{\s*"medical"\s*:\s*false\b/.test(raw) && next.startsWith(visible) && next.length > visible.length) {
-              output.enqueue(encode({ type: 'text', value: next.slice(visible.length) }))
-              visible = next
-            }
             complete ||= candidate?.finishReason === 'STOP'
           }
           if (!complete) throw new Error('Incomplete stream')

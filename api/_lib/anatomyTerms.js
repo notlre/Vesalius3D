@@ -1,4 +1,8 @@
 const aliases = [
+  [/\bcancellous bone\b/gi, 'spongy bone'],
+  [/\bhaversian system\b/gi, 'osteon'],
+  [/\bgrowth plate\b/gi, 'epiphyseal plate'],
+  [/\bmuscle wasting\b/gi, 'muscular atrophy'],
   [/\bmusuclar\b/gi, 'muscular'],
   [/\bmuscluar\b/gi, 'muscular'],
   [/\bmuscullar\b/gi, 'muscular'],
