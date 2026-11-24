@@ -62,20 +62,6 @@ function superlativeIntent(question) {
   return { type: 'superlative', entity: bone ? 'bone' : 'muscle', term }
 }
 
-function isFollowup(question) {
-  return /^\s*(?:and\s+)?(?:how about|what about|in|for)\b/i.test(normalized(question))
-}
-
-function adaptSuperlative(intent, system, scope) {
-  return {
-    type: 'superlative',
-    entity: system === 'skeletal' ? 'bone' : 'muscle',
-    term: intent.term,
-    scopeRegion: scope?.id ?? intent.scopeRegion,
-    scopeTerm: scope?.term ?? intent.scopeTerm,
-  }
-}
-
 function decideSuperlative(intent) {
   if (!intent.scopeRegion && intent.entity === 'bone' && ['biggest', 'largest', 'longest', 'heaviest', 'strongest'].includes(intent.term)) {
     return { type: 'fact', fact: 'largest-bone' }
@@ -166,36 +152,30 @@ function factReply(fact) {
   )
 }
 
-export function planQuestion(question, context, messages = []) {
+export function planQuestion(question, context = {}) {
   const system = explicitSystem(question)
-  const scope = regionScope(question, context)
+  const scope = regionScope(question, { ...context, region: null })
   const scopeRegion = scope?.id ?? null
-  const scopedCount = scopedPartCountIntent(question, system ?? context.system, scope)
+  if (!scope && /\b(?:this|that|selected)\s+(?:body\s+)?(?:region|area)\b/i.test(normalized(question))) {
+    return { type: 'reply', answer: 'Add an anatomy reference or name the region you mean.' }
+  }
+  if (!system && scope && /\b(?:how many|number of|count of)\b/i.test(normalized(question))
+    && /\b(?:parts?|structures?|entries|items|bones?|muscles?)\b/i.test(normalized(question))) {
+    return { type: 'reply', answer: 'Do you mean skeletal or muscular parts?' }
+  }
+  const scopedCount = system ? scopedPartCountIntent(question, system, scope) : null
   if (scopedCount) return scopedCount
-  const directCount = regionCountIntent(question, system ?? context.system, scopeRegion)
-  if (directCount) return directCount
+  const directCount = regionCountIntent(question, system, scopeRegion)
+  if (directCount) return directCount.system
+    ? directCount
+    : { type: 'reply', answer: 'Do you mean skeletal or muscular parts?' }
 
   const directSuperlative = superlativeIntent(question)
   if (directSuperlative) return decideSuperlative({ ...directSuperlative, scopeRegion, scopeTerm: scope?.term })
 
-  const previousQuestion = messages.slice(0, -1).filter(({ role }) => role === 'user').at(-1)?.content
-  if (previousQuestion && isFollowup(question)) {
-    const previousScope = regionScope(previousQuestion, context)
-    const previousCount = regionCountIntent(previousQuestion, context.system, previousScope?.id)
-    if (previousCount) return { ...previousCount, system: system ?? previousCount.system }
-
-    const previousSuperlative = superlativeIntent(previousQuestion)
-    if (previousSuperlative) {
-      return decideSuperlative(adaptSuperlative(previousSuperlative, system ?? context.system, scope))
-    }
-  }
-
   const refersToSelection = /\b(this|that|it|its|these|those|selected|here|there)\b/i.test(normalized(question))
-  const requestedSystem = system ?? context.system
-  let queryContext = context
-  if (scopeRegion) queryContext = { system: requestedSystem, region: scopeRegion, partId: null }
-  else if (system && system !== context.system) queryContext = { system, region: refersToSelection ? context.region : null, partId: null }
-  else if (system && !refersToSelection) queryContext = { system, region: null, partId: null }
+  const queryContext = { system, region: scopeRegion, partId: null }
+  if (refersToSelection && !scopeRegion) queryContext.region = null
   return { type: 'rag', context: queryContext, scopeRegion, scopeTerm: scope?.term ?? null }
 }
 

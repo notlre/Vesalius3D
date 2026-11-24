@@ -27,7 +27,7 @@ const localKb = {
   ],
   vectors: [[1, 0], [0.53, Math.sqrt(1 - 0.53 ** 2)]],
 }
-const hybrid = retrieve(localKb, [1, 0], { system: 'skeletal', question: 'humerus' })
+const hybrid = retrieve(localKb, [1, 0], { system: 'skeletal', question: 'humerus', minScore: 0.52 })
 assert.equal(hybrid[0].chunk.structure, 'Humerus', 'lexical match should lift a relevant result past a near-tie dense match')
 
 const kb = await loadKnowledge()

@@ -29,9 +29,20 @@
       "13": "Anatomy and Physiology 277"
     },
     "notes": "Selected anatomy passages only. Excludes flattened tables/figure labels, pathology, pharmacology, exercises, clinical records; page 5 erroneous toe/short-bone and cartilage classification and page 12 erroneous hand phalangeal count. Original book attribution/date not established.",
+    "regionsByPage": {
+      "7": [
+        "head-and-neck"
+      ],
+      "8": [
+        "head-and-neck"
+      ],
+      "9": [
+        "chest-and-upper-back"
+      ]
+    },
     "sha256": "fa3c7d68bee7e24db7444f9ea8bc09b623bc890d30e5fa66c9fb16ae93ac715a",
     "totalPages": 44,
-    "chunks": 11
+    "chunks": 16
   },
   {
     "id": "skeletal-perspective",
@@ -56,7 +67,7 @@
     "notes": "Perspective article, not primary research. Only introductory anatomy and function; excludes disorders and treatment. Adult vertebral counts require care about fusion.",
     "sha256": "e54db134b33172a6d3d607f92ceae79afd2bdfe593d74b66c9673f87073d7bdb",
     "totalPages": 3,
-    "chunks": 3
+    "chunks": 6
   },
   {
     "id": "muscle-essentials",
@@ -110,7 +121,7 @@
     "notes": "Excludes reversed origin/insertion definitions on PDF page 38, oversimplified fatigue/lactate explanations on pages 31,32,34, unsupported diagrams and disorders. Author/edition/date unverified.",
     "sha256": "74f4aaec8d78154e4ff50d364688507b82fa98118821664a8e2963871e859484",
     "totalPages": 54,
-    "chunks": 38
+    "chunks": 43
   },
   {
     "id": "ashor-lecture4",
@@ -169,5 +180,83 @@
     "sha256": "3167b9087f851854f5ffc94b0feb7df3c80d45c5e238ca92442984e5850314d4",
     "totalPages": 55,
     "chunks": 21
+  },
+  {
+    "id": "miramar-bone",
+    "file": "Skeletal-System-by-San-Diego-College.pdf",
+    "title": "Anatomy Lecture Notes: The Skeletal System",
+    "author": null,
+    "publisher": "San Diego Miramar College",
+    "date": null,
+    "system": "skeletal",
+    "url": "https://sdmiramar.edu/sites/default/files/2024-01/%235%20Bone%20Tissue%20Anat%20Lect%20Notes.pdf",
+    "pages": [
+      3,
+      6,
+      7
+    ],
+    "start": {
+      "3": "The Anatomy of a Long Bone",
+      "6": "Bone Histology",
+      "7": "2. Endochondral Ossification"
+    },
+    "end": {
+      "3": "Epiphyseal Plates",
+      "6": "E. Canaliculus",
+      "7": "A brief summary"
+    },
+    "notes": "Reviewed definitions and compact bone histology only. Excludes canaliculus explanation, intramembranous examples, disorders, fractures and recommendations.",
+    "sha256": "6b81e49415a50ad2b78a2f6d08250d5d0428daf1b5edd1d6f6b919a265b30fc2",
+    "totalPages": 11,
+    "chunks": 3
+  },
+  {
+    "id": "frontiers-lifespan",
+    "file": "Muscokeletal-System-Across-The-Life-Time-by-Frontiers.pdf",
+    "title": "Musculoskeletal Changes Across the Lifespan",
+    "author": "Domenico Azzolino et al.",
+    "publisher": "Frontiers in Medicine",
+    "date": "2021-08-31",
+    "system": "both",
+    "url": "https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2021.697954/full",
+    "pages": [
+      2
+    ],
+    "start": {
+      "2": "MUSCULOSKELETAL CHANGES"
+    },
+    "end": {
+      "2": "In fact,"
+    },
+    "notes": "Reviewed opening lifespan paragraph only. Excludes intervention recommendations, quantitative decline estimates and references.",
+    "sha256": "65b1808c66e22424cd6414fde958e30931fc91ec70d1331376e8294323c3f56e",
+    "totalPages": 12,
+    "chunks": 1
+  },
+  {
+    "id": "bjn-musculoskeletal",
+    "file": "Muscoskeletal-System-by-British-Journal-of-Nursing.pdf",
+    "title": "The musculoskeletal system and associated disorders",
+    "author": "Caty Maoudj",
+    "publisher": "British Journal of Nursing",
+    "date": "2026-02-19",
+    "system": "both",
+    "url": "https://www.britishjournalofnursing.com/content/person-centred-care/the-musculoskeletal-system-and-associated-disorders",
+    "pages": [
+      1,
+      2
+    ],
+    "start": {
+      "1": "Joints and ligaments",
+      "2": "Muscles Overview"
+    },
+    "end": {
+      "1": "Joint classification",
+      "2": "Muscle and movement"
+    },
+    "notes": "Reviewed joint and muscle anatomy only. Excludes assessment, treatment, fatigue explanations and nursing care.",
+    "sha256": "da79386698df68908241d4e5f4e5d75571fe1a5e36205b45e9f954565397ad7f",
+    "totalPages": 7,
+    "chunks": 3
   }
 ]

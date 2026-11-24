@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import regionData from '../../data/regions.json'
+import modelOverviews from '../../data/modelOverviews.json'
 import skeletalDescriptions from '../../data/skeletalDescriptions.json'
 import muscularDescriptions from '../../data/muscularDescriptions.json'
-import { partsOf } from '../../utils/parts'
+import { partById, partsOf } from '../../utils/parts'
 import { searchParts } from '../../utils/searchParts'
 import ChatPanel from '../chat/ChatPanel'
 
 const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
 
 /** Search box, region text and the selectable list of parts. Remounted per region, which clears the search. */
-function RegionBody({ system, region, part, showFascia, onSelectPart, overviewOnly = false }) {
+function RegionBody({ system, region, part, selectedGroup, showFascia, onSelectPart, overviewOnly = false }) {
   const [query, setQuery] = useState('')
   const selectedRow = useRef(null)
   const detailsBody = useRef(null)
   const selectedId = overviewOnly ? null : part?.id
+  const groupParts = !overviewOnly && selectedGroup?.system === system && selectedGroup.region === region
+    ? selectedGroup.partIds.map((id) => partById(system, id)).filter(Boolean)
+    : []
   const text = regionData.regions.find((r) => r.id === region)[system]
   const content = descriptions[system]
   const description = part && !overviewOnly ? content.parts[part.structure] : null
@@ -81,7 +85,22 @@ function RegionBody({ system, region, part, showFascia, onSelectPart, overviewOn
           key={selectedId ?? 'region'}
           className={`viewer-scrollbar viewer:shrink-0 ${overviewOnly ? 'viewer:max-h-none viewer:overflow-visible' : 'viewer:max-h-[32dvh] viewer:overflow-y-auto'}`}
         >
-          {part && !overviewOnly ? (
+          {groupParts.length ? (
+            <section aria-labelledby="selected-group-heading">
+              <p className="m-0 viewer-section-label">Selected group</p>
+              <h3 id="selected-group-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-ink">
+                {groupParts.length} related {groupParts.length === 1 ? 'structure' : 'structures'}
+              </h3>
+              <p className="mb-0 mt-2 font-sans text-sm leading-[1.65] text-mut">Choose a structure to focus it individually.</p>
+              <ul className="m-0 mt-3 list-none p-0">
+                {groupParts.map((piece) => <li key={piece.id}>
+                  <button type="button" onClick={() => onSelectPart(piece)} className="viewer-part-button" aria-label={`Focus ${piece.label} individually`}>
+                    {piece.label}
+                  </button>
+                </li>)}
+              </ul>
+            </section>
+          ) : part && !overviewOnly ? (
             <section aria-labelledby="selected-part-heading">
               <p className="m-0 viewer-section-label">Selected part</p>
               <h3 id="selected-part-heading" className="mb-0 mt-2 font-sans text-lg font-medium leading-snug text-ink">
@@ -177,7 +196,7 @@ function RegionBody({ system, region, part, showFascia, onSelectPart, overviewOn
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, showFascia, onSelectPart, chat, onFocus, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat, learnActive = false }) {
+export default function InfoPanel({ system, region, part, selectedGroup, showFascia, onSelectPart, chat, onFocus, onFocusGroup, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat, learnActive = false }) {
   const [localChatOpen, setLocalChatOpen] = useState(false)
   const chatOpen = controlledChatOpen ?? localChatOpen
   const chatTrigger = useRef(null)
@@ -189,7 +208,10 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
     if (onOpenChat) void onOpenChat()
     else setLocalChatOpen(true)
   }
-  const contextLabel = part?.label ?? regionData.regions.find((item) => item.id === region)?.[system].label ?? 'Whole body'
+  const groupCount = selectedGroup?.system === system && selectedGroup.region === region ? selectedGroup.partIds.length : 0
+  const contextLabel = groupCount
+    ? `${groupCount} related ${groupCount === 1 ? 'structure' : 'structures'}`
+    : part?.label ?? regionData.regions.find((item) => item.id === region)?.[system].label ?? 'Whole body'
 
   return (
     <div className="info-panel-stack" data-chat-open={chatOpen}>
@@ -205,6 +227,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           system={system}
           region={region}
           part={part}
+          selectedGroup={selectedGroup}
           showFascia={showFascia}
           onSelectPart={onSelectPart}
           overviewOnly={learnActive}
@@ -212,9 +235,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           <section className="flex-1" aria-labelledby="model-overview-title">
             <p className="viewer-section-label mt-0">Inside the atlas</p>
             <h2 id="model-overview-title" className="text-3xl font-normal tracking-tight text-ink">{system === 'skeletal' ? 'The skeletal system' : 'The muscular system'}</h2>
-            <p className="text-base leading-relaxed text-mut">{system === 'skeletal'
-              ? 'The skeleton supports the body, protects internal organs, and provides attachment points for muscles. Bones and joints work together to make movement possible.'
-              : 'Skeletal muscles contract to move bones, maintain posture, and stabilize joints. Tendons connect muscles to bones, while fascia surrounds and separates structures.'}</p>
+            <p className="text-base leading-relaxed text-mut">{modelOverviews[system]}</p>
             <p className="viewer-section-label mt-6">Explore this model</p>
             <p className="text-base leading-relaxed text-mut">{system === 'skeletal' ? '216 skeletal structures' : '563 muscular-system parts'} across five regions. Select a region to see its structures, then choose a part for its description.</p>
             <p className="text-sm leading-relaxed text-mut">Drag to rotate. Use the toolbar to zoom, reset the view, or show labels.</p>
@@ -231,7 +252,7 @@ export default function InfoPanel({ system, region, part, showFascia, onSelectPa
           </button>
         )}
       </aside>
-      {chat && !learnActive && <ChatPanel chat={chat} onFocus={onFocus} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} triggerRef={chatTrigger} />}
+      {chat && !learnActive && <ChatPanel chat={chat} onFocus={onFocus} onFocusGroup={onFocusGroup} open={chatOpen && visible} onClose={closeChat} contextLabel={contextLabel} system={system} context={{ system, region, partId: part?.id ?? null }} part={part} triggerRef={chatTrigger} />}
     </div>
   )
 }

@@ -7,7 +7,7 @@ test('region facts merge into one internal citation alongside an external PDF', 
   const head = chunks.find((chunk) => chunk.kind === 'region' && chunk.system === 'skeletal' && chunk.region === 'head-and-neck')
   const fact = chunks.find((chunk) => chunk.kind === 'fact' && chunk.system === head.system && chunk.region === head.region)
   const document = chunks.find((chunk) => chunk.kind === 'document')
-  const result = validateAnswer({ answer: 'Region [1]. More information [1, 3]. PDF evidence [4].', citations: [1, 3, 4], focus: 0 },
+  const result = validateAnswer({ medical: false, answer: 'Region [1]. More information [1, 3]. PDF evidence [4].', citations: [1, 3, 4], focus: 0 },
     [{ chunk: head }, { chunk: head }, { chunk: fact }, { chunk: document }])
   await page.route('**/api/chat', (route) => route.fulfill({
     contentType: 'application/x-ndjson', body: JSON.stringify({ type: 'result', value: result }) + '\n',
@@ -28,7 +28,7 @@ test('region facts merge into one internal citation alongside an external PDF', 
   await expect(page.getByRole('log').locator('.chat-message-body').last()).toHaveText('Region [1]. More information [1]. PDF evidence [2].')
 })
 
-test('region changes keep the transcript but exclude stale selection history', async ({ page }) => {
+test('region changes keep the transcript but requests send only the current question and system', async ({ page }) => {
   const requests = []
   await page.route('**/api/chat', (route) => {
     requests.push(route.request().postDataJSON())
@@ -47,7 +47,9 @@ test('region changes keep the transcript but exclude stale selection history', a
   await page.getByRole('button', { name: 'Send question' }).click()
   await expect.poll(() => requests.length).toBe(2)
   expect(requests[1].messages).toEqual([{ role: 'user', content: 'How about this?' }])
-  expect(requests[1].context.region).not.toBe('head-and-neck')
+  expect(requests[1].context).toEqual({ system: 'skeletal' })
+  expect(requests[1].references).toEqual([])
+  expect(Object.keys(requests[1]).sort()).toEqual(['context', 'messages', 'references'])
   await expect(page.getByText('What is the hyoid bone?', { exact: true })).toBeVisible()
 })
 

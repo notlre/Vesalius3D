@@ -37,3 +37,7 @@ api/_lib/kb.json.checkpoint*
 test-results/
 playwright-report/
 .playwright/
+
+# Local RAG staging, rollback, and evaluation cache
+tmp/
+__pycache__/

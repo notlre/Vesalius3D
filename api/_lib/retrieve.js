@@ -1,25 +1,24 @@
 import { normalize } from './gemini.js'
-import { canonicalizeAnatomyTerms, regionScopeTerms } from './anatomyTerms.js'
+import { canonicalizeAnatomyTerms } from './anatomyTerms.js'
 import { createKnowledgeLoader } from './knowledge.js'
 
-export const MIN_SCORE = 0.52
+export const MIN_SCORE = 0.56
 // Inferred names need stronger evidence than supplemental excerpts (e.g. anatomical vs solar radius).
 export const NAMED_MIN_SCORE = 0.60
 export const loadKnowledge = createKnowledgeLoader()
 const ordinal = (chunk) => chunk.title.match(/ #\d+$/)?.[0] ?? ''
-const keyFor = (chunk) => chunk.kind === 'document' ? `${chunk.documentId}:${chunk.page}` : chunk.kind === 'part'
+const keyFor = (chunk) => chunk.kind === 'document' ? chunk.id : chunk.kind === 'part'
   ? `${chunk.system}:${chunk.structure}:${ordinal(chunk)}` : chunk.id
 const lexicalIndexes = new WeakMap()
 const stopWords = new Set('a an and are as at be by for from has have how i in is it of on or the this to what when where which who with'.split(' '))
 
 const words = (text) => canonicalizeAnatomyTerms(text.toLowerCase()).match(/[a-z0-9]+/g)?.filter((word) => word.length > 1 && !stopWords.has(word)) ?? []
-const normalizeText = (text) => ` ${text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `
 
 function lexicalIndex(chunks) {
   if (lexicalIndexes.has(chunks)) return lexicalIndexes.get(chunks)
   const documents = chunks.map((chunk) => {
     const counts = new Map()
-    for (const word of words(`${chunk.title} ${chunk.section ?? ''} ${chunk.structure ?? ''} ${chunk.text}`)) {
+    for (const word of words(chunk.embeddingText ?? `${chunk.title} ${chunk.section ?? ''} ${chunk.structure ?? ''} ${chunk.text}`)) {
       counts.set(word, (counts.get(word) ?? 0) + 1)
     }
     return { counts, length: [...counts.values()].reduce((sum, count) => sum + count, 0) }
@@ -60,13 +59,12 @@ function lexicalRanks(chunks, query) {
 
 function belongsToScope(chunk, scopeRegion, system) {
   if (!scopeRegion) return true
-  if (chunk.system !== system && chunk.system !== 'both') return false
+  if (system !== 'both' && chunk.system !== system && chunk.system !== 'both') return false
   if (chunk.kind !== 'document') return chunk.region === scopeRegion
-  const text = normalizeText(`${chunk.title} ${chunk.section ?? ''} ${chunk.text}`)
-  return (regionScopeTerms[scopeRegion] ?? []).some((term) => text.includes(normalizeText(term)))
+  return (chunk.regions ?? []).includes(scopeRegion)
 }
 
-export function retrieve(kb, vector, { system, question = '', side: contextSide, subject, scopeRegion, k = 5 } = {}) {
+export function retrieve(kb, vector, { system, question = '', side: contextSide, subject, scopeRegion, k = 5, minScore = MIN_SCORE } = {}) {
   if (vector.length !== kb.dims) throw new Error('Query dimension mismatch')
   const query = normalize(vector)
   const side = question.toLowerCase().match(/\b(left|right)\b/g)?.at(-1) ?? contextSide ?? 'right'
@@ -88,7 +86,7 @@ export function retrieve(kb, vector, { system, question = '', side: contextSide,
   if (targets.some((target) => !belongsToScope(target, scopeRegion, system))) return []
   const pinned = targets.map((target) => ranked.find(({ chunk }) => chunk.id === target.id))
     .filter((match) => match && belongsToScope(match.chunk, scopeRegion, system))
-  if (pinned.length && subject.origin !== 'selection' && pinned.some(({ score }) => score < NAMED_MIN_SCORE)) return []
+  if (pinned.some(({ chunk, score }) => score < NAMED_MIN_SCORE && !subject?.referenceIds?.includes(chunk.id))) return []
   if (targets.length && pinned.length !== targets.length) return []
   const results = pinned.map(({ chunk, score }) => ({ chunk, score, pinned: true }))
   const seen = new Set(pinned.map(({ chunk }) => keyFor(chunk)))
@@ -96,8 +94,10 @@ export function retrieve(kb, vector, { system, question = '', side: contextSide,
   for (const match of ranked) {
     if (results.length >= Math.max(k, pinned.length)) break
     if (!belongsToScope(match.chunk, scopeRegion, system)) continue
-    if (targets.length && match.chunk.kind !== 'document' && !targets.some((target) => match.chunk.system === target.system && match.chunk.region === target.region)) continue
-    if (match.score < MIN_SCORE) continue
+    if (targets.length && match.chunk.kind !== 'document' && !targets.some((target) => match.chunk.system === target.system && match.chunk.region === target.region)
+      && !(system === 'both' && targets.some((target) => match.chunk.region === target.region))) continue
+    if (!match.pinned && denseRanks.get(match.index) >= 20 && (sparseRanks.get(match.index) ?? Infinity) >= 20) continue
+    if (match.score < minScore) continue
     if (match.chunk.kind === 'document' && (documents.get(match.chunk.documentId) ?? 0) >= 2) continue
     const key = keyFor(match.chunk)
     if (seen.has(key)) continue
@@ -108,5 +108,34 @@ export function retrieve(kb, vector, { system, question = '', side: contextSide,
     results.push({ chunk: counterpart && belongsToScope(counterpart, scopeRegion, system) ? counterpart : match.chunk, score: match.score })
     if (match.chunk.kind === 'document') documents.set(match.chunk.documentId, (documents.get(match.chunk.documentId) ?? 0) + 1)
   }
-  return results
+  return assembleEvidence(kb, results)
+}
+
+export function assembleEvidence(kb, matches, budget = 12000) {
+  const selected = []
+  const parents = new Set()
+  let bytes = 0
+  for (const match of matches) {
+    const size = Buffer.byteLength(match.chunk.text, 'utf8')
+    if (bytes + size > budget) continue
+    selected.push({ ...match, chunk: { ...match.chunk } })
+    bytes += size
+  }
+  for (const match of selected) {
+    const parent = kb.parents?.find(({ id }) => id === match.chunk.parentId)
+    if (!parent || parent.page !== match.chunk.page || parent.documentId !== match.chunk.documentId
+      || parents.has(parent.id)) continue
+    const siblings = selected.filter(({ chunk }) => chunk.parentId === parent.id)
+    // Expand only when a complete reviewed parent fits; never cut evidence mid-sentence.
+    const oldSize = siblings.reduce((sum, { chunk }) => sum + Buffer.byteLength(chunk.text, 'utf8'), 0)
+    const newSize = Buffer.byteLength(parent.text, 'utf8')
+    if (bytes - oldSize + newSize > budget) continue
+    match.chunk.text = parent.text
+    match.chunk.start = 0
+    match.chunk.end = parent.text.length
+    for (const sibling of siblings) if (sibling !== match) selected.splice(selected.indexOf(sibling), 1)
+    bytes += newSize - oldSize
+    parents.add(parent.id)
+  }
+  return selected
 }
