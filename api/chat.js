@@ -5,7 +5,7 @@ import { createProviderRequestId, embed, FALLBACK_TEXT_MODEL, gemini, ServiceErr
 import { loadKnowledge, retrieve } from './_lib/retrieve.js'
 import { makePrompt, NOT_COVERED, MEDICAL_REPLY, validateAnswer } from './_lib/prompt.js'
 import { geminiEvents } from './_lib/stream.js'
-import { buildChunks, partById } from './_lib/catalog.js'
+import { buildChunks, partById, partPair } from './_lib/catalog.js'
 import { hasLocationIntent } from './_lib/anatomyTerms.js'
 import { resolveSubject } from './_lib/subject.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
@@ -134,9 +134,7 @@ export async function handleChat(request) {
       systemInstruction: { parts: [{ text: makePrompt(matches, promptSubject) }] },
       contents: messages.map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })),
       generationConfig: {
-        temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json',
-        responseSchema: schema,
-        ...(thinkingFor(generationModel) ? { thinkingConfig: thinkingFor(generationModel) } : {}),
+        temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema,
       },
     }
     while (generationBody.contents.length > 1 && (generationBody.contents[0].role !== 'user'
@@ -158,14 +156,9 @@ export async function handleChat(request) {
             activeAttempt = attempt
             activeModel = attempt === 1 ? generationModel : FALLBACK_TEXT_MODEL
             const thinkingConfig = thinkingFor(activeModel)
-            const attemptBody = {
-              ...generationBody,
-              generationConfig: {
-                temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json',
-                responseSchema: schema,
-                ...(thinkingConfig ? { thinkingConfig } : {}),
-              },
-            }
+            const attemptBody = thinkingConfig
+              ? { ...generationBody, generationConfig: { ...generationBody.generationConfig, thinkingConfig } }
+              : generationBody
             const remainingMs = deadlineAt - Date.now()
             const attemptMs = Math.min(attempt === 1 ? 15000 : 25000, remainingMs - 3000)
             if (attemptMs <= 0) throw new ServiceError('The AI service timed out. Please try again.', 503, {
@@ -220,21 +213,31 @@ export async function handleChat(request) {
           }
           // Viewer actions require an explicit location request, even if the model requests a focus.
           if (!hasLocationIntent(question)) result.focus = null
+          else if (result.focus == null && subject.targets.length === 1
+            && result.answer !== NOT_COVERED && result.answer !== MEDICAL_REPLY) {
+            const targetChunk = matches.find(({ chunk }) => chunk.id === subject.targets[0].id)?.chunk
+            if (targetChunk && ['part', 'region'].includes(targetChunk.kind)) {
+              const target = { system: targetChunk.system, region: targetChunk.region ?? null, partId: targetChunk.partId ?? null }
+              if (!result.sources.some((s) => s.target?.system === target.system && s.target?.partId === target.partId && s.target?.region === target.region)) {
+                result.sources = [...result.sources, {
+                  ...targetChunk.source, number: result.sources.length + 1, type: 'website',
+                  title: targetChunk.source.title.replace(/^Vesalius3D · /, ''),
+                  ...(targetChunk.reference ? { reference: targetChunk.reference } : {}),
+                  target,
+                }]
+              }
+              result.focus = target
+            }
+          }
           const relatedResult = attachmentPlan?.kind === 'attachment' && !attachmentPlan.pure
             ? addAttachmentEvidence(result, attachmentPlan) : result
           Object.assign(result, relatedResult)
           if (result.focus?.partId != null) {
             const focusSystem = result.focus.system
             const focused = partById(focusSystem, result.focus.partId)
-            const focusedId = `${focusSystem}:part:${result.focus.partId}`
-            const isUnsided = subject.defaultedSidePartIds?.includes(focusedId)
-            const oppositeSide = focused.side === 'left' ? 'right' : focused.side === 'right' ? 'left' : null
-            const counterpart = isUnsided && oppositeSide
-              ? catalogChunks.find((chunk) => chunk.kind === 'part' && chunk.system === focusSystem
-                && chunk.structure === focused.structure && chunk.region === focused.region
-                && chunk.side === oppositeSide
-                && (chunk.title.match(/ #\d+$/)?.[0] ?? '') === (focused.label.match(/ #\d+$/)?.[0] ?? ''))
-              : null
+            const pair = subject.defaultedSidePartIds?.includes(`${focusSystem}:part:${result.focus.partId}`)
+              ? partPair(focusSystem, result.focus.partId) : null
+            const counterpart = pair?.find((chunk) => chunk.partId !== result.focus.partId) ?? null
             if (counterpart) {
               if (!result.sources.some((s) => s.target?.system === counterpart.system && s.target?.partId === counterpart.partId)) {
                 result.sources = [...result.sources, {
@@ -247,7 +250,7 @@ export async function handleChat(request) {
               result.focus = null
               result.focusGroup = {
                 system: focusSystem, region: focused.region,
-                partIds: [focused.id, counterpart.partId].sort((a, b) => a - b),
+                partIds: pair.map(({ partId }) => partId),
               }
             } else if (['left', 'right'].includes(focused.side) && !/\b(left|right)\b/i.test(result.answer)) {
               result.answer += ` Showing ${focused.label}.`

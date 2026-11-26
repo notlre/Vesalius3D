@@ -41,3 +41,4 @@ playwright-report/
 # Local RAG staging, rollback, and evaluation cache
 tmp/
 __pycache__/
+GEMINI.md

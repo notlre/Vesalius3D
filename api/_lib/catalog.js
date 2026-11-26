@@ -55,4 +55,15 @@ export function buildChunks() {
 }
 
 export const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
+
+export function partPair(system, partId) {
+  const part = partById(system, partId)
+  if (!part || !['left', 'right'].includes(part.side)) return null
+  const ordinal = part.label.match(/ #\d+$/)?.[0] ?? ''
+  const pair = buildChunks().filter((chunk) => chunk.kind === 'part' && chunk.system === system
+    && chunk.structure === part.structure && chunk.region === part.region
+    && ['left', 'right'].includes(chunk.side) && (chunk.title.match(/ #\d+$/)?.[0] ?? '') === ordinal)
+  return pair.length === 2 ? pair.sort((a, b) => a.partId - b.partId) : null
+}
+
 export { partById }

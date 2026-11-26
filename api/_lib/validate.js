@@ -70,7 +70,7 @@ export async function validateRequest(request) {
     return [{ role: message.role, content: trimmed.slice(0, message.role === 'assistant' ? 600 : 500) }]
   })
   return {
-    messages: [...history, { role: 'user', content }].slice(-4),
+    messages: [...history, { role: 'user', content }],
     context: { system: context.system, region: context.region, partId: context.partId },
     references: normalizedReferences,
   }

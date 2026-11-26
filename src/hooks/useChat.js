@@ -120,7 +120,7 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
     const userReferences = sentReferences.map((reference) => ({ ...reference }))
     const history = messages
       .filter((message) => message.complete && typeof message.content === 'string' && message.content.trim())
-      .slice(-3)
+      .slice(-5)
       .map(({ role, content }) => ({ role, content }))
     const controller = new AbortController()
     active.current = controller

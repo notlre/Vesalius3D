@@ -78,8 +78,8 @@ const boundedHistory = await validateRequest(request({
     valid.messages[0],
   ],
 }))
-assert.equal(boundedHistory.messages.length, 4)
-assert.equal(boundedHistory.messages[0].content.length, 600)
+assert.equal(boundedHistory.messages.length, 5)
+assert.equal(boundedHistory.messages[1].content.length, 600)
 const normalizedReference = await validateRequest(request({ ...valid, references: [{ kind: 'part', system: 'skeletal', partId: paired[0].partId, label: 'untrusted label' }] }))
 assert.equal(normalizedReference.references[0].label.includes('untrusted'), false)
 assert.equal(normalizedReference.references[0].region, paired[0].region)
@@ -237,6 +237,35 @@ try {
   await readEvents(followupAttachment.body, (event) => followupAttachmentOutput.push(event))
   assert.ok(followupAttachmentOutput.at(-1).value.related.length > 0)
   assert.equal(calls.filter((call) => call === 'generate').length, 0)
+
+  calls.length = 0
+  const threeTurnFollowup = await handleChat(request({
+    ...valid,
+    messages: [
+      { role: 'user', content: 'What is the femur?' },
+      { role: 'assistant', content: 'The femur is the thigh bone.' },
+      { role: 'user', content: 'What is its function?' },
+      { role: 'assistant', content: 'It bears weight.' },
+      { role: 'user', content: 'Which muscles attach to it?' },
+    ],
+  }))
+  const threeTurnOutput = []
+  await readEvents(threeTurnFollowup.body, (event) => threeTurnOutput.push(event))
+  assert.ok(threeTurnOutput.at(-1).value.related.length > 0)
+  assert.equal(calls.filter((call) => call === 'generate').length, 0)
+
+  calls.length = 0
+  generationResponses = [
+    new Response(splitStream('data: ' + JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify({ medical: false, answer: 'The femur is in the thigh.', focus: 0 }) }] }, finishReason: 'STOP' }],
+    }) + '\n\n')),
+  ]
+  const uncitedLocation = await handleChat(request(valid))
+  const uncitedLocationOutput = []
+  await readEvents(uncitedLocation.body, (event) => uncitedLocationOutput.push(event))
+  assert.equal(uncitedLocationOutput.at(-1).value.focus, null)
+  assert.equal(uncitedLocationOutput.at(-1).value.focusGroup.partIds.length, 2)
+  assert.equal(uncitedLocationOutput.at(-1).value.sources.length, 2)
 
   calls.length = 0
   generationUrls.length = 0
