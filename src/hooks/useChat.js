@@ -118,6 +118,10 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
     if (active.current || !question || question.length > 500) return
     const sentReferences = references.map((reference) => ({ ...reference }))
     const userReferences = sentReferences.map((reference) => ({ ...reference }))
+    const history = messages
+      .filter((message) => message.complete && typeof message.content === 'string' && message.content.trim())
+      .slice(-3)
+      .map(({ role, content }) => ({ role, content }))
     const controller = new AbortController()
     active.current = controller
     const sentNavigationRevision = navigationRevision
@@ -137,7 +141,7 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
       const response = await fetch('/api/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          messages: [{ role: 'user', content: question }],
+          messages: [...history, { role: 'user', content: question }],
           context: { system: context.system },
           references: sentReferences.map((reference) => Object.fromEntries(
             Object.entries(reference).filter(([key]) => key !== 'label'),

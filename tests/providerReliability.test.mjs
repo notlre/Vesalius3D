@@ -131,10 +131,26 @@ try {
   assert.equal(providerCalls, 1)
   assert.ok(!logs.join('\n').includes('PRIVATE_NETWORK_DETAIL'))
 
-  reset({ responses: [Object.assign(new Error('PRIVATE_TIMEOUT_DETAIL'), { name: 'TimeoutError' })] })
+  reset({ responses: [
+    Object.assign(new Error('PRIVATE_TIMEOUT_DETAIL'), { name: 'TimeoutError' }),
+    new Response('accepted', { status: 200 }),
+  ] })
+  const timeoutAccepted = await retry(invoke())
+  assert.equal(timeoutAccepted.status, 200)
+  assert.equal(providerCalls, 2, 'generation timeout must retry once')
+
+  reset({ responses: [
+    Object.assign(new Error('PRIVATE_TIMEOUT_DETAIL'), { name: 'TimeoutError' }),
+    Object.assign(new Error('PRIVATE_TIMEOUT_DETAIL'), { name: 'TimeoutError' }),
+  ] })
   await assert.rejects(retry(invoke()), (error) => error instanceof ServiceError
+    && error.category === 'provider_timeout' && error.retryable === true)
+  assert.equal(providerCalls, 2, 'two timeouts must stop without a third attempt')
+
+  reset({ responses: [Object.assign(new Error('PRIVATE_TIMEOUT_DETAIL'), { name: 'TimeoutError' })] })
+  await assert.rejects(retry(invoke('embedContent', 'embedding')), (error) => error instanceof ServiceError
     && error.category === 'provider_timeout' && error.retryable === false)
-  assert.equal(providerCalls, 1)
+  assert.equal(providerCalls, 1, 'embedding timeout must not retry')
 
   reset({ allowed: false })
   await assert.rejects(retry(invoke()), (error) => error instanceof ServiceError

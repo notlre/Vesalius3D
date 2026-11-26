@@ -17,7 +17,10 @@ export function countPartsByRegion(system) {
   }))
 }
 
+let cachedChunks
+
 export function buildChunks() {
+  if (cachedChunks) return cachedChunks
   const chunks = []
   for (const system of systems) {
     const content = system === 'skeletal' ? skeletal : muscular
@@ -48,7 +51,7 @@ export function buildChunks() {
       }))
     }
   }
-  return chunks.concat(documents)
+  return (cachedChunks = chunks.concat(documents))
 }
 
 export const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex')

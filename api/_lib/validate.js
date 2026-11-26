@@ -60,10 +60,17 @@ export async function validateRequest(request) {
   if (new Set(normalizedReferences.map(({ kind, system, region, partId }) => `${kind}:${system}:${region ?? ''}:${partId ?? ''}`)).size !== normalizedReferences.length) {
     throw new ServiceError('Remove duplicate anatomy references.', 400)
   }
-  const content = latest.content.replace(/\p{Cc}/gu, (character) => '\n\r\t'.includes(character) ? character : '').trim()
+  const clean = (text) => text.replace(/\p{Cc}/gu, (character) => '\n\r\t'.includes(character) ? character : '').trim()
+  const content = clean(latest.content)
   if (!content) throw new ServiceError('A question is required.', 400)
+  const history = messages.slice(0, -1).flatMap((message) => {
+    if (!message || !['user', 'assistant'].includes(message.role) || typeof message.content !== 'string') return []
+    const trimmed = clean(message.content)
+    if (!trimmed) return []
+    return [{ role: message.role, content: trimmed.slice(0, message.role === 'assistant' ? 600 : 500) }]
+  })
   return {
-    messages: [{ role: 'user', content }],
+    messages: [...history, { role: 'user', content }].slice(-4),
     context: { system: context.system, region: context.region, partId: context.partId },
     references: normalizedReferences,
   }

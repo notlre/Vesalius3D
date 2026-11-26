@@ -97,7 +97,8 @@ export function retrieve(kb, vector, { system, question = '', side: contextSide,
     if (targets.length && match.chunk.kind !== 'document' && !targets.some((target) => match.chunk.system === target.system && match.chunk.region === target.region)
       && !(system === 'both' && targets.some((target) => match.chunk.region === target.region))) continue
     if (!match.pinned && denseRanks.get(match.index) >= 20 && (sparseRanks.get(match.index) ?? Infinity) >= 20) continue
-    if (match.score < minScore) continue
+    const effectiveMin = (sparseRanks.get(match.index) ?? Infinity) < 3 ? Math.min(minScore, 0.48) : minScore
+    if (match.score < effectiveMin) continue
     if (match.chunk.kind === 'document' && (documents.get(match.chunk.documentId) ?? 0) >= 2) continue
     const key = keyFor(match.chunk)
     if (seen.has(key)) continue
