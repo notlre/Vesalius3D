@@ -29,6 +29,16 @@ const localKb = {
 }
 const hybrid = retrieve(localKb, [1, 0], { system: 'skeletal', question: 'humerus', minScore: 0.52 })
 assert.equal(hybrid[0].chunk.structure, 'Humerus', 'lexical match should lift a relevant result past a near-tie dense match')
+const bm25FloorKb = {
+  dims: 2,
+  chunks: [
+    { id: 'bm25-pass', kind: 'part', system: 'skeletal', region: 'arm-and-hand', structure: 'Humerus', title: 'Humerus', text: 'Humerus is a bone in the arm.' },
+    { id: 'bm25-fail', kind: 'part', system: 'skeletal', region: 'leg-and-foot', structure: 'Femur', title: 'Femur', text: 'Femur is a bone in the thigh.' },
+  ],
+  vectors: [[0.50, Math.sqrt(1 - 0.50 ** 2)], [0.40, Math.sqrt(1 - 0.40 ** 2)]],
+}
+assert.equal(retrieve(bm25FloorKb, [1, 0], { system: 'skeletal', question: 'humerus' })[0]?.chunk.id, 'bm25-pass')
+assert.equal(retrieve(bm25FloorKb, [1, 0], { system: 'skeletal', question: 'femur' }).length, 0)
 
 const kb = await loadKnowledge()
 const humerusVector = kb.vectors[kb.chunks.findIndex(({ structure }) => structure === 'Humerus')]

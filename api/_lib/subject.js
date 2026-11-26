@@ -66,11 +66,15 @@ function namedTargets(question, system, chunks, preferredParts = []) {
   return { targets, defaultedPartIds: [...defaultedPartIds], ambiguousNames: [...new Set(ambiguousNames)] }
 }
 
+const isSelectionOrAnaphora = (text) => /\b(?:selected|left one|right one)\b/i.test(text)
+  || /\b(?:this|that|these|those)\s+(?:parts?|bones?|muscles?|structures?|regions?|areas?|models?|ones?)\b/i.test(text)
+  || (text.trim().length <= 40 && /^(?:what|which|how|explain|describe|show|tell|where)\b.+\b(?:this|that|it|its|these|those|here|there)\b/i.test(text.trim()))
+  || /^(?:its|their|this|that)\s+[a-z]+\??$/i.test(text.trim())
+
 const resolved = (targets, query, origin) => ({ kind: targets.length > 1 ? 'multiple' : 'single', targets, query, origin })
 const clarify = (clarification) => ({ kind: 'clarification', targets: [], clarification })
 
-export function resolveSubject(question, _context, chunks, _messages = [], references = []) {
-  void _messages
+export function resolveSubject(question, _context, chunks, messages = [], references = []) {
   const query = canonicalizeAnatomyTerms(question)
   const asksMuscular = /\b(muscular|muscles?)\b/i.test(query)
   const asksSkeletal = /\b(skeletal|bones?)\b/i.test(query)
@@ -101,7 +105,19 @@ export function resolveSubject(question, _context, chunks, _messages = [], refer
       defaultedSidePartIds: explicit.defaultedPartIds,
     }
   }
-  if (/\b(this|that|it|its|these|those|selected|left one|right one|here|there)\b/i.test(query)) {
+  if (isSelectionOrAnaphora(query)) {
+    const priorUsers = messages.slice(0, -1).filter((m) => m?.role === 'user' && typeof m.content === 'string').reverse()
+    for (const prior of priorUsers) {
+      const priorExplicit = namedTargets(canonicalizeAnatomyTerms(prior.content), requestedSystem, chunks, [])
+      if (priorExplicit.targets.length) {
+        const labels = priorExplicit.targets.map(({ title }) => title)
+        return {
+          ...resolved(priorExplicit.targets, `${query} | ${labels.join('; ')}`, 'followup'),
+          models: [], referenceIds: [],
+          defaultedSidePartIds: priorExplicit.defaultedPartIds,
+        }
+      }
+    }
     return clarify('Add an anatomy reference or name the model, region, or part you mean.')
   }
   return { kind: 'general', targets: [], models: [], query, defaultedSidePartIds: [] }

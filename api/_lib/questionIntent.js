@@ -66,6 +66,9 @@ function decideSuperlative(intent) {
   if (!intent.scopeRegion && intent.entity === 'bone' && ['biggest', 'largest', 'longest', 'heaviest', 'strongest'].includes(intent.term)) {
     return { type: 'fact', fact: 'largest-bone' }
   }
+  if (!intent.scopeRegion && intent.entity === 'bone' && ['smallest', 'shortest'].includes(intent.term)) {
+    return { type: 'fact', fact: 'smallest-bone' }
+  }
   if (!intent.scopeRegion && intent.entity === 'muscle' && ['biggest', 'largest'].includes(intent.term)) {
     return { type: 'fact', fact: 'largest-muscle' }
   }
@@ -143,6 +146,15 @@ function factReply(fact) {
       ],
     )
   }
+  if (fact === 'smallest-bone') {
+    return citedReply(
+      'The stapes (stirrup) in the middle ear is the smallest bone in the human body. [1] Vesalius3D lists it in Head & Neck. [2]',
+      [
+        documentSource('OpenStax · The Skull', 'https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull', 'The stapes is the smallest bone in the human body, located in the middle ear.'),
+        regionSource('skeletal', 'head-and-neck', 'Head & Neck', 'The Vesalius3D skeletal catalog lists the stapes in Head & Neck.'),
+      ],
+    )
+  }
   return citedReply(
     'The gluteus maximus is the body’s biggest and strongest muscle. [1] Vesalius3D lists it in Leg & Foot. [2]',
     [
@@ -202,9 +214,12 @@ export function hasComparativeEvidence(matches, term, entity, scopeTerm = null) 
   const allowedScope = scopeTerm
     ? (scopeEquivalents[scopeTerm] ?? [scopeTerm]).map((phrase) => new RegExp(`\\b${escapeRegex(phrase).replace(/\s+/g, '\\s+')}\\b`, 'i'))
     : []
-  return matches.some(({ chunk }) => chunk.text.split(/(?<=[.!?])\s+/).some((sentence) =>
-    comparison.test(sentence) && subject.test(sentence) && (!scopeTerm || allowedScope.some((pattern) => pattern.test(sentence))))
-  )
+  return matches.some(({ chunk }) => {
+    const body = chunk.text.replace(/^[^.]*\|\s*(?:skeletal|muscular)(?:\s*\|\s*[a-z-]+)?\.\s*/i, '')
+    const scoped = !scopeTerm || allowedScope.some((pattern) => pattern.test(`${chunk.section ?? ''} ${body}`))
+    if (!scoped) return false
+    return body.split(/(?<=[.!?])\s+/).some((sentence) => comparison.test(sentence) && subject.test(sentence))
+  })
 }
 
 export function answerPlannedQuestion(plan) {

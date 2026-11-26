@@ -90,15 +90,26 @@
       }
     },
     {
-      "id": "smallest-bone-needs-evidence",
+      "id": "global-smallest-bone",
       "question": "Which bone is the smallest?",
       "context": {
         "system": "skeletal"
       },
       "expected": {
+        "type": "fact",
+        "fact": "smallest-bone"
+      }
+    },
+    {
+      "id": "smallest-muscle-needs-evidence",
+      "question": "Which muscle is the smallest?",
+      "context": {
+        "system": "muscular"
+      },
+      "expected": {
         "type": "rag",
         "comparisonTerm": "smallest",
-        "comparisonEntity": "bone"
+        "comparisonEntity": "muscle"
       }
     },
     {

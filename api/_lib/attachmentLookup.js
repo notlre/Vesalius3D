@@ -1,4 +1,6 @@
 import { attachmentEdges, attachmentSourceChunks } from './attachmentEvidence.js'
+import { hasLocationIntent } from './anatomyTerms.js'
+import { partPair } from './catalog.js'
 import { formatCitations } from './citations.js'
 import { MEDICAL_REPLY, NOT_COVERED } from './prompt.js'
 import { groupTargets } from '../../src/utils/anatomyTargets.js'
@@ -154,7 +156,10 @@ function explicitNamedShow(question, subject) {
   if (!boundedExplicitShowRequest(question)) return null
   const parts = (subject.targets ?? []).filter(({ kind, partId }) => kind === 'part' && partId != null)
   if (!parts.length || parts.length > 12) return null
-  const chunks = [...new Map(parts.map((part) => [part.id, part])).values()]
+  let chunks = [...new Map(parts.map((part) => [part.id, part])).values()]
+  if (chunks.length === 1 && subject.defaultedSidePartIds?.includes(chunks[0].id)) {
+    chunks = partPair(chunks[0].system, chunks[0].partId) ?? chunks
+  }
   if (!chunks.length) return null
   const sentence = `Showing ${chunks.map((chunk, i) => `${chunk.title} [${i + 1}]`).join('; ')}.`
   const formatted = formatCitations(sentence, chunks.map((chunk) => ({ chunk })))
@@ -163,12 +168,20 @@ function explicitNamedShow(question, subject) {
 }
 
 export function planAttachmentLookup(question, subject) {
-  if (negatedRelation(question)) return { kind: 'unsupported', pure: boundedQuestion(question) && simpleUnsupportedQuestion(question) }
+  const hasTargets = (subject.targets?.length ?? 0) > 0 || (subject.models?.length ?? 0) > 0
+  const relationalQuery = /\b(?:which|what|show|list|name)\b.{0,40}\b(?:muscles?|bones?)\b/i.test(question)
+  if (negatedRelation(question)) {
+    return hasTargets && relationalQuery ? { kind: 'unsupported', pure: boundedQuestion(question) && simpleUnsupportedQuestion(question) } : null
+  }
   const attachmentRequested = positiveRelation.test(question)
   const singleRequest = simpleUnsupportedQuestion(question)
-  if (unsupportedRelation.test(question) && !attachmentRequested) return { kind: 'unsupported', pure: singleRequest }
+  if (unsupportedRelation.test(question) && !attachmentRequested) {
+    return hasTargets && relationalQuery ? { kind: 'unsupported', pure: singleRequest } : null
+  }
   if (unsupportedRelation.test(question) && attachmentRequested
-    && !/\b(?:movement|stabiliz\w*)\b/i.test(question)) return { kind: 'unsupported', pure: singleRequest }
+    && !/\b(?:movement|stabiliz\w*)\b/i.test(question)) {
+    return hasTargets ? { kind: 'unsupported', pure: singleRequest } : null
+  }
   if (!attachmentRequested) return null
   const subjectSystems = new Set([...(subject.targets ?? []).map(({ system }) => system), ...(subject.models ?? []).map(({ system }) => system)])
   const requestedSystem = requestedResultSystem(question)
@@ -179,7 +192,7 @@ export function planAttachmentLookup(question, subject) {
   const edges = candidateEdges(subject, requestedRoles)
   const { rows, truncated } = resultRows(edges, subject)
   const pure = boundedQuestion(question) && !/[?].*[?]/s.test(question)
-  return { kind: 'attachment', pure, rows, truncated, subject, requestedRoles, hasExplicitShow: explicitShowIntent(question) }
+  return { kind: 'attachment', pure, rows, truncated, subject, requestedRoles, hasExplicitShow: hasLocationIntent(question) }
 }
 
 export function attachmentReply(plan) {

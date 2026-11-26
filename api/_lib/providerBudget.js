@@ -6,6 +6,7 @@ export const pacificDate = (now = Date.now()) => new Intl.DateTimeFormat('en-CA'
 
 export const budgets = {
   'gemini-3.1-flash-lite': { rpm: 10, tpm: 200000, rpd: 400 },
+  'gemini-3.5-flash-lite': { rpm: 15, tpm: 250000, rpd: 500 },
   'gemini-embedding-001': { rpm: 60, tpm: 24000, rpd: 800 },
 }
 

@@ -30,3 +30,7 @@ export const regionScopeTerms = {
   'arm-and-hand': ['arm and hand', 'arm & hand', 'arm', 'hand', 'forearm', 'wrist', 'upper limb'],
   'leg-and-foot': ['leg and foot', 'leg & foot', 'leg', 'foot', 'thigh', 'knee', 'ankle', 'lower limb'],
 }
+
+export const LOCATION_INTENT = /\b(?:where|show|display|highlight|locate|find|point(?:\s+out)?|see)\b/i
+export const NEGATED_LOCATION_INTENT = /\b(?:not|never|without|don't|doesn't|do not|does not)\b.{0,50}\b(?:where|show|display|highlight|locate|find|point(?:\s+out)?|see)\b/i
+export const hasLocationIntent = (text) => LOCATION_INTENT.test(text) && !NEGATED_LOCATION_INTENT.test(text)

@@ -1,11 +1,12 @@
 import { requestsMedicalAdvice } from './_lib/policy.js'
 import { validateRequest } from './_lib/validate.js'
 import { reserveRequest } from './_lib/limits.js'
-import { createProviderRequestId, embed, gemini, ServiceError, TEXT_MODEL, withGenerationRetry } from './_lib/gemini.js'
+import { createProviderRequestId, embed, FALLBACK_TEXT_MODEL, gemini, ServiceError, TEXT_MODEL, withGenerationRetry } from './_lib/gemini.js'
 import { loadKnowledge, retrieve } from './_lib/retrieve.js'
 import { makePrompt, NOT_COVERED, MEDICAL_REPLY, validateAnswer } from './_lib/prompt.js'
 import { geminiEvents } from './_lib/stream.js'
-import { buildChunks, partById } from './_lib/catalog.js'
+import { buildChunks, partById, partPair } from './_lib/catalog.js'
+import { hasLocationIntent } from './_lib/anatomyTerms.js'
 import { resolveSubject } from './_lib/subject.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
 import { addAttachmentEvidence, attachmentClarification, attachmentReply, directAttachmentResult, planAttachmentLookup } from './_lib/attachmentLookup.js'
@@ -20,10 +21,9 @@ export const schema = {
   properties: {
     medical: { type: 'BOOLEAN' },
     answer: { type: 'STRING' },
-    citations: { type: 'ARRAY', items: { type: 'INTEGER' } },
     focus: { type: 'INTEGER', description: 'Cited excerpt number to show, or 0 for no viewer action.' },
   },
-  required: ['medical', 'answer', 'citations', 'focus'], propertyOrdering: ['medical', 'answer', 'citations', 'focus'],
+  required: ['medical', 'answer', 'focus'], propertyOrdering: ['medical', 'answer', 'focus'],
 }
 
 export async function handleChat(request) {
@@ -51,7 +51,7 @@ export async function handleChat(request) {
     }
     const subjectContext = { system: null, region: null, partId: null }
     const catalogChunks = buildChunks()
-    const initialSubject = resolveSubject(question, subjectContext, catalogChunks, [], references)
+    const initialSubject = resolveSubject(question, subjectContext, catalogChunks, messages, references)
     if (initialSubject.clarification) {
       await finish()
       return fixedReply(initialSubject.clarification)
@@ -92,11 +92,7 @@ export async function handleChat(request) {
       return fixedReply(direct.answer, direct.sources, direct.focus)
     }
     const queryContext = plan.context ?? subjectContext
-    const subject = resolveSubject(question, queryContext, kb.chunks, [], references)
-    if (subject.clarification) {
-      await finish()
-      return fixedReply(subject.clarification)
-    }
+    const subject = initialSubject
     if (subject.targets.length + subject.models.length > 5 || Buffer.byteLength(subject.query, 'utf8') > 2048) {
       await finish()
       return fixedReply('Please narrow your question to at most five structures and a shorter description.')
@@ -130,17 +126,27 @@ export async function handleChat(request) {
       await finish()
       return fixedReply(NOT_COVERED)
     }
+    const thinkingFor = (model) => model === 'gemini-3.1-flash-lite'
+      ? { thinkingBudget: 0 }
+      : model === 'gemini-3.5-flash-lite' ? { thinkingLevel: 'MINIMAL' } : undefined
+    const generationModel = process.env.GEMINI_MODEL || TEXT_MODEL
     const generationBody = {
       systemInstruction: { parts: [{ text: makePrompt(matches, promptSubject) }] },
-      contents: [{ role: 'user', parts: [{ text: question }] }],
-      generationConfig: { temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema },
+      contents: messages.map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })),
+      generationConfig: {
+        temperature: 0.1, maxOutputTokens: 1000, responseMimeType: 'application/json', responseSchema: schema,
+      },
     }
-    const generationModel = process.env.GEMINI_MODEL || TEXT_MODEL
+    while (generationBody.contents.length > 1 && (generationBody.contents[0].role !== 'user'
+      || Buffer.byteLength(JSON.stringify(generationBody), 'utf8') > 17500)) {
+      generationBody.contents.shift()
+    }
     const stream = new ReadableStream({
       async start(output) {
         let raw = ''
         let complete = false
         let activeAttempt = 1
+        let activeModel = generationModel
         let latestUsage = null
         let failureCategory = 'unknown'
         const generationStartedAt = Date.now()
@@ -148,15 +154,20 @@ export async function handleChat(request) {
         try {
           const upstream = await withGenerationRetry(({ attempt }) => {
             activeAttempt = attempt
+            activeModel = attempt === 1 ? generationModel : FALLBACK_TEXT_MODEL
+            const thinkingConfig = thinkingFor(activeModel)
+            const attemptBody = thinkingConfig
+              ? { ...generationBody, generationConfig: { ...generationBody.generationConfig, thinkingConfig } }
+              : generationBody
             const remainingMs = deadlineAt - Date.now()
-            const attemptMs = Math.min(25000, remainingMs - 3000)
+            const attemptMs = Math.min(attempt === 1 ? 15000 : 25000, remainingMs - 3000)
             if (attemptMs <= 0) throw new ServiceError('The AI service timed out. Please try again.', 503, {
               category: 'provider_timeout', stage: 'generation', requestId, attempt,
             })
             const attemptSignal = AbortSignal.any([signal, AbortSignal.timeout(attemptMs)])
             activeSignal = attemptSignal
-            return gemini('streamGenerateContent', generationBody, {
-              model: generationModel, signal: attemptSignal, stream: true,
+            return gemini('streamGenerateContent', attemptBody, {
+              model: activeModel, signal: attemptSignal, stream: true,
               stage: 'generation', requestId, attempt,
             })
           }, {
@@ -201,14 +212,49 @@ export async function handleChat(request) {
               { category: 'invalid_output', stage: 'generation', requestId, attempt: activeAttempt })
           }
           // Viewer actions require an explicit location request, even if the model requests a focus.
-          if (!/\b(where|show|locate|find|see|point)\b/i.test(question)
-            || /\b(?:not|never|without|don't|doesn't|do not|does not)\b.{0,50}\b(?:where|show|locate|find|see|point)\b/i.test(question)) result.focus = null
+          if (!hasLocationIntent(question)) result.focus = null
+          else if (result.focus == null && subject.targets.length === 1
+            && result.answer !== NOT_COVERED && result.answer !== MEDICAL_REPLY) {
+            const targetChunk = matches.find(({ chunk }) => chunk.id === subject.targets[0].id)?.chunk
+            if (targetChunk && ['part', 'region'].includes(targetChunk.kind)) {
+              const target = { system: targetChunk.system, region: targetChunk.region ?? null, partId: targetChunk.partId ?? null }
+              if (!result.sources.some((s) => s.target?.system === target.system && s.target?.partId === target.partId && s.target?.region === target.region)) {
+                result.sources = [...result.sources, {
+                  ...targetChunk.source, number: result.sources.length + 1, type: 'website',
+                  title: targetChunk.source.title.replace(/^Vesalius3D · /, ''),
+                  ...(targetChunk.reference ? { reference: targetChunk.reference } : {}),
+                  target,
+                }]
+              }
+              result.focus = target
+            }
+          }
           const relatedResult = attachmentPlan?.kind === 'attachment' && !attachmentPlan.pure
             ? addAttachmentEvidence(result, attachmentPlan) : result
           Object.assign(result, relatedResult)
-          if (result.focus?.partId != null && !/\b(left|right)\b/i.test(result.answer)) {
-            const focused = partById(result.focus.system, result.focus.partId)
-            if (['left', 'right'].includes(focused.side)) result.answer += ` Showing ${focused.label}.`
+          if (result.focus?.partId != null) {
+            const focusSystem = result.focus.system
+            const focused = partById(focusSystem, result.focus.partId)
+            const pair = subject.defaultedSidePartIds?.includes(`${focusSystem}:part:${result.focus.partId}`)
+              ? partPair(focusSystem, result.focus.partId) : null
+            const counterpart = pair?.find((chunk) => chunk.partId !== result.focus.partId) ?? null
+            if (counterpart) {
+              if (!result.sources.some((s) => s.target?.system === counterpart.system && s.target?.partId === counterpart.partId)) {
+                result.sources = [...result.sources, {
+                  ...counterpart.source, number: result.sources.length + 1, type: 'website',
+                  title: counterpart.source.title.replace(/^Vesalius3D · /, ''),
+                  reference: counterpart.reference,
+                  target: { system: counterpart.system, region: counterpart.region, partId: counterpart.partId },
+                }]
+              }
+              result.focus = null
+              result.focusGroup = {
+                system: focusSystem, region: focused.region,
+                partIds: pair.map(({ partId }) => partId),
+              }
+            } else if (['left', 'right'].includes(focused.side) && !/\b(left|right)\b/i.test(result.answer)) {
+              result.answer += ` Showing ${focused.label}.`
+            }
           }
           failureCategory = 'success'
           output.enqueue(encode({ type: 'result', value: result }))
@@ -223,14 +269,14 @@ export async function handleChat(request) {
           if (!request.signal.aborted) {
             try { output.enqueue(encode({ type: 'error', value: failure.message })) } catch { /* Reader closed. */ }
           }
-          console.error(JSON.stringify({ event: 'chat:generation_failed', requestId, model: generationModel, attempt: activeAttempt, category: failureCategory }))
+          console.error(JSON.stringify({ event: 'chat:generation_failed', requestId, model: activeModel, attempt: activeAttempt, category: failureCategory }))
         } finally {
           if (latestUsage) console.info(JSON.stringify({
-            event: 'chat:usage', requestId, model: generationModel, attempt: activeAttempt,
+            event: 'chat:usage', requestId, model: activeModel, attempt: activeAttempt,
             inputTokens: latestUsage.promptTokenCount, outputTokens: latestUsage.candidatesTokenCount,
           }))
           console.info(JSON.stringify({
-            event: 'chat:generation_complete', requestId, model: generationModel,
+            event: 'chat:generation_complete', requestId, model: activeModel,
             attempt: activeAttempt, durationMs: Date.now() - generationStartedAt, category: failureCategory,
           }))
           await finish()

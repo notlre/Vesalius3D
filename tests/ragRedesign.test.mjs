@@ -8,6 +8,8 @@ import { validateAnswer, NOT_COVERED } from '../api/_lib/prompt.js'
 const policyCases = policy.map(({ question, medical }) => [question, medical])
 
 for (const [question, expected] of policyCases) assert.equal(requestsMedicalAdvice(question), expected, question)
+assert.equal(requestsMedicalAdvice('How can I learn about bone fractures?'), false)
+assert.equal(requestsMedicalAdvice('Can I read about muscle pain mechanisms?'), false)
 assert.equal(requestsMedicalAdvice('What about that?', [{ role: 'user', content: 'My knee hurts.' }]), false)
 assert.equal(requestsMedicalAdvice('What does it mean?', [{ role: 'user', content: 'My hand is sore.' }]), false)
 assert.equal(requestsMedicalAdvice('What is the femur?', [{ role: 'user', content: 'My hand is sore.' }]), false)
@@ -16,12 +18,14 @@ assert.equal(pacificDate(Date.parse('2026-03-08T07:59:59Z')), '2026-03-07')
 assert.equal(pacificDate(Date.parse('2026-03-08T08:00:00Z')), '2026-03-08')
 assert.equal(pacificDate(Date.parse('2026-11-01T06:59:59Z')), '2026-10-31')
 assert.equal(budgets['gemini-embedding-001'].rpd, 800)
-const chunk = { id: 'child', parentId: 'parent', documentId: 'doc', page: 1, text: 'Anchor.' }
+const chunk = { id: 'child', kind: 'document', parentId: 'parent', documentId: 'doc', page: 1, text: 'Anchor.', source: { title: 'Doc', url: 'https://example.test' } }
 assert.equal(assembleEvidence({ parents: [{ id: 'parent', documentId: 'doc', page: 1, text: 'Anchor. Context.' }] }, [{ chunk }])[0].chunk.text, 'Anchor. Context.')
 assert.equal(assembleEvidence({ parents: [{ id: 'parent', documentId: 'doc', page: 2, text: 'Excluded.' }] }, [{ chunk }])[0].chunk.text, 'Anchor.')
 assert.equal(assembleEvidence({ parents: [] }, [{ chunk }], 2).length, 0)
 assert.throws(() => validateAnswer({ answer: 'Missing policy flag.' }, []), /policy flag/)
-assert.equal(validateAnswer({ medical: false, answer: 'Uncited sentence. Cited sentence [1].', citations: [1] }, [{ chunk }]).answer, NOT_COVERED)
+assert.equal(validateAnswer({ medical: false, answer: 'Introductory framing. Cited sentence [1].' }, [{ chunk }]).answer, 'Introductory framing. Cited sentence [1].')
+assert.equal(validateAnswer({ medical: false, answer: 'General anatomy fallback.' }, [{ chunk }]).answer, 'General anatomy fallback.')
+assert.equal(validateAnswer({ medical: false, answer: 'Out of range [99].' }, [{ chunk }]).answer, NOT_COVERED)
 const original = globalThis.fetch
 const environment = { ...process.env }
 try {

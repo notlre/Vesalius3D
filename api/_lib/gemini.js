@@ -12,6 +12,7 @@ if (!process.env.VERCEL || process.env.VERCEL_ENV === 'development') {
 export const EMBEDDING_MODEL = 'gemini-embedding-001'
 export const EMBEDDING_DIMS = 768
 export const TEXT_MODEL = 'gemini-3.1-flash-lite'
+export const FALLBACK_TEXT_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite'
 
 const knownCategories = new Set([
   'service', 'configuration', 'input', 'request_quota', 'provider_quota', 'provider_budget',
@@ -133,7 +134,7 @@ function cancelledError(requestId, stage, attempt) {
 function abortError(signal, requestId, stage, attempt) {
   if (signal?.reason?.name === 'TimeoutError') {
     return new ServiceError('The AI service timed out. Please try again.', 503, {
-      category: 'provider_timeout', stage, requestId, attempt,
+      category: 'provider_timeout', stage, requestId, attempt, retryable: stage === 'generation',
     })
   }
   return cancelledError(requestId, stage, attempt)
@@ -212,7 +213,7 @@ export async function gemini(method, body, {
     throw new ServiceError(category === 'cancelled' ? 'The request was cancelled.'
       : category === 'provider_timeout' ? 'The AI service timed out. Please try again.'
         : 'The AI service is unavailable. Please try again later.', 503, {
-      category, stage, requestId, attempt,
+      category, stage, requestId, attempt, retryable: category === 'provider_timeout' && stage === 'generation',
     })
   }
 
@@ -299,9 +300,11 @@ function jitteredDelay(random) {
   return 1000 + Math.floor(fraction * 1001)
 }
 
-function isGeneration503(error) {
-  return error instanceof ServiceError && error.category === 'provider_http'
-    && error.stage === 'generation' && error.upstreamStatus === 503 && error.retryable
+function isRetryableGenerationError(error) {
+  return error instanceof ServiceError && error.stage === 'generation' && error.retryable && (
+    (error.category === 'provider_http' && error.upstreamStatus === 503)
+    || error.category === 'provider_timeout'
+  )
 }
 
 export function delayWithSignal(delayMs, signal, { requestId, attempt = 1 } = {}) {
@@ -334,8 +337,10 @@ export async function withGenerationRetry(operation, {
       return await operation({ signal, requestId, attempt, retryAttempt: attempt > 1 })
     } catch (error) {
       if (signal?.aborted) throw abortError(signal, requestId, 'generation', attempt)
-      if (attempt !== 1 || !isGeneration503(error)) throw error
-      const delayMs = Math.max(jitteredDelay(random), error.retryAfterMs ?? 0)
+      if (attempt !== 1 || !isRetryableGenerationError(error)) throw error
+      const delayMs = error.category === 'provider_timeout'
+        ? 0
+        : Math.max(jitteredDelay(random), error.retryAfterMs ?? 0)
       let remainingMs = 0
       try {
         if (typeof getRemainingMs === 'function') {

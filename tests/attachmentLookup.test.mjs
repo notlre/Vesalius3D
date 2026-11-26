@@ -138,9 +138,17 @@ const negativeRelationship = lookup('Which muscles do not attach to scapula?')
 assert.equal(negativeRelationship.related, undefined)
 assert.equal(negativeRelationship.focus, null)
 assert.match(negativeRelationship.answer, /not that relationship/)
+assert.equal(planAttachmentLookup('Why does the hyoid bone not attach to any other bone?', subject('Why does the hyoid bone not attach to any other bone?')), null)
+assert.equal(planAttachmentLookup('Which ribs do not attach directly to the sternum?', subject('Which ribs do not attach directly to the sternum?')), null)
 const unsupportedMovement = lookup('Which muscles stabilize the scapula?')
 assert.equal(unsupportedMovement.related, undefined)
 assert.equal(unsupportedMovement.focusGroup, undefined)
+assert.equal(planAttachmentLookup('Explain joint anatomy.', subject('Explain joint anatomy.')), null)
+assert.equal(planAttachmentLookup('What do tendons do?', subject('What do tendons do?')), null)
+assert.equal(planAttachmentLookup('How do tendons attach muscles to bones?', subject('How do tendons attach muscles to bones?')), null)
+const showFemur = lookup('Show the femur')
+assert.equal(showFemur.focus, null)
+assert.equal(showFemur.focusGroup.partIds.length, 2)
 assert.equal(lookup('What is the scapula?'), null)
 
 const regionLookup = lookup('Which muscles attach to bones in this region?', 'skeletal', [
@@ -290,7 +298,7 @@ try {
 
   providerCalls = []
   failMethod = null
-  generationResult = { medical: false, answer: 'Uncited statement', citations: [], focus: 0 }
+  generationResult = { medical: false, answer: 'Invalid citation [99].', focus: 0 }
   const invalidOutput = await handleChat(request({
     messages: [{ role: 'user', content: explainAndShow }], context: { system: 'skeletal' },
   }))

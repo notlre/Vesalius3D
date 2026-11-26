@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { answerPlannedQuestion, planQuestion } from '../api/_lib/questionIntent.js'
+import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from '../api/_lib/questionIntent.js'
 
 const skeletalContext = { system: 'skeletal', region: 'arm-and-hand', partId: null }
 assert.deepEqual(planQuestion('What is the largest bone in this region?', { system: 'skeletal', region: null, partId: null }), {
@@ -46,9 +46,13 @@ assert.deepEqual(scopedBone, {
 })
 const selectedRegion = planQuestion('What is the largest bone in this region?', skeletalContext, [])
 assert.deepEqual(selectedRegion, { type: 'reply', answer: 'Add an anatomy reference or name the region you mean.' })
-const unsupported = planQuestion('Which is the smallest bone?', skeletalContext, [])
+const smallestBone = answerPlannedQuestion(planQuestion('Which is the smallest bone?', skeletalContext, []))
+assert.match(smallestBone.answer, /stapes/i)
+assert.match(smallestBone.answer, /Head & Neck/)
+const unsupported = planQuestion('Which is the smallest muscle?', skeletalContext, [])
 assert.equal(unsupported.type, 'rag')
 assert.equal(unsupported.comparisonTerm, 'smallest')
+assert.equal(hasComparativeEvidence([{ chunk: { title: 'Arm bones', text: 'The hand contains small bones. The pisiform is the smallest bone.' } }], 'smallest', 'bone', 'hand'), true)
 const strengthClarification = answerPlannedQuestion(planQuestion('Which is the strongest muscle?', muscleContext, []))
 assert.match(strengthClarification.answer, /total force or force relative to size/i)
 
