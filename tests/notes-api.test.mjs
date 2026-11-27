@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { partById } from '../api/_lib/catalog.js'
 import { createNotesHandlers } from '../api/_lib/notes.js'
+import { inlineReferenceToken } from '../src/utils/noteContent.js'
 
 const secret = 'notes-tests-only-secret-that-is-long-enough'
 const noteId = randomUUID()
@@ -102,6 +103,22 @@ const patched = await handlers.item(itemRequest('PATCH', noteId, {
 }))
 assert.equal(patched.status, 200)
 assert.equal((await patched.json()).title, 'Updated')
+
+const inlineCreated = await handlers.collection(collectionRequest('POST', {
+  headers: cookieHeader(ownerCookie),
+  body: JSON.stringify({ title: '   ', body: `Link ${inlineReferenceToken('skeletal', 3)} ${inlineReferenceToken('skeletal', 3)}` }),
+}))
+assert.equal(inlineCreated.status, 201)
+const inlineNote = await inlineCreated.json()
+assert.equal(inlineNote.title, 'Untitled note')
+assert.equal(inlineNote.references.length, 1)
+assert.equal(inlineNote.references[0].partId, 3)
+
+const inlineMismatch = await handlers.collection(collectionRequest('POST', {
+  headers: cookieHeader(ownerCookie),
+  body: JSON.stringify({ body: `Link ${inlineReferenceToken('skeletal', 3)}`, references: [] }),
+}))
+assert.equal(inlineMismatch.status, 400)
 
 const otherOwner = await handlers.item(itemRequest('GET'))
 assert.equal(otherOwner.status, 404)
