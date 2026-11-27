@@ -14,7 +14,7 @@ Study skeletal and muscular systems, practice major structures, write linked not
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B%20%7C%2022.13%2B%20%7C%2024-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
 
-[Explore](#explore-and-learn) · [Setup](#getting-started) · [API](#notes-rest-api) · [Ask Vesalius](#ask-vesalius)
+[Explore](#explore-and-learn) · [Setup](#getting-started) · [API](#notes-rest-api) · [Ask Vesalius](#ask-vesalius-services)
 
 </div>
 
@@ -75,16 +75,19 @@ NOTES_COOKIE_SECRET=        # Random secret, at least 32 characters
 GEMINI_API_KEY=             # Gemini API key for Ask Vesalius and knowledge builds
 UPSTASH_REDIS_REST_URL=     # Upstash Redis REST URL for chat limits
 UPSTASH_REDIS_REST_TOKEN=   # Upstash Redis REST token
+GEMINI_QUOTA_NAMESPACE=vesalius3d
 ```
 
 Optional chat settings:
 
 | Variable | Purpose |
 |---|---|
-| `GEMINI_MODEL` | Override the default answer model, `gemini-3.1-flash-lite`. |
+| `GEMINI_MODEL` | Override the primary answer model (default: `gemini-3.1-flash-lite`). |
+| `GEMINI_FALLBACK_MODEL` | Override the retry fallback model (default: `gemini-3.5-flash-lite`). |
 | `CHAT_ENABLED=false` | Disable the chat endpoint. |
 
-Set production values in the matching Vercel Development, Preview, and Production environments. Never expose these credentials in client-side code.
+> [!IMPORTANT]
+> Set production values in the matching Vercel environments and keep `GEMINI_QUOTA_NAMESPACE` identical across all environments sharing the same Gemini project. Never expose server secrets in client-side code.
 
 ### Notebook database
 
@@ -97,13 +100,14 @@ The API assigns notes to an anonymous browser using a signed, HTTP-only cookie. 
 
 ### Ask Vesalius services
 
-Ask Vesalius uses Gemini for embeddings and streamed answers, and Upstash Redis for rate limits. The checked-in knowledge base at `api/_lib/kb.json` is used at runtime; Vercel builds do not call the embedding API.
+Ask Vesalius uses Gemini (`gemini-embedding-001` for embeddings, `gemini-3.1-flash-lite` primary with `gemini-3.5-flash-lite` fallback) and Upstash Redis for rate limits and provider budgets. The checked-in knowledge base at `api/_lib/kb.json` (`904` chunks and `91` parent sections) is used at runtime; Vercel builds do not call the embedding API.
 
-Type `@` in the chat input to attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Selection-dependent wording such as “what is this?” asks for an attachment or named structure; the viewer selection alone is not treated as a reference. Cross-system questions retrieve evidence from both models and abstain when sources do not support the connection.
+Type `@` in the chat input to attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Recent conversation turns (up to six messages) resolve follow-up pronouns such as *"What is its function?"* from earlier user messages; unanchored deictic phrases without a prior subject ask for a reference or structure name.
 
-Attachment lookups use a reviewed local evidence table. Requests to show supported muscle–bone attachments can switch models and highlight a group, with clickable result pills and citations. These are examples supported by current sources, not complete anatomical lists. Click a result to focus it, or its `@` action to attach it to the next question. The lookup can also find bones attached to a muscle. Movement or proximity alone does not establish an attachment. Ordinary explanation questions do not move the viewer.
+Deterministic fast paths answer reviewed muscle–bone attachment lookups, explicit `show`/`locate` requests, region part counts, and canonical superlatives (`femur`, `stapes`, `gluteus maximus`) without calling Gemini. Explicit unnegated location requests (`where`, `show`, `display`, `highlight`, `locate`, `find`, `point`, `see`) focus the 3D viewer and highlight both left and right meshes (`focusGroup`) for unsided paired structures. Ordinary explanation questions do not move the viewer.
 
-The default limits are 20 requests per IP per hour, 200 per project per Pacific day, 10 per project per rolling minute, and two concurrent requests. Chat is unavailable if Gemini or Redis is not configured.
+> [!NOTE]
+> Chat limits default to `20` requests/hour per IP, `200`/day (Pacific Time), `10`/minute, and `2` concurrent requests. Ask Vesalius is unavailable if Gemini or Upstash Redis is not configured.
 
 ## Explore and Learn
 
@@ -124,13 +128,13 @@ The Notes API uses standard HTTP methods and status codes. The item route is rew
 
 | Request | Success |
 |---|---|
-| `GET /api/notes` | `200 OK` |
+| `GET /api/notes` | `200 OK` (`?include=active&activeId=<uuid>` also returns the active note) |
 | `POST /api/notes` | `201 Created` with a `Location` header |
 | `GET /api/notes/:id` | `200 OK` |
 | `PATCH /api/notes/:id` | `200 OK` |
 | `DELETE /api/notes/:id` | `204 No Content` |
 
-Invalid requests return `400`, disallowed cross-origin mutations return `403`, missing or unowned notes return `404`, unsupported methods return `405` with `Allow`, oversized data returns `413`, and unavailable storage returns a sanitized `503`. Responses use `Cache-Control: no-store`.
+Inline anatomy links embedded in note bodies are parsed and synced into `note_references` automatically when `references` is omitted (or validated to match when both are supplied). Invalid requests return `400`, disallowed cross-origin mutations return `403`, missing or unowned notes return `404`, unsupported methods return `405` with `Allow`, oversized payloads (`> 100 KB`, title `> 120`, visible body `> 20,000`, or `> 20` references) return `413`, and unavailable storage returns a sanitized `503`. All responses use `Cache-Control: no-store`.
 
 ## Knowledge sources
 
@@ -145,6 +149,26 @@ npm run test:chat
 ```
 
 The full source-PDF extraction workflow is documented in [`scripts/pdf-sources.json`](scripts/pdf-sources.json) and [`scripts/extract-pdf-sources.py`](scripts/extract-pdf-sources.py). It requires Python and `pypdf`; deployment does not require the source PDFs or Python.
+
+### Reviewed RAG builds and free-tier budgets
+
+Provider reservations enforce `10 RPM / 200k TPM / 400 RPD` for `gemini-3.1-flash-lite`, `15 RPM / 250k TPM / 500 RPD` for `gemini-3.5-flash-lite`, and `60 RPM / 24k TPM / 800 RPD` for `gemini-embedding-001` across all environments sharing `GEMINI_QUOTA_NAMESPACE`. Input reservations conservatively use UTF-8 bytes plus overhead.
+
+Extraction preserves page-local section parents and sentence-bounded child evidence (`<= 180`–`240` words, `<= 2048` bytes). Only reviewed passages enter `scripts/pdf-sources.json`:
+
+```powershell
+python scripts/extract-pdf-sources.py
+python tests/structured_chunks_test.py
+npm run build:kb:reviewed
+npm run test:chat
+npm run check:retrieval
+```
+
+Extraction writes to `tmp/rag-staging` (with rollback snapshots in `tmp/rag-rollback`); deployment does not run Python or regenerate embeddings. At runtime, retrieval fuses dense cosine similarity and BM25 via RRF (`0.56` score floor, `0.48` for top-3 BM25 hits, `0.60` for unreferenced named structures) and expands child PDF chunks to complete `kb.parents` sections within a `12 KB` budget.
+
+Generation streams `gemini-3.1-flash-lite` (`15s` attempt-1 timeout, `thinkingBudget: 0`) and retries once on upstream `503` or `provider_timeout` using `gemini-3.5-flash-lite` (up to `25s`, `thinkingLevel: 'MINIMAL'`) inside the 55s serverless deadline. Complete answers enforce medical-advice policy checks and inline `[n]` citation validity (permitting `0`-citation general-anatomy fallback when retrieved excerpts lack a detail, while abstaining on off-topic queries).
+
+Offline evaluation (`npm run check:retrieval`, `node scripts/check-rag-answers.mjs`) caches query vectors under `tmp/rag-evaluation/` (requiring `>= 0.9` held-out recall@5 and `100%` unsupported-query abstention).
 
 ## Commands and checks
 
@@ -173,38 +197,17 @@ node tests/searchParts.test.mjs
 api/                 Vercel handlers and chat/notes server code
 db/migrations/       PostgreSQL schema migrations
 docs/                Project design and planning documents
-public/               Static images and 3D models
-scripts/              Knowledge-base build, checks, and PDF extraction
-src/components/       Layout, viewer, Explore panels, chat, and notes UI
-src/data/              Region text, part index, and definitions
-src/hooks/             Explore, Learn, chat, and Notes state
-src/pages/             Route pages
-src/utils/             Anatomy, Learn, and browser-storage helpers
-tests/                 Node and Playwright tests
+public/              Static images and 3D models
+scripts/             Knowledge-base build, checks, and PDF extraction
+src/audio/           SoundCN playback engine and UI sound assets
+src/components/      Layout, viewer, Explore panels, chat, and notes UI
+src/data/            Region text, part index, and definitions
+src/hooks/           Explore, Learn, chat, and Notes state
+src/pages/           Route pages
+src/utils/           Anatomy, Learn, and browser-storage helpers
+tests/               Node and Playwright tests
 ```
 
 Named after Andreas Vesalius, whose 1543 *De humani corporis fabrica* helped shape modern anatomy.
 
 Third-party sound-code and asset notices are in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-### Reviewed RAG builds and free-tier budgets
-
-Set `GEMINI_QUOTA_NAMESPACE` to the same stable value in production, preview, local builds, and evaluation sharing the Gemini project. The namespace is required; do not use environment-specific values. Provider reservations enforce 10 RPM / 200,000 input-token budget / 400 RPD for Flash-Lite and 60 RPM / 24,000 input-token budget / 800 RPD for embeddings. Input reservations conservatively use UTF-8 bytes plus overhead. These are application budgets, not a guarantee of Google capacity. Confirm current project quotas in AI Studio before deployment.
-
-Extraction preserves page-local section parents and sentence-bounded child evidence, including source offsets. Only reviewed passages enter the manifest. Article links retain page attribution without pretending an HTML URL is a PDF.
-
-```powershell
-python scripts/extract-pdf-sources.py
-python tests/structured_chunks_test.py
-npm run build:kb:reviewed
-npm run test:chat
-npm run check:retrieval
-```
-
-Extraction writes `tmp/rag-staging`; deployment does not run Python or regenerate embeddings. The reviewed build checkpoints up to 400 changed embedding inputs, reuses unchanged vectors, and copies a complete staged index and document set for the next deployment. On interruption or quota exhaustion, rerun the same build after capacity returns. Do not deploy while this local copy is in progress. The prior complete set is saved under `tmp/rag-rollback`.
-
-The 60-case retrieval evaluation uses 40 development cases to choose a threshold and reports 20 held-out cases separately. Its local query-vector cache avoids repeated provider calls. It caps new embedding calls at 120 per invocation; shared provider budgets still apply. `node scripts/evaluate-rag.mjs --baseline` requires the baseline snapshot under `tmp/rag-baseline`. Evaluation reports are local artifacts under `tmp/rag-evaluation`.
-
-Runtime uses at most one query embedding and one answer generation. Direct answers and explicit medical refusals use neither. Complete answers pass policy and citation checks before display. The helper explains structures, condition mechanisms, and aging; it declines personal assessment, treatment, doses, rehabilitation, and prevention plans. Citation checks do not establish semantic correctness. No autonomous retrieval retries, model fallback, paid cache, external reranker, or asynchronous Batch API are used.
-
-Generated-answer evaluation: `node scripts/check-rag-answers.mjs` reuses cached query vectors and saves answers with their actual evidence for manual review. Its persistent run budget includes failed attempts and stops at 30 generation calls. A provider outage does not count as successful semantic validation.
