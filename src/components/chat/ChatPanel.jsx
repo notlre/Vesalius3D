@@ -4,6 +4,33 @@ import { groupTargets, validateFocusGroup, validateFocusTarget } from '../../uti
 import { searchParts } from '../../utils/searchParts'
 import './chat.css'
 
+const MAX_DRAFT_LENGTH = 500
+const referenceText = (reference) => reference.label.split(' · ')[0]
+
+function withInsertedReference(text, token, trigger) {
+  if (trigger) {
+    const before = text.slice(0, trigger.start)
+    const after = text.slice(trigger.end)
+    const spacer = !after || !/^[\s?.,;:!)\]}]/u.test(after) ? ' ' : ''
+    const withSpace = `${before}${token}${spacer}${after}`
+    if (withSpace.length <= MAX_DRAFT_LENGTH) {
+      return { value: withSpace, caret: trigger.start + token.length + spacer.length, truncated: false }
+    }
+    const compact = `${before}${token}${after}`
+    if (compact.length <= MAX_DRAFT_LENGTH) {
+      return { value: compact, caret: trigger.start + token.length, truncated: false }
+    }
+    return { value: `${before}${after}`, caret: trigger.start, truncated: true }
+  }
+  if (text.toLowerCase().includes(token.toLowerCase())) return { value: text, caret: null, truncated: false }
+  const prefix = text && !/\s$/u.test(text) ? `${text} ` : text
+  const withSpace = `${prefix}${token} `
+  if (withSpace.length <= MAX_DRAFT_LENGTH) return { value: withSpace, caret: null, truncated: false }
+  const compact = `${prefix}${token}`
+  if (compact.length <= MAX_DRAFT_LENGTH) return { value: compact, caret: null, truncated: false }
+  return { value: text, caret: null, truncated: true }
+}
+
 const STARTERS = ['What does the atlas do?', 'Where is the femur?', 'Which muscles move the thumb?']
 
 function findReferenceTrigger(value, caret) {
@@ -85,7 +112,7 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [referenceQuery, setReferenceQuery] = useState('')
   const [activeChoice, setActiveChoice] = useState(0)
-  const [referenceStatus, setReferenceStatus] = useState('')
+  const [referenceStatus, setReferenceStatus] = useState(null)
   const panelId = useId()
   const pickerListId = `${panelId}-reference-options`
   const input = useRef(null)
@@ -126,15 +153,16 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
   const openPicker = useCallback((trigger) => {
     pickerTrigger.current = trigger
     setReferenceQuery(trigger.query)
-    setReferenceStatus('')
+    setReferenceStatus(null)
     setActiveChoice(0)
     setPickerOpen(true)
   }, [])
 
-  const describeReferenceOutcome = (result, label) => {
-    if (result === 'duplicate') setReferenceStatus(`${label} is already attached.`)
-    else if (result === 'limit') setReferenceStatus('You can attach up to five anatomy references. Remove one to add another.')
-    else setReferenceStatus(`${label} added to your next question.`)
+  const describeReferenceOutcome = (result, label, truncated = false) => {
+    if (result === 'duplicate') setReferenceStatus({ text: `${label} is already attached.`, visible: true })
+    else if (result === 'limit') setReferenceStatus({ text: 'You can attach up to five anatomy references. Remove one to add another.', visible: true })
+    else if (truncated) setReferenceStatus({ text: `500-character limit reached; ${label} attached above only.`, visible: true })
+    else setReferenceStatus({ text: `${label} added.`, visible: false })
   }
 
   const selectReference = (reference) => {
@@ -144,11 +172,15 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
       return
     }
     const trigger = pickerTrigger.current
+    const token = referenceText(reference)
     if (trigger) {
-      const nextDraft = draft.slice(0, trigger.start) + draft.slice(trigger.end)
-      setDraft(nextDraft)
-      closePicker(trigger.start)
-    } else closePicker()
+      const { value, caret, truncated } = withInsertedReference(draft, token, trigger)
+      setDraft(value)
+      closePicker(caret)
+      describeReferenceOutcome(result, reference.label, truncated)
+      return
+    }
+    closePicker()
     describeReferenceOutcome(result, reference.label)
   }
 
@@ -156,7 +188,14 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
     const target = validateFocusTarget(item.target)
     const reference = target && partReference(target, item.label)
     if (!reference) return
-    describeReferenceOutcome(addReference(reference), reference.label)
+    const result = addReference(reference)
+    if (result === 'duplicate' || result === 'limit') {
+      describeReferenceOutcome(result, reference.label)
+      return
+    }
+    const { value, truncated } = withInsertedReference(draft, referenceText(reference))
+    if (value !== draft) setDraft(value)
+    describeReferenceOutcome(result, reference.label, truncated)
   }
 
   useEffect(() => {
@@ -233,7 +272,7 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
     followAnswer.current = true
     send(draft)
     setDraft('')
-    setReferenceStatus('')
+    setReferenceStatus(null)
     input.current?.focus()
   }
 
@@ -266,7 +305,7 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
         </div>
         <div className="chat-context-row">
           <p className="chat-context"><span>{system === 'skeletal' ? 'Skeletal' : 'Muscular'}</span> · {contextLabel}</p>
-          <button type="button" disabled={loading || !(messages.length || draft || references.length)} onClick={() => { clear(); setDraft(''); setReferenceStatus(''); closePicker() }} className="chat-text-button">Clear chat</button>
+          <button type="button" disabled={loading || !(messages.length || draft || references.length)} onClick={() => { clear(); setDraft(''); setReferenceStatus(null); closePicker() }} className="chat-text-button">Clear chat</button>
         </div>
       </header>
 
@@ -360,8 +399,8 @@ export default function ChatPanel({ chat, onFocus, onFocusGroup, open, onClose, 
       <p role="status" className="sr-only">{loading ? 'Vesalius is answering.' : messages.at(-1)?.role === 'assistant' ? messages.at(-1).content : ''}</p>
       <footer className="chat-composer viewer-scrollbar">
         {error && <p role="alert" className="chat-error">{error}</p>}
-        {references.length > 0 && <div className="chat-reference-chips" aria-label="References for next question">{references.map((reference) => <span className="chat-reference-chip" key={referenceKey(reference)}>{reference.label}<button type="button" onClick={() => { removeReference(reference); setReferenceStatus(`${reference.label} removed.`) }} aria-label={`Remove ${reference.label}`}>×</button></span>)}</div>}
-        {(referenceStatus || references.length > 0) && <p role="status" className="chat-reference-status">{referenceStatus || `${references.length} of 5 anatomy references attached.`}</p>}
+        {references.length > 0 && <div className="chat-reference-chips" aria-label="References for next question">{references.map((reference) => <span className="chat-reference-chip" key={referenceKey(reference)}>{reference.label}<button type="button" onClick={() => { removeReference(reference); setReferenceStatus({ text: `${reference.label} removed.`, visible: false }) }} aria-label={`Remove ${reference.label}`}>×</button></span>)}</div>}
+        {referenceStatus?.text && <p role="status" className={referenceStatus.visible ? 'chat-reference-status' : 'sr-only'}>{referenceStatus.text}</p>}
         {pickerOpen && open && <section className="chat-reference-picker" aria-label="Add an anatomy reference">
           <div className="chat-reference-picker-head"><strong>Reference anatomy</strong><button type="button" className="chat-text-button" onClick={() => closePicker()}>Cancel</button></div>
           <input

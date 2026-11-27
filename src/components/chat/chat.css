@@ -455,10 +455,11 @@
   max-width: 100%;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, var(--line));
   border-radius: 999px;
   padding: 4px 8px;
-  color: var(--mut);
+  background: color-mix(in srgb, var(--acc) 12%, var(--pan));
+  color: var(--acc);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -467,7 +468,7 @@
   height: 24px;
   border: 0;
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--acc);
 }
 .chat-message-references { margin-top: 8px; }
 .chat-reference-picker {
