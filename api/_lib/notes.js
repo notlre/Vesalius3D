@@ -129,7 +129,7 @@ function validatePayload(payload, partial = false) {
       unique.set(`${system}:${partId}`, { system, partId })
     }
     references = [...unique.values()]
-  } else if (!partial) references = []
+  }
 
   if (inlineReferences.length && references !== undefined) {
     const submitted = new Set(references.map(({ system, partId }) => `${system}:${partId}`))
@@ -138,6 +138,7 @@ function validatePayload(payload, partial = false) {
     }
   }
   if (body !== undefined && (inlineReferences.length || references === undefined)) references = inlineReferences
+  else if (!partial && references === undefined) references = []
 
   return { ...(title !== undefined && { title }), ...(body !== undefined && { body }), ...(references !== undefined && { references }) }
 }
