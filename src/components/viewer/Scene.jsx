@@ -1,12 +1,34 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Vector2 } from 'three'
+import { NormalBlending, Vector2 } from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import CameraRig from './CameraRig'
 import ModelView from './ModelView'
+
+const INWARD_OUTLINE_FRAGMENT_SHADER = `
+  varying vec2 vUv;
+  uniform sampler2D maskTexture;
+  uniform sampler2D edgeTexture1;
+  uniform sampler2D edgeTexture2;
+  uniform sampler2D patternTexture;
+  uniform float edgeStrength;
+  uniform float edgeGlow;
+  uniform bool usePatternTexture;
+
+  void main() {
+    vec4 edgeValue1 = texture2D(edgeTexture1, vUv);
+    vec4 edgeValue2 = texture2D(edgeTexture2, vUv);
+    vec4 maskColor = texture2D(maskTexture, vUv);
+    vec4 edgeValue = edgeValue1 + edgeValue2 * edgeGlow;
+    float insideMask = 1.0 - maskColor.r;
+    float alpha = clamp(edgeStrength * insideMask * edgeValue.a, 0.0, 1.0);
+    vec3 color = edgeValue.a > 0.0001 ? edgeValue.rgb / edgeValue.a : vec3(0.0);
+    gl_FragColor = vec4(color, alpha);
+  }
+`
 
 function OutlineRenderer({ objectsBySystem, system, color }) {
   const { camera, gl, scene, size } = useThree()
@@ -15,11 +37,16 @@ function OutlineRenderer({ objectsBySystem, system, color }) {
     const composer = new EffectComposer(gl)
     composer.addPass(new RenderPass(scene, camera))
     const outline = new OutlinePass(new Vector2(size.width, size.height), scene, camera)
-    outline.edgeStrength = 4
-    outline.edgeThickness = 3
-    outline.downSampleRatio = 2
+    outline.edgeStrength = 3.8
+    outline.edgeThickness = 1.7
+    outline.downSampleRatio = 1
     outline.pulsePeriod = 0
     outline.usePatternTexture = false
+    // Mask to the interior (1 - mask.r) with normal blending so the thickened
+    // outline grows inward into the part without washing out bright bone.
+    outline.overlayMaterial.blending = NormalBlending
+    outline.overlayMaterial.fragmentShader = INWARD_OUTLINE_FRAGMENT_SHADER
+    outline.overlayMaterial.needsUpdate = true
     composer.addPass(outline)
     return { composer, outline }
   }, [camera, gl, scene, size.height, size.width])
@@ -43,6 +70,8 @@ function OutlineRenderer({ objectsBySystem, system, color }) {
   useFrame((_, delta) => {
     const pass = outlineRef.current
     if (!pass) return
+    pass.edgeThickness = system === 'skeletal' ? 1.7 : 2.4
+    pass.edgeStrength = system === 'skeletal' ? 3.8 : 4.8
     pass.selectedObjects = objectsBySystem.current[system] ?? []
     composer.render(delta)
   }, 1)

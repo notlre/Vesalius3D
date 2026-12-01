@@ -47,7 +47,7 @@ function ExploreContent() {
   } = useExploreState()
   // Keep the accent tied to the active system instead of exposing another
   // control users have to learn.
-  const highlightColor = system === 'muscular' ? '#ffca67' : '#7c3aed'
+  const highlightColor = system === 'muscular' ? '#ffca67' : '#dc2626'
   const panelTrigger = useRef(null)
   const notesTrigger = useRef(null)
   const learnTrigger = useRef(null)
@@ -205,7 +205,6 @@ function ExploreContent() {
   const openLearn = async () => {
     if (!user) {
       openAuthModal({
-        reason: 'Sign in to use Learn modes and sync your scores.',
         onSuccess: () => openLearnNow(),
       })
       return
@@ -341,7 +340,14 @@ function ExploreContent() {
                 </button>
               )}
             </div>
-            {user?.email && <p className="explore-account-email" title={user.email}>{user.email}</p>}
+            {(user?.user_metadata?.username?.trim() || user?.email?.split('@')[0]) && (
+              <p
+                className="explore-account-email"
+                title={user.user_metadata?.username?.trim() || user.email?.split('@')[0]}
+              >
+                {user.user_metadata?.username?.trim() || user.email?.split('@')[0]}
+              </p>
+            )}
             <div className="explore-study-list">
               <button ref={learnTrigger} type="button" className="explore-study-row" data-locked={!user} aria-expanded={learn.active} aria-controls="learn-panel" disabled={learn.active} onClick={openLearn}>
                 <span className="explore-card-icon">

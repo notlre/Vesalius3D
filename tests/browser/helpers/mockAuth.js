@@ -6,7 +6,7 @@ export const TEST_USER = {
   role: 'authenticated',
   email: 'student@vesalius.test',
   app_metadata: { provider: 'email', providers: ['email'] },
-  user_metadata: {},
+  user_metadata: { username: 'DrVesalius' },
   created_at: '2026-01-01T00:00:00.000Z',
 }
 
@@ -23,7 +23,8 @@ export function createSession(user = TEST_USER) {
 }
 
 export async function mockSupabaseAuth(page, { signedIn = true, user = TEST_USER } = {}) {
-  const session = createSession(user)
+  let currentUser = { ...user, user_metadata: { ...(user.user_metadata ?? {}) } }
+  const session = createSession(currentUser)
   if (signedIn) {
     await page.addInitScript(({ key, value }) => {
       window.localStorage.setItem(key, JSON.stringify(value))
@@ -34,10 +35,24 @@ export async function mockSupabaseAuth(page, { signedIn = true, user = TEST_USER
     const request = route.request()
     const path = new URL(request.url()).pathname
     if (path.endsWith('/token') || path.endsWith('/signup')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(session) })
+      const body = request.postDataJSON?.() ?? null
+      if (body?.data && typeof body.data === 'object') {
+        currentUser = { ...currentUser, user_metadata: { ...currentUser.user_metadata, ...body.data } }
+      }
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(createSession(currentUser)),
+      })
     }
     if (path.endsWith('/user')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(user) })
+      if (request.method() === 'PUT') {
+        const body = request.postDataJSON?.() ?? null
+        if (body?.data && typeof body.data === 'object') {
+          currentUser = { ...currentUser, user_metadata: { ...currentUser.user_metadata, ...body.data } }
+        }
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(currentUser) })
     }
     if (path.endsWith('/logout')) {
       return route.fulfill({ status: 204, body: '' })

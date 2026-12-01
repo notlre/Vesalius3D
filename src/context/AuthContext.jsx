@@ -55,9 +55,14 @@ export function AuthProvider({ children }) {
     return { error: null }
   }, [completeAuth])
 
-  const signUp = useCallback(async (email, password) => {
+  const signUp = useCallback(async (email, password, username = '') => {
     if (!supabase) return { error: 'Authentication is not configured yet.' }
-    const { data, error } = await supabase.auth.signUp({ email: email.trim(), password })
+    const cleanUsername = username.trim()
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: cleanUsername ? { data: { username: cleanUsername } } : undefined,
+    })
     if (error) return { error: error.message }
     if (data.session) {
       completeAuth(data.session)
