@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
 
 const evidenceDir = 'test-results/learn-evidence'
 async function capture(page, name) {
@@ -10,6 +11,7 @@ async function capture(page, name) {
 }
 
 test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
   await page.addInitScript(() => {
     window.__audioStarts = 0
     class MockAudioContext {
@@ -147,7 +149,6 @@ test('Name It typing is subtle and Learn answers play one result cue', async ({ 
 })
 
 test('Learn protects an unfinished test before opening another section', async ({ page }) => {
-  await page.route('**/api/notes**', (route) => route.fulfill({ json: { notes: [], activeNote: null } }))
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/explore?system=skeletal&region=head-and-neck')
 

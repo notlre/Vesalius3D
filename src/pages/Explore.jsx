@@ -1,10 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../context/useAuth'
 import { useExploreState } from '../hooks/useExploreState'
 import { useExploreSounds } from '../audio/useExploreSounds'
 import { useChat } from '../hooks/useChat'
 import SystemToggle from '../components/ui/SystemToggle'
 import PenIcon from '../components/ui/PenIcon'
+import { LockIcon } from '../components/ui/Icons'
 import RegionList from '../components/explore/RegionList'
 import Wordmark from '../components/ui/Wordmark'
 import LoadingScreen from '../components/viewer/LoadingScreen'
@@ -58,8 +60,9 @@ function ExploreContent() {
   const [chatOpen, setChatOpen] = useState(false)
   const [missingRegion, setMissingRegion] = useState(false)
   const [learnExitOpen, setLearnExitOpen] = useState(false)
-  const notes = useNotes()
-  const learn = useLearn()
+  const { user, openAuthModal, signOut } = useAuth()
+  const notes = useNotes(user)
+  const learn = useLearn(user)
   const sounds = useExploreSounds()
   const { playAction, playCorrect, playIncorrect } = sounds
   const closeLearnSession = learn.close
@@ -119,7 +122,7 @@ function ExploreContent() {
     togglePanel()
     requestAnimationFrame(() => panelTrigger.current?.focus())
   }
-  const openChat = async () => {
+  const openChatNow = async () => {
     if (notebookOpen) {
       if (!await notes.flush()) return false
       setNotebookOpen(false)
@@ -127,6 +130,16 @@ function ExploreContent() {
     setChatOpen(true)
     playAction()
     return true
+  }
+  const openChat = async () => {
+    if (!user) {
+      openAuthModal({
+        reason: 'Sign in to ask Vesalius anatomy questions.',
+        onSuccess: () => openChatNow(),
+      })
+      return false
+    }
+    return openChatNow()
   }
   const closeChat = () => {
     setChatOpen(false)
@@ -143,7 +156,16 @@ function ExploreContent() {
     setNotebookMinimized(false)
     setNotebookOpen(true)
   }
-  const openNotebook = () => runExploreAction(openNotebookNow)
+  const openNotebook = () => {
+    if (!user) {
+      openAuthModal({
+        reason: 'Sign in to save and sync your study notes.',
+        onSuccess: () => runExploreAction(openNotebookNow),
+      })
+      return
+    }
+    runExploreAction(openNotebookNow)
+  }
   const closeNotebook = () => {
     setNotebookOpen(false)
     playAction()
@@ -157,7 +179,7 @@ function ExploreContent() {
     if (learnExitGuarded) queueLearnExit()
     else closeLearn()
   }, [closeLearn, learnExitGuarded, queueLearnExit])
-  const openLearn = async () => {
+  const openLearnNow = async () => {
     if (learn.active || openingLearn.current) return
     if (!framedRegion) {
       setMissingRegion(true)
@@ -180,7 +202,34 @@ function ExploreContent() {
       openingLearn.current = false
     }
   }
-  const chat = useChat({ system }, focusAnatomy, focusGroup, navigationRevision)
+  const openLearn = async () => {
+    if (!user) {
+      openAuthModal({
+        reason: 'Sign in to use Learn modes and sync your scores.',
+        onSuccess: () => openLearnNow(),
+      })
+      return
+    }
+    await openLearnNow()
+  }
+  const requestChatAuth = useCallback(() => {
+    openAuthModal({ reason: 'Sign in again to continue asking Vesalius.' })
+  }, [openAuthModal])
+  const chat = useChat({ system }, focusAnatomy, focusGroup, navigationRevision, requestChatAuth)
+  const [authUserId, setAuthUserId] = useState(user?.id ?? null)
+  const nextAuthUserId = user?.id ?? null
+  if (authUserId !== nextAuthUserId) {
+    setAuthUserId(nextAuthUserId)
+    if (!nextAuthUserId) {
+      setNotebookOpen(false)
+      setChatOpen(false)
+      setLearnExitOpen(false)
+    }
+  }
+  const handleSignOut = async () => {
+    chat.clear()
+    await signOut()
+  }
 
   // Esc returns the camera to the whole body
   useEffect(() => {
@@ -282,9 +331,19 @@ function ExploreContent() {
           <section className="explore-card" aria-labelledby="study-heading">
             <div className="explore-card-header">
               <h2 id="study-heading" className="explore-card-title">Study</h2>
+              {user ? (
+                <button type="button" className="explore-account-action" onClick={() => void handleSignOut()}>
+                  Sign out
+                </button>
+              ) : (
+                <button type="button" className="explore-account-action" onClick={() => openAuthModal()}>
+                  Sign in
+                </button>
+              )}
             </div>
+            {user?.email && <p className="explore-account-email" title={user.email}>{user.email}</p>}
             <div className="explore-study-list">
-              <button ref={learnTrigger} type="button" className="explore-study-row" aria-expanded={learn.active} aria-controls="learn-panel" disabled={learn.active} onClick={openLearn}>
+              <button ref={learnTrigger} type="button" className="explore-study-row" data-locked={!user} aria-expanded={learn.active} aria-controls="learn-panel" disabled={learn.active} onClick={openLearn}>
                 <span className="explore-card-icon">
                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="8" />
@@ -293,14 +352,17 @@ function ExploreContent() {
                   </svg>
                 </span>
                 <span>Learn</span>
+                {!user && <span className="explore-study-lock" aria-hidden="true"><LockIcon size={14} /></span>}
               </button>
               {missingRegion && <p className="learn-region-notice" role="status" aria-live="polite">Select a region first.</p>}
-              <button type="button" ref={notesTrigger} className="explore-study-row" aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
+              <button type="button" ref={notesTrigger} className="explore-study-row" data-locked={!user} aria-expanded={notebookOpen} aria-controls="my-notes-dialog" onClick={openNotebook}>
                 <span className="explore-card-icon">
                   <PenIcon size={20} />
                 </span>
-                  <span>My notes</span>
-                  {notes.notes.length > 0 && <span className="explore-study-count" aria-label={`${notes.notes.length} saved notes`}>{notes.notes.length}</span>}
+                <span>My notes</span>
+                {!user
+                  ? <span className="explore-study-lock" aria-hidden="true"><LockIcon size={14} /></span>
+                  : notes.notes.length > 0 && <span className="explore-study-count" aria-label={`${notes.notes.length} saved notes`}>{notes.notes.length}</span>}
               </button>
             </div>
           </section>
@@ -324,7 +386,7 @@ function ExploreContent() {
           <div className="min-h-0 overflow-hidden">
             <div className="max-app:pt-5 viewer:h-full">
                 <Suspense fallback={<p role="status" className="text-sm text-mut">Loading region details…</p>}>
-                  <InfoPanel system={system} region={framedRegion} part={part} selectedGroup={selectedGroup} onFocusGroup={focusGroupWithSound} showFascia={showFascia} onSelectPart={selectPartWithSound} chat={chat} onFocus={focusAnatomyWithSound} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
+                  <InfoPanel system={system} region={framedRegion} part={part} selectedGroup={selectedGroup} onFocusGroup={focusGroupWithSound} showFascia={showFascia} onSelectPart={selectPartWithSound} chat={chat} chatLocked={!user} onFocus={focusAnatomyWithSound} visible={panelOpen} onClose={closePanel} chatOpen={chatOpen} onCloseChat={closeChat} onOpenChat={openChat} learnActive={learn.active} />
                 </Suspense>
             </div>
           </div>

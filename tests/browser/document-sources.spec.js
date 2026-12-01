@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { buildChunks } from '../../api/_lib/catalog.js'
 import { validateAnswer } from '../../api/_lib/prompt.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 test('region facts merge into one internal citation alongside an external PDF', async ({ page }) => {
   const chunks = buildChunks()

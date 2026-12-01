@@ -17,7 +17,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/notes/:id", "destination": "/api/note?id=:id" },
     { "source": "/((?!api(?:/|$)|@|src(?:/|$)|node_modules(?:/|$)|.*\\.[^/]+$).*)", "destination": "/index.html" }
   ]
 }

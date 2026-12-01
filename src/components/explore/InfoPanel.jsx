@@ -5,6 +5,7 @@ import skeletalDescriptions from '../../data/skeletalDescriptions.json'
 import muscularDescriptions from '../../data/muscularDescriptions.json'
 import { partById, partsOf } from '../../utils/parts'
 import { searchParts } from '../../utils/searchParts'
+import { LockIcon } from '../ui/Icons'
 import ChatPanel from '../chat/ChatPanel'
 
 const descriptions = { skeletal: skeletalDescriptions, muscular: muscularDescriptions }
@@ -196,7 +197,7 @@ function RegionBody({ system, region, part, selectedGroup, showFascia, onSelectP
 }
 
 /** Right-hand panel: the selected region, its parts, and the chat helper. */
-export default function InfoPanel({ system, region, part, selectedGroup, showFascia, onSelectPart, chat, onFocus, onFocusGroup, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat, learnActive = false }) {
+export default function InfoPanel({ system, region, part, selectedGroup, showFascia, onSelectPart, chat, chatLocked = false, onFocus, onFocusGroup, visible = true, onClose, chatOpen: controlledChatOpen, onCloseChat, onOpenChat, learnActive = false }) {
   const [localChatOpen, setLocalChatOpen] = useState(false)
   const chatOpen = controlledChatOpen ?? localChatOpen
   const chatTrigger = useRef(null)
@@ -242,13 +243,15 @@ export default function InfoPanel({ system, region, part, selectedGroup, showFas
           </section>
         )}
         {chat && !learnActive && (
-          <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={requestChatOpen}>
+          <button ref={chatTrigger} type="button" className="ask-vesalius-trigger" data-locked={chatLocked} aria-haspopup="dialog" aria-expanded={chatOpen} aria-controls="vesalius-chat" onClick={requestChatOpen}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-3 3V11.5A7.5 7.5 0 0 1 9.5 4h3A7.5 7.5 0 0 1 20 11.5Z" />
               <path d="M7 10h8M7 14h5" />
             </svg>
             <span>Ask Vesalius</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>
+            {chatLocked
+              ? <LockIcon size={16} />
+              : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg>}
           </button>
         )}
       </aside>

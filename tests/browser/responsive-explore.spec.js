@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 const viewports = [
   { name: 'phone portrait', width: 390, height: 844, layout: 'stacked' },

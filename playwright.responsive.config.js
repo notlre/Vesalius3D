@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { env } from 'node:process'
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -11,5 +12,9 @@ export default defineConfig({
     url: 'http://127.0.0.1:5182',
     timeout: 30000,
     reuseExistingServer: false,
+    env: {
+      VITE_SUPABASE_URL: env.VITE_SUPABASE_URL || 'https://test.supabase.co',
+      VITE_SUPABASE_ANON_KEY: env.VITE_SUPABASE_ANON_KEY || 'test-anon-key',
+    },
   },
 })

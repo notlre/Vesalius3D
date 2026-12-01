@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import index from '../../src/data/parts.index.json' with { type: 'json' }
 import { partById } from '../../src/utils/parts.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 const femur = index.skeletal.find(({ structure, side }) => structure === 'Femur' && side === 'right')
 const femurLabel = partById('skeletal', femur.id).label

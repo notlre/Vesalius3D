@@ -70,8 +70,8 @@ npx vercel@latest dev
 Copy `.env.example` to `.env.local`. Add the server-only values required by the features you want to run:
 
 ```dotenv
-DATABASE_URL=               # Neon PostgreSQL connection string
-NOTES_COOKIE_SECRET=        # Random secret, at least 32 characters
+VITE_SUPABASE_URL=          # Supabase project URL (Auth + PostgreSQL)
+VITE_SUPABASE_ANON_KEY=     # Supabase publishable / anon key (protected by RLS)
 GEMINI_API_KEY=             # Gemini API key for Ask Vesalius and knowledge builds
 UPSTASH_REDIS_REST_URL=     # Upstash Redis REST URL for chat limits
 UPSTASH_REDIS_REST_TOKEN=   # Upstash Redis REST token
@@ -89,14 +89,13 @@ Optional chat settings:
 > [!IMPORTANT]
 > Set production values in the matching Vercel environments and keep `GEMINI_QUOTA_NAMESPACE` identical across all environments sharing the same Gemini project. Never expose server secrets in client-side code.
 
-### Notebook database
+### Supabase auth and database
 
-1. Create a Neon PostgreSQL database.
-2. Run [`db/migrations/001_create_notes.sql`](db/migrations/001_create_notes.sql) once.
-3. Set `DATABASE_URL` and `NOTES_COOKIE_SECRET` in `.env.local` and Vercel.
-4. Run `npx vercel@latest dev` to use the Notes API locally.
+1. Create a Supabase project with Email + Password authentication enabled.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) once in the Supabase SQL Editor. It creates `notes`, `note_references`, `learn_progress`, Row Level Security (RLS) policies, and the atomic `save_note` RPC.
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` and Vercel.
 
-The API assigns notes to an anonymous browser using a signed, HTTP-only cookie. There are no user accounts or cross-device sync. Clearing the cookie makes those notes inaccessible.
+The 3D viewer is publicly browsable without signing in. **Learn**, **My notes**, and **Ask Vesalius** require an authenticated Supabase session; notes and Learn scores sync per account via RLS, and `/api/chat` verifies the Supabase Bearer JWT server-side.
 
 ### Ask Vesalius services
 
@@ -120,21 +119,7 @@ Select a system and region to focus the viewer. Part descriptions come from `src
 
 Learn draws questions from the curated catalog in `src/utils/learn.js`. The number of questions depends on the selected system and region. Name It accepts normalized names and configured aliases; Find It asks learners to select the target in the model.
 
-Learn stores best scores in browser `localStorage`, separated by skeletal/muscular system, region, and mode. The region tracker displays the strongest saved mode score. Progress stays on that browser and is lost if its site data is cleared. Sound preference is also stored in browser `localStorage`.
-
-## Notes REST API
-
-The Notes API uses standard HTTP methods and status codes. The item route is rewritten internally by Vercel from `/api/notes/:id` to `api/note.js`.
-
-| Request | Success |
-|---|---|
-| `GET /api/notes` | `200 OK` (`?include=active&activeId=<uuid>` also returns the active note) |
-| `POST /api/notes` | `201 Created` with a `Location` header |
-| `GET /api/notes/:id` | `200 OK` |
-| `PATCH /api/notes/:id` | `200 OK` |
-| `DELETE /api/notes/:id` | `204 No Content` |
-
-Inline anatomy links embedded in note bodies are parsed and synced into `note_references` automatically when `references` is omitted (or validated to match when both are supplied). Invalid requests return `400`, disallowed cross-origin mutations return `403`, missing or unowned notes return `404`, unsupported methods return `405` with `Allow`, oversized payloads (`> 100 KB`, title `> 120`, visible body `> 20,000`, or `> 20` references) return `413`, and unavailable storage returns a sanitized `503`. All responses use `Cache-Control: no-store`.
+Learn stores best scores per signed-in user in Supabase (`learn_progress`), separated by skeletal/muscular system, region, and mode. The region tracker displays the strongest saved mode score. Sound preference is stored in browser `localStorage`.
 
 ## Knowledge sources
 
@@ -179,7 +164,7 @@ Offline evaluation (`npm run check:retrieval`, `node scripts/check-rag-answers.m
 | `npm run build` | Create a production build in `dist/`. |
 | `npm run preview` | Serve the production build locally. |
 | `npm run lint` | Run ESLint. |
-| `npm run test:notes` | Run Notes API tests. |
+| `npm run test:notes` | Run note validation, Learn progress, and auth checks. |
 | `npm run test:chat` | Run chat, source-resolution, knowledge, and RAG tests. |
 | `npm run test:orientation` | Run the Playwright browser suite under `tests/browser/` using installed Google Chrome. |
 | `npm run check:retrieval` | Run the live Gemini retrieval benchmark; requires local API credentials and uses provider quota. |
@@ -194,8 +179,8 @@ node tests/searchParts.test.mjs
 ## Project layout
 
 ```text
-api/                 Vercel handlers and chat/notes server code
-db/migrations/       PostgreSQL schema migrations
+api/                 Vercel chat serverless handler and RAG/auth libraries
+supabase/            Supabase PostgreSQL schema and RLS policies
 docs/                Project design and planning documents
 public/              Static images and 3D models
 scripts/             Knowledge-base build, checks, and PDF extraction

@@ -1,4 +1,9 @@
 import { test, expect } from '@playwright/test'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 const devices = [
   { name: 'small-phone', width: 375, height: 667 },

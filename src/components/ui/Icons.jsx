@@ -33,6 +33,15 @@ export function CloseIcon({ size = 22, className = '' }) {
   )
 }
 
+export function LockIcon({ size = 15, className = '' }) {
+  return (
+    <svg {...base} strokeWidth={1.8} width={size} height={size} className={className}>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  )
+}
+
 export function GithubIcon({ size = 18, className = '' }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" className={className}>

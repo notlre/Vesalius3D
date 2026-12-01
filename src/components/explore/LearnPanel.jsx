@@ -227,7 +227,7 @@ export default function LearnPanel({ learn, onClose, sounds, paused = false }) {
             <strong>{scoreLabel(previousBest)}</strong>
           </div>
           <p className="learn-results-progress">Region progress <strong>{progressBest.percentage}%</strong></p>
-          {!session.persisted && <p className="learn-storage-message" role="status">Browser storage is unavailable. Progress lasts for this visit only.</p>}
+          {!session.persisted && <p className="learn-storage-message" role="status">Could not sync progress to your account. Progress lasts for this visit only.</p>}
           <div className="learn-result-actions">
             <button type="button" className="learn-secondary-action" onClick={() => { playAction(); learn.retry() }}>Retry</button>
             <button type="button" className="learn-secondary-action" onClick={() => { playAction(); learn.changeMode() }}>Change mode</button>

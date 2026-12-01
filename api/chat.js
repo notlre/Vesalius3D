@@ -1,4 +1,5 @@
 import { requestsMedicalAdvice } from './_lib/policy.js'
+import { requireUser } from './_lib/auth.js'
 import { validateRequest } from './_lib/validate.js'
 import { reserveRequest } from './_lib/limits.js'
 import { createProviderRequestId, embed, FALLBACK_TEXT_MODEL, gemini, ServiceError, TEXT_MODEL, withGenerationRetry } from './_lib/gemini.js'
@@ -42,9 +43,10 @@ export async function handleChat(request) {
     if (process.env.CHAT_ENABLED === 'false') throw new ServiceError('Chat is temporarily paused.')
     const origin = request.headers.get('origin')
     if (origin && origin !== new URL(request.url).origin) throw new ServiceError('Invalid request origin.', 403)
+    const user = await requireUser(request)
     const { messages, references } = await validateRequest(request)
     const question = messages.at(-1).content
-    release = await reserveRequest(request)
+    release = await reserveRequest(request, user.id)
     if (requestsMedicalAdvice(question)) {
       await finish()
       return fixedReply(MEDICAL_REPLY)

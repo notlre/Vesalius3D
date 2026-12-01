@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import index from '../../src/data/parts.index.json' with { type: 'json' }
 import { partById } from '../../src/utils/parts.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 const region = 'chest-and-upper-back'
 const regionParts = index.muscular.filter((part) => part.region === region).slice(0, 12)

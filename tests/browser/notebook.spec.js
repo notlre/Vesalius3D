@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { env } from 'node:process'
 import { partById } from '../../src/utils/parts.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
 
 if (env.NOTEBOOK_VIDEO === '1') test.use({ video: 'on' })
 
@@ -13,57 +14,110 @@ const capture = async (page, name) => {
 }
 
 async function mockNotes(page) {
+  await mockSupabaseAuth(page)
   const notes = []
   let sequence = 0
-  let failPatch = false
+  let failSave = false
   const apiCalls = []
-  await page.route('**/api/notes**', async (route) => {
+  const send = (route, status, value) => route.fulfill({
+    status,
+    headers: { 'Content-Type': 'application/json' },
+    body: status === 204 ? '' : JSON.stringify(value),
+  })
+  const enrich = (references) => references.map((reference) => {
+    const partId = Number(reference.part_id ?? reference.partId)
+    const part = partById(reference.system, partId)
+    return { system: reference.system, partId, regionId: part.region, label: part.label }
+  })
+
+  await page.route('**/rest/v1/notes**', async (route) => {
     const request = route.request()
     const url = new URL(request.url())
     const method = request.method()
-    const path = url.pathname
-    const body = ['POST', 'PATCH'].includes(method) ? request.postDataJSON() : {}
-    apiCalls.push({ method, path, body })
-    const summary = (note) => ({ id: note.id, title: note.title, updatedAt: note.updatedAt, referenceCount: note.references.length })
-    const enrich = (references) => references.map((reference) => {
-      const part = partById(reference.system, reference.partId)
-      return { ...reference, regionId: part.region, label: part.label }
-    })
-    const send = (status, value, headers = {}) => route.fulfill({
-      status,
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: status === 204 ? '' : JSON.stringify(value),
-    })
+    const body = method === 'POST' ? request.postDataJSON() : {}
+    apiCalls.push({ method, path: url.pathname, body })
 
-    if (path === '/api/notes' && method === 'GET') return send(200, { notes: notes.map(summary).sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt)) })
-    if (path === '/api/notes' && method === 'POST') {
-      const now = new Date().toISOString()
-      const note = { id: `note-${++sequence}`, title: body.title || 'Untitled note', body: body.body || '', references: enrich(body.references || []), createdAt: now, updatedAt: now }
-      notes.unshift(note)
-      return send(201, note, { Location: `/api/notes/${note.id}` })
-    }
-    const id = path.split('/').at(-1)
-    const note = notes.find((item) => item.id === id)
-    if (!note) return send(404, { error: 'Note not found.' })
-    if (method === 'GET') return send(200, note)
-    if (method === 'PATCH') {
-      if (failPatch) {
-        failPatch = false
-        return send(503, { error: 'Notebook storage is temporarily unavailable.' })
+    if (method === 'GET') {
+      const idFilter = url.searchParams.get('id')
+      if (idFilter?.startsWith('eq.')) {
+        const id = idFilter.slice(3)
+        const note = notes.find((item) => item.id === id)
+        if (!note) return send(route, 404, { message: 'Note not found.' })
+        return send(route, 200, {
+          id: note.id,
+          title: note.title,
+          body: note.body,
+          created_at: note.createdAt,
+          updated_at: note.updatedAt,
+          note_references: note.references.map(({ system, partId }) => ({ system, part_id: partId })),
+        })
       }
-      if ('title' in body) note.title = body.title.trim() || 'Untitled note'
-      if ('body' in body) note.body = body.body
-      if ('references' in body) note.references = enrich(body.references)
-      note.updatedAt = new Date().toISOString()
-      return send(200, note)
+      const summaries = [...notes]
+        .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+        .map((note) => ({
+          id: note.id,
+          title: note.title,
+          updated_at: note.updatedAt,
+          note_references: [{ count: note.references.length }],
+        }))
+      return send(route, 200, summaries)
     }
+
+    if (method === 'POST') {
+      const now = new Date().toISOString()
+      const note = {
+        id: `00000000-0000-4000-8000-${String(++sequence).padStart(12, '0')}`,
+        title: body.title || 'Untitled note',
+        body: body.body || '',
+        references: [],
+        createdAt: now,
+        updatedAt: now,
+      }
+      notes.unshift(note)
+      return send(route, 201, {
+        id: note.id,
+        title: note.title,
+        body: note.body,
+        created_at: note.createdAt,
+        updated_at: note.updatedAt,
+      })
+    }
+
     if (method === 'DELETE') {
-      notes.splice(notes.indexOf(note), 1)
-      return send(204, null)
+      const id = url.searchParams.get('id')?.slice(3)
+      const index = notes.findIndex((item) => item.id === id)
+      if (index >= 0) notes.splice(index, 1)
+      return send(route, 204, null)
     }
-    return send(405, { error: 'Unsupported method.' })
+
+    return send(route, 405, { message: 'Unsupported method.' })
   })
-  return { notes, apiCalls, failNextPatch: () => { failPatch = true } }
+
+  await page.route('**/rest/v1/rpc/save_note**', async (route) => {
+    const request = route.request()
+    const body = request.postDataJSON()
+    apiCalls.push({ method: 'PATCH', path: '/rpc/save_note', body })
+    if (failSave) {
+      failSave = false
+      return send(route, 503, { message: 'Notebook storage is temporarily unavailable.' })
+    }
+    const note = notes.find((item) => item.id === body.p_note_id)
+    if (!note) return send(route, 404, { message: 'Note not found.' })
+    note.title = (body.p_title ?? '').trim() || 'Untitled note'
+    note.body = body.p_body ?? ''
+    note.references = enrich(body.p_refs ?? [])
+    note.updatedAt = new Date().toISOString()
+    return send(route, 200, {
+      id: note.id,
+      title: note.title,
+      body: note.body,
+      createdAt: note.createdAt,
+      updatedAt: note.updatedAt,
+      references: note.references.map(({ system, partId }) => ({ system, partId })),
+    })
+  })
+
+  return { notes, apiCalls, failNextPatch: () => { failSave = true } }
 }
 
 test('desktop notebook creates and autosaves notes, references anatomy, and supports moving and resizing', async ({ page }) => {
