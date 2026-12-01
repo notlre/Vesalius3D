@@ -73,9 +73,11 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     pendingActionRef.current = null
-    if (!supabase) return
-    await supabase.auth.signOut()
+    if (!supabase) return { error: null }
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) return { error: error.message }
     setSession(null)
+    return { error: null }
   }, [])
 
   const value = useMemo(() => ({
