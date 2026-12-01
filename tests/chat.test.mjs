@@ -59,7 +59,7 @@ assert.ok(!documents.some(({ documentId, page }) => documentId === 'muscle-essen
 assert.ok(!documents.some(({ documentId, page }) => documentId === 'tiu-musculoskeletal' && [5,12].includes(page)))
 
 const request = (body, headers = {}) => new Request('http://localhost/api/chat', {
-  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body),
+  method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-jwt', ...headers }, body: JSON.stringify(body),
 })
 const valid = { messages: [{ role: 'user', content: 'Where is the femur?' }], context: { system: 'skeletal' } }
 assert.equal((await validateRequest(request(valid))).messages[0].content, valid.messages[0].content)
@@ -160,6 +160,8 @@ process.env.UPSTASH_REDIS_REST_URL = 'https://redis.test'
 process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token'
 process.env.CHAT_ENABLED = 'true'
 process.env.GEMINI_QUOTA_NAMESPACE = 'test'
+process.env.SUPABASE_URL = 'https://auth.test'
+process.env.SUPABASE_ANON_KEY = 'test-anon-key'
 let allowQuota = true
 let covered = true
 const calls = []
@@ -168,6 +170,12 @@ const generationBodies = []
 const generationReservations = []
 let generationResponses = []
 globalThis.fetch = async (url, options) => {
+  if (String(url) === 'https://auth.test/auth/v1/user') {
+    if (options.headers?.Authorization === 'Bearer test-jwt') {
+      return Response.json({ id: 'user-test-1', email: 'student@vesalius.test' })
+    }
+    return new Response('', { status: 401 })
+  }
   if (String(url) === 'https://redis.test') {
     const command = JSON.parse(options.body)
     calls.push(command[0])
@@ -191,6 +199,12 @@ globalThis.fetch = async (url, options) => {
   throw new Error('Unexpected external request in test')
 }
 try {
+  const unauthenticated = await handleChat(new Request('http://localhost/api/chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(valid),
+  }))
+  assert.equal(unauthenticated.status, 401)
+  assert.deepEqual(calls, [])
+
   const response = await handleChat(request(valid))
   assert.equal(response.status, 200)
   const output = []

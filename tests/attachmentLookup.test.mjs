@@ -181,11 +181,12 @@ const kb = await loadKnowledge()
 const scapulaIndex = kb.chunks.findIndex(({ system, structure, side, kind }) => system === 'skeletal' && structure === 'Scapula' && side === 'right' && kind === 'part')
 assert.notEqual(scapulaIndex, -1)
 const originalFetch = globalThis.fetch
-const envBefore = Object.fromEntries(['GEMINI_API_KEY', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'CHAT_ENABLED', 'GEMINI_QUOTA_NAMESPACE']
+const envBefore = Object.fromEntries(['GEMINI_API_KEY', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'CHAT_ENABLED', 'GEMINI_QUOTA_NAMESPACE', 'SUPABASE_URL', 'SUPABASE_ANON_KEY']
   .map((key) => [key, process.env[key]]))
 Object.assign(process.env, {
   GEMINI_API_KEY: 'offline-test-key', UPSTASH_REDIS_REST_URL: 'https://redis.test',
   UPSTASH_REDIS_REST_TOKEN: 'offline-test-token', CHAT_ENABLED: 'true', GEMINI_QUOTA_NAMESPACE: 'offline-test',
+  SUPABASE_URL: 'https://auth.test', SUPABASE_ANON_KEY: 'offline-anon-key',
 })
 let providerCalls = []
 let embedVector = kb.vectors[scapulaIndex]
@@ -199,7 +200,7 @@ const sse = (value) => new Response(new ReadableStream({
   },
 }))
 const request = (payload, signal) => new Request('https://app.test/api/chat', {
-  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal,
+  method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer offline-jwt' }, body: JSON.stringify(payload), signal,
 })
 const outputFor = async (response) => {
   const events = []
@@ -209,6 +210,7 @@ const outputFor = async (response) => {
 
 globalThis.fetch = async (url, options) => {
   const endpoint = String(url)
+  if (endpoint === 'https://auth.test/auth/v1/user') return Response.json({ id: 'offline-user', email: 'student@vesalius.test' })
   if (endpoint === 'https://redis.test') return Response.json({ result: 1 })
   if (endpoint.includes(':embedContent')) {
     providerCalls.push('embed')

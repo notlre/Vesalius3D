@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { readEvents } from '../utils/chatStream'
 import { referenceKey, partLabel } from '../utils/chatReferences'
 import { validateFocusGroup, validateFocusTarget } from '../utils/anatomyTargets'
@@ -80,17 +81,17 @@ function supportedGroup(group, sources, related, relatedWasProvided) {
   return target.partIds.every((partId) => available.has(`${target.system}:${target.region}:${partId}`)) ? target : null
 }
 
-export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRevision = 0) {
+export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRevision = 0, onAuthRequired = null) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [retryStatus, setRetryStatus] = useState('')
   const [references, setReferences] = useState([])
   const active = useRef(null)
-  const current = useRef({ context, onFocus, onFocusGroup, navigationRevision })
+  const current = useRef({ context, onFocus, onFocusGroup, navigationRevision, onAuthRequired })
   useLayoutEffect(() => {
-    current.current = { context, onFocus, onFocusGroup, navigationRevision }
-  }, [context, onFocus, onFocusGroup, navigationRevision])
+    current.current = { context, onFocus, onFocusGroup, navigationRevision, onAuthRequired }
+  }, [context, onFocus, onFocusGroup, navigationRevision, onAuthRequired])
   useEffect(() => () => active.current?.abort(), [])
 
   const stop = () => {
@@ -138,8 +139,17 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
     let result
     let resultReceived = false
     try {
+      const accessToken = supabase ? (await supabase.auth.getSession()).data.session?.access_token : null
+      if (!accessToken) {
+        current.current.onAuthRequired?.()
+        throw new Error('Sign in to ask Vesalius.')
+      }
       const response = await fetch('/api/chat', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({
           messages: [...history, { role: 'user', content: question }],
           context: { system: context.system },
@@ -151,6 +161,7 @@ export function useChat(context, onFocus, onFocusGroup = () => {}, navigationRev
       })
       if (!response.ok) {
         const data = await response.json().catch(() => null)
+        if (response.status === 401) current.current.onAuthRequired?.()
         throw new Error(data?.error ?? 'Chat is unavailable. Please try again.')
       }
       await readEvents(response.body, (event) => {

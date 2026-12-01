@@ -1,28 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { inlineReferenceToken, referencesInNoteBody } from '../utils/noteContent'
+import { enrichNoteReferences, validateNotePayload } from '../utils/noteValidation'
 
 const DEBOUNCE_MS = 800
-const LAST_NOTE_KEY = 'vesalius-notes:last-note'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
-async function request(path, options = {}) {
-  const startedAt = performance.now()
-  const method = options.method ?? 'GET'
-  const response = await fetch(path, {
-    ...options,
-    headers: options.body ? { 'Content-Type': 'application/json', ...options.headers } : options.headers,
-    credentials: 'same-origin',
-  })
-  if (response.status === 204) return null
-  const value = await response.json().catch(() => null)
-  if (response.ok && value == null) throw new Error('Notes service is unavailable.')
-  if (import.meta.env.DEV) {
-    const operation = path.includes('include=active') ? 'bootstrap' : method.toLowerCase()
-    console.debug(`[notes:${operation}] ${response.status} · ${(performance.now() - startedAt).toFixed(0)} ms client · ${response.headers.get('server-timing') ?? 'no server timing'}`)
-  }
-  if (!response.ok) throw new Error(value?.error || 'Notebook could not be saved. Try again.')
-  return value
-}
+const lastNoteKey = (userId) => `vesalius-notes:last-note:${userId}`
 
 const notePayload = (note) => ({
   title: note.title,
@@ -43,27 +27,55 @@ function normalizeInlineNote(note) {
   return { ...note, body }
 }
 
-function readLastNoteId() {
+function readLastNoteId(userId) {
+  if (!userId) return null
   try {
-    const id = localStorage.getItem(LAST_NOTE_KEY)
+    const id = localStorage.getItem(lastNoteKey(userId))
     return UUID.test(id ?? '') ? id : null
   } catch { return null }
 }
 
-function bootstrapUrl(activeId = readLastNoteId()) {
-  const query = new URLSearchParams({ include: 'active' })
-  if (activeId) query.set('activeId', activeId)
-  return `/api/notes?${query}`
-}
-
-function saveLastNoteId(id) {
+function saveLastNoteId(userId, id) {
+  if (!userId) return
   try {
-    if (id) localStorage.setItem(LAST_NOTE_KEY, id)
-    else localStorage.removeItem(LAST_NOTE_KEY)
+    if (id) localStorage.setItem(lastNoteKey(userId), id)
+    else localStorage.removeItem(lastNoteKey(userId))
   } catch { /* Storage can be disabled by the browser. */ }
 }
 
-export function useNotes() {
+function mapSummary(row) {
+  const count = Array.isArray(row.note_references)
+    ? Number(row.note_references[0]?.count ?? row.note_references.length ?? 0)
+    : Number(row.referenceCount ?? 0)
+  return {
+    id: row.id,
+    title: row.title,
+    updatedAt: row.updated_at ?? row.updatedAt,
+    referenceCount: count,
+  }
+}
+
+function mapFullNote(row) {
+  if (!row) return null
+  return {
+    id: row.id,
+    title: row.title,
+    body: row.body ?? '',
+    createdAt: row.created_at ?? row.createdAt,
+    updatedAt: row.updated_at ?? row.updatedAt,
+    references: enrichNoteReferences(row.note_references ?? row.references ?? []),
+  }
+}
+
+function friendlyError(error, fallback) {
+  if (!error) return fallback
+  const msg = typeof error === 'string' ? error : error.message
+  return msg || fallback
+}
+
+export function useNotes(user) {
+  const userId = user?.id ?? null
+  const [ownerId, setOwnerId] = useState(userId)
   const [notes, setNotes] = useState([])
   const [activeNote, setActiveNote] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -76,41 +88,79 @@ export function useNotes() {
   const savedRef = useRef(null)
   const flushRef = useRef(async () => true)
   const timerRef = useRef(null)
-  const loadControllerRef = useRef(null)
+
+  if (ownerId !== userId) {
+    setOwnerId(userId)
+    setNotes([])
+    setActiveNote(null)
+    setListOpen(false)
+    setSaveStatus('saved')
+    setError('')
+    setLoading(false)
+  }
 
   const setActive = useCallback((note) => {
     activeRef.current = note
     setActiveNote(note)
-    saveLastNoteId(note?.id)
+    saveLastNoteId(userId, note?.id)
+  }, [userId])
+
+  // Clear mutable refs when the user signs out or switches accounts.
+  useEffect(() => {
+    clearTimeout(timerRef.current)
+    activeRef.current = null
+    savedRef.current = null
+    savingRef.current = null
+    loadedRef.current = false
+  }, [userId])
+
+  const fetchSummaries = useCallback(async () => {
+    const { data, error: queryError } = await supabase
+      .from('notes')
+      .select('id, title, updated_at, note_references(count)')
+      .order('updated_at', { ascending: false })
+    if (queryError) throw new Error(friendlyError(queryError, 'Notebook storage is unavailable.'))
+    return (data ?? []).map(mapSummary)
+  }, [])
+
+  const fetchNoteById = useCallback(async (id) => {
+    const { data, error: queryError } = await supabase
+      .from('notes')
+      .select('id, title, body, created_at, updated_at, note_references(system, part_id)')
+      .eq('id', id)
+      .single()
+    if (queryError) throw new Error(friendlyError(queryError, 'Note could not be loaded.'))
+    return mapFullNote(data)
   }, [])
 
   const load = useCallback(async () => {
+    if (!userId || !supabase) return false
     if (loadedRef.current) return true
-    loadControllerRef.current?.abort()
-    const controller = new AbortController()
-    loadControllerRef.current = controller
     setLoading(true)
     setError('')
     try {
-      const { notes: summaries, activeNote } = await request(bootstrapUrl(), { signal: controller.signal })
-      if (controller.signal.aborted) return false
+      const summaries = await fetchSummaries()
       setNotes(summaries)
-      const normalizedNote = normalizeInlineNote(activeNote)
+      const preferredId = readLastNoteId(userId)
+      const selected = summaries.find(({ id }) => id === preferredId) ?? summaries[0] ?? null
+      const fullNote = selected ? await fetchNoteById(selected.id) : null
+      const normalizedNote = normalizeInlineNote(fullNote)
       setActive(normalizedNote)
-      savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
+      savedRef.current = fullNote ? { id: fullNote.id, payload: notePayload(fullNote) } : null
       loadedRef.current = true
-      setSaveStatus(normalizedNote && normalizedNote.body !== activeNote.body ? 'unsaved' : 'saved')
+      setSaveStatus(normalizedNote && normalizedNote.body !== fullNote.body ? 'unsaved' : 'saved')
       return true
     } catch (cause) {
-      if (cause.name !== 'AbortError') setError(cause.message)
+      setError(cause.message)
       return false
     } finally {
-      if (!controller.signal.aborted) setLoading(false)
+      setLoading(false)
     }
-  }, [setActive])
+  }, [userId, fetchSummaries, fetchNoteById, setActive])
 
   const flush = useCallback(async () => {
     clearTimeout(timerRef.current)
+    if (!userId || !supabase) return true
     const note = activeRef.current
     if (!note) return true
     const id = note.id
@@ -136,7 +186,16 @@ export function useNotes() {
     setError('')
     const operation = (async () => {
       try {
-        const saved = await request(`/api/notes/${id}`, { method: 'PATCH', body: JSON.stringify(payload) })
+        const validated = validateNotePayload(payload)
+        const { data, error: rpcError } = await supabase.rpc('save_note', {
+          p_note_id: id,
+          p_title: validated.title,
+          p_body: validated.body,
+          p_refs: validated.references.map(({ system, partId }) => ({ system, part_id: partId })),
+        })
+        if (rpcError) throw new Error(friendlyError(rpcError, 'Notebook could not be saved. Try again.'))
+        if (!data) throw new Error('Note not found.')
+        const saved = mapFullNote(data)
         savedRef.current = { id, payload: notePayload(saved) }
         setNotes((current) => current.map((item) => item.id === id
           ? { ...item, title: saved.title, updatedAt: saved.updatedAt, referenceCount: saved.references.length }
@@ -170,7 +229,7 @@ export function useNotes() {
     }
     setSaveStatus('saved')
     return true
-  }, [])
+  }, [userId])
 
   useEffect(() => { flushRef.current = flush }, [flush])
 
@@ -201,17 +260,21 @@ export function useNotes() {
     return () => window.removeEventListener('beforeunload', beforeUnload)
   }, [saveStatus])
 
-  useEffect(() => () => {
-    clearTimeout(timerRef.current)
-    loadControllerRef.current?.abort()
-  }, [])
+  useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const createNote = useCallback(async () => {
+    if (!userId || !supabase) return false
     if (!await flush()) return false
     setLoading(true)
     setError('')
     try {
-      const note = await request('/api/notes', { method: 'POST', body: JSON.stringify({}) })
+      const { data, error: insertError } = await supabase
+        .from('notes')
+        .insert({ owner_id: userId, title: 'Untitled note', body: '' })
+        .select('id, title, body, created_at, updated_at')
+        .single()
+      if (insertError) throw new Error(friendlyError(insertError, 'Could not create note.'))
+      const note = mapFullNote({ ...data, note_references: [] })
       setNotes((current) => [
         { id: note.id, title: note.title, updatedAt: note.updatedAt, referenceCount: 0 },
         ...current.filter(({ id }) => id !== note.id),
@@ -229,9 +292,10 @@ export function useNotes() {
     } finally {
       setLoading(false)
     }
-  }, [flush, setActive])
+  }, [userId, flush, setActive])
 
   const selectNote = useCallback(async (id) => {
+    if (!userId || !supabase) return false
     if (activeRef.current?.id === id) {
       setListOpen(false)
       return true
@@ -240,7 +304,7 @@ export function useNotes() {
     setLoading(true)
     setError('')
     try {
-      const note = await request(`/api/notes/${id}`)
+      const note = await fetchNoteById(id)
       const normalizedNote = normalizeInlineNote(note)
       setActive(normalizedNote)
       savedRef.current = { id: note.id, payload: notePayload(note) }
@@ -253,14 +317,16 @@ export function useNotes() {
     } finally {
       setLoading(false)
     }
-  }, [flush, setActive])
+  }, [userId, flush, fetchNoteById, setActive])
 
   const deleteNote = useCallback(async (id) => {
+    if (!userId || !supabase) return false
     if (!await flush()) return false
     setLoading(true)
     setError('')
     try {
-      await request(`/api/notes/${id}`, { method: 'DELETE' })
+      const { error: deleteError } = await supabase.from('notes').delete().eq('id', id)
+      if (deleteError) throw new Error(friendlyError(deleteError, 'Could not delete note.'))
       const remaining = notes.filter((note) => note.id !== id)
       setNotes(remaining)
       if (activeRef.current?.id === id) {
@@ -268,7 +334,7 @@ export function useNotes() {
         savedRef.current = null
         const next = remaining[0]
         if (next) {
-          const note = await request(`/api/notes/${next.id}`)
+          const note = await fetchNoteById(next.id)
           const normalizedNote = normalizeInlineNote(note)
           setActive(normalizedNote)
           savedRef.current = { id: note.id, payload: notePayload(note) }
@@ -283,21 +349,25 @@ export function useNotes() {
     } finally {
       setLoading(false)
     }
-  }, [flush, notes, setActive])
+  }, [userId, flush, notes, fetchNoteById, setActive])
 
   const refresh = useCallback(async () => {
+    if (!userId || !supabase) return false
     setLoading(true)
     setError('')
     try {
       const current = activeRef.current
-      const { notes: summaries, activeNote } = await request(bootstrapUrl(current?.id ?? readLastNoteId()))
+      const summaries = await fetchSummaries()
       setNotes(summaries)
       const activeStillExists = current && summaries.some(({ id }) => id === current.id)
       if (!activeStillExists) {
-        const normalizedNote = normalizeInlineNote(activeNote)
+        const preferredId = current?.id ?? readLastNoteId(userId)
+        const selected = summaries.find(({ id }) => id === preferredId) ?? summaries[0] ?? null
+        const fullNote = selected ? await fetchNoteById(selected.id) : null
+        const normalizedNote = normalizeInlineNote(fullNote)
         setActive(normalizedNote)
-        savedRef.current = activeNote ? { id: activeNote.id, payload: notePayload(activeNote) } : null
-        setSaveStatus(normalizedNote && normalizedNote.body !== activeNote.body ? 'unsaved' : 'saved')
+        savedRef.current = fullNote ? { id: fullNote.id, payload: notePayload(fullNote) } : null
+        setSaveStatus(normalizedNote && normalizedNote.body !== fullNote.body ? 'unsaved' : 'saved')
       }
       loadedRef.current = true
       return true
@@ -307,7 +377,7 @@ export function useNotes() {
     } finally {
       setLoading(false)
     }
-  }, [setActive])
+  }, [userId, fetchSummaries, fetchNoteById, setActive])
 
   const retry = useCallback(() => {
     setSaveStatus('unsaved')

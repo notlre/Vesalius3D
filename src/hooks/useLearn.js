@@ -1,11 +1,37 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { supabase } from '../lib/supabase'
 import { answerMatchesLearnPart, createLearnQuestions } from '../utils/learn'
-import { getModeBest, getRegionBest, loadLearnProgress, saveLearnBest } from '../utils/learnProgress'
+import { emptyProgress, getModeBest, getRegionBest, mergeLearnBest, progressFromRows } from '../utils/learnProgress'
 
-export function useLearn() {
-  const [progress, setProgress] = useState(loadLearnProgress)
+export function useLearn(user) {
+  const userId = user?.id ?? null
+  const [ownerId, setOwnerId] = useState(userId)
+  const [progress, setProgress] = useState(emptyProgress)
   const [session, setSession] = useState(null)
   const [answer, setAnswer] = useState('')
+
+  if (ownerId !== userId) {
+    setOwnerId(userId)
+    setProgress(emptyProgress())
+    setSession(null)
+    setAnswer('')
+  }
+
+  useEffect(() => {
+    if (!userId || !supabase) return undefined
+    let active = true
+    supabase
+      .from('learn_progress')
+      .select('system, region, mode, correct, total')
+      .then(({ data, error }) => {
+        if (!active) return
+        setProgress(!error && data ? progressFromRows(data) : emptyProgress())
+      })
+      .catch(() => {
+        if (active) setProgress(emptyProgress())
+      })
+    return () => { active = false }
+  }, [userId])
 
   const open = useCallback((system, region) => {
     setAnswer('')
@@ -66,10 +92,32 @@ export function useLearn() {
     }
 
     const score = { correct: session.correct, total: session.questions.length }
-    const result = saveLearnBest(progress, session.system, session.region, session.mode, score)
+    const result = mergeLearnBest(progress, session.system, session.region, session.mode, score)
     setProgress(result.progress)
-    setSession({ ...session, phase: 'results', score, improved: result.improved, persisted: result.persisted })
-  }, [progress, session])
+    setSession({ ...session, phase: 'results', score, improved: result.improved, persisted: true })
+
+    if (result.improved && userId && supabase) {
+      supabase
+        .from('learn_progress')
+        .upsert({
+          owner_id: userId,
+          system: session.system,
+          region: session.region,
+          mode: session.mode,
+          correct: score.correct,
+          total: score.total,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'owner_id,system,region,mode' })
+        .then(({ error }) => {
+          if (error) {
+            setSession((current) => current?.phase === 'results' ? { ...current, persisted: false } : current)
+          }
+        })
+        .catch(() => {
+          setSession((current) => current?.phase === 'results' ? { ...current, persisted: false } : current)
+        })
+    }
+  }, [progress, session, userId])
 
   const changeMode = useCallback(() => {
     if (!session) return

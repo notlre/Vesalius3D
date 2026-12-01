@@ -34,17 +34,17 @@ async function redis(command) {
   return data.result
 }
 
-export async function reserveRequest(request) {
-  const ip = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
-    ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
+export async function reserveRequest(request, userId = null) {
+  const subject = userId || request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim()
+    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
   const token = process.env.UPSTASH_REDIS_REST_TOKEN
   if (!token) throw new ServiceError('Chat limits are not configured yet.')
-  const digest = createHmac('sha256', token).update(ip).digest('hex').slice(0, 32)
+  const digest = createHmac('sha256', token).update(subject).digest('hex').slice(0, 32)
   if (!process.env.GEMINI_QUOTA_NAMESPACE) throw new ServiceError('Chat limits are not configured yet.')
   const prefix = `vesalius:chat:${process.env.GEMINI_QUOTA_NAMESPACE}`
   const now = Date.now()
   const keys = [
-    `${prefix}:ip:${digest}:${Math.floor(now / 3600000)}`,
+    `${prefix}:${userId ? 'user' : 'ip'}:${digest}:${Math.floor(now / 3600000)}`,
     `${prefix}:day:${pacificDate(now)}`,
     `${prefix}:minute`,
     `${prefix}:active`,

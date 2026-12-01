@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import index from '../../src/data/parts.index.json' with { type: 'json' }
 import { partById } from '../../src/utils/parts.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 const region = 'chest-and-upper-back'
 const regionParts = index.muscular.filter((part) => part.region === region).slice(0, 12)
@@ -37,6 +42,8 @@ function groupResult() {
 
 async function openWithGroup(page, state = group) {
   await page.addInitScript((chatFocusGroup) => {
+    if (window.sessionStorage.getItem('__seeded_group')) return
+    window.sessionStorage.setItem('__seeded_group', '1')
     window.history.replaceState({ usr: { chatFocusGroup } }, '', window.location.href)
   }, state)
   await page.goto(`/explore?system=${state.system}&region=${state.region}`)
@@ -83,8 +90,9 @@ test('applying a same-region group clears part focus and focusing a result prese
   await page.addInitScript((chatFocus) => {
     window.history.replaceState({ usr: { chatFocus } }, '', window.location.href)
   }, { system: group.system, region: group.region, partId: initialPart.id })
+  const initialLabel = partById(group.system, initialPart.id).label
   await page.goto(`/explore?system=${group.system}&region=${group.region}`)
-  await expect(page.locator('#selected-part-heading')).toContainText(initialPart.label)
+  await expect(page.locator('#selected-part-heading')).toContainText(initialLabel)
   await page.getByRole('button', { name: 'Ask Vesalius', exact: true }).click()
   await page.getByRole('textbox', { name: 'Your question' }).fill('Show these structures')
   await page.getByRole('button', { name: 'Send question' }).click()

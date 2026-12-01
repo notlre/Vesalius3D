@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
+import { useAuth } from "../../context/useAuth";
 import Button from "../ui/Button";
 import Wordmark from "../ui/Wordmark";
 import { CloseIcon, MenuIcon } from "../ui/Icons";
@@ -25,6 +26,7 @@ export default function Header() {
   const home = location.pathname === "/" || location.pathname === "/choose-model";
   const current = activeId(location);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, openAuthModal, signOut } = useAuth();
 
   // Lock page scroll behind the open menu; Escape closes it; leaving phone width closes it
   useEffect(() => {
@@ -75,6 +77,24 @@ export default function Header() {
           </nav>
 
           <div className="site-header-actions hidden items-center gap-4 justify-self-end app:flex">
+            {user ? (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                title={user.email ?? undefined}
+                className="font-sans text-xs font-bold uppercase tracking-wide text-mut transition-colors hover:text-ink"
+              >
+                Sign out
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => openAuthModal()}
+                className="font-sans text-xs font-bold uppercase tracking-wide text-mut transition-colors hover:text-ink"
+              >
+                Sign in
+              </button>
+            )}
             <Button to="/choose-model" size="sm" className={home ? "landing-action" : ""}>
               Get started
             </Button>
@@ -114,10 +134,27 @@ export default function Header() {
             </Link>
           ))}
         </nav>
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <Button to="/choose-model" size="md" className={home ? "landing-action" : ""} onClick={() => setMenuOpen(false)}>
             Get started
           </Button>
+          {user ? (
+            <button
+              type="button"
+              onClick={() => { setMenuOpen(false); void signOut(); }}
+              className="font-sans text-sm font-bold uppercase tracking-wide text-mut hover:text-ink"
+            >
+              Sign out
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { setMenuOpen(false); openAuthModal(); }}
+              className="font-sans text-sm font-bold uppercase tracking-wide text-mut hover:text-ink"
+            >
+              Sign in
+            </button>
+          )}
         </div>
       </div>
     </>

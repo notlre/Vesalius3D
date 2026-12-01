@@ -414,7 +414,7 @@ export default function NotebookWindow({ open, onClose, triggerRef, notes, syste
             </> : <div className="notebook-empty">
               <span className="notebook-empty-mark"><PenIcon size={28} /></span>
               <h3>{notes.error ? 'Notes are unavailable' : 'Start your first note'}</h3>
-              <p>{notes.error ? 'Check your connection and retry. Your notes stay private to this browser.' : 'Capture anatomy details, then type @ to link a structure you are studying.'}</p>
+              <p>{notes.error ? 'Check your connection and retry. Your notes sync to your account.' : 'Capture anatomy details, then type @ to link a structure you are studying.'}</p>
               {notes.error ? <button type="button" className="notebook-primary-action" onClick={() => void notes.refresh()}>Retry</button> : <button type="button" className="notebook-primary-action" onClick={() => void notes.createNote()}>{icon('add')}Create note</button>}
             </div>}
         </div>

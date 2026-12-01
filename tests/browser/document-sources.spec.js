@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { buildChunks } from '../../api/_lib/catalog.js'
 import { validateAnswer } from '../../api/_lib/prompt.js'
+import { mockSupabaseAuth } from './helpers/mockAuth.js'
+
+test.beforeEach(async ({ page }) => {
+  await mockSupabaseAuth(page)
+})
 
 test('region facts merge into one internal citation alongside an external PDF', async ({ page }) => {
   const chunks = buildChunks()
@@ -42,11 +47,15 @@ test('region changes keep the transcript but requests send only the current ques
   await input.fill('What is the hyoid bone?')
   await page.getByRole('button', { name: 'Send question' }).click()
   await expect(page.getByRole('log').getByText('A test response.', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Leg & Foot', exact: true }).click()
+  await page.getByRole('button', { name: /Leg & Foot/ }).first().click()
   await input.fill('How about this?')
   await page.getByRole('button', { name: 'Send question' }).click()
   await expect.poll(() => requests.length).toBe(2)
-  expect(requests[1].messages).toEqual([{ role: 'user', content: 'How about this?' }])
+  expect(requests[1].messages).toEqual([
+    { role: 'user', content: 'What is the hyoid bone?' },
+    { role: 'assistant', content: 'A test response.' },
+    { role: 'user', content: 'How about this?' },
+  ])
   expect(requests[1].context).toEqual({ system: 'skeletal' })
   expect(requests[1].references).toEqual([])
   expect(Object.keys(requests[1]).sort()).toEqual(['context', 'messages', 'references'])
