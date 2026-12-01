@@ -22,7 +22,6 @@ export default function LearnPanel({ learn, onClose, sounds, paused = false }) {
   const nameModeRef = useRef(null)
   const nameInputRef = useRef(null)
   const questionHeadingRef = useRef(null)
-  const findAnswerRef = useRef(null)
   const nextRef = useRef(null)
   const resultsHeadingRef = useRef(null)
   const compositionRef = useRef(false)
@@ -55,7 +54,6 @@ export default function LearnPanel({ learn, onClose, sounds, paused = false }) {
     if (session.phase === 'chooser') nameModeRef.current?.focus()
     else if ((session.phase === 'question' || session.phase === 'feedback') && session.mode === 'nameIt') nameInputRef.current?.focus()
     else if (session.phase === 'question') questionHeadingRef.current?.focus()
-    else if (session.phase === 'feedback' && session.mode === 'findIt' && !session.feedback.correct && !session.feedback.revealed) findAnswerRef.current?.focus()
     else if (session.phase === 'feedback') nextRef.current?.focus()
     else if (session.phase === 'results') resultsHeadingRef.current?.focus()
   }, [session])
@@ -189,25 +187,25 @@ export default function LearnPanel({ learn, onClose, sounds, paused = false }) {
                   <p ref={questionHeadingRef} tabIndex={-1} className="learn-find-instruction">Select it in the 3D model.</p>
                 ) : (
                   <p className={`learn-feedback ${session.feedback.correct ? 'is-correct' : 'is-incorrect'}`} role="status" aria-live="polite">
-                    {session.feedback.correct ? 'Correct.' : (
-                      <>Not quite. The answer is{' '}
-                        <button
-                          ref={findAnswerRef}
-                          type="button"
-                          className="learn-answer-reveal"
-                          aria-label={`Show ${current.name} in the model`}
-                          onClick={() => { playAction(); learn.revealFindAnswer() }}
-                        >
-                        {current.name}
-                        </button>
-                      </>
-                    )}
+                    {session.feedback.correct ? 'Correct.' : 'Not quite.'}
                   </p>
                 )}
                 {session.phase === 'feedback' && (
-                  <button ref={nextRef} type="button" className="learn-primary-action learn-next-action" onClick={() => { playAction(); learn.advance() }}>
-                    Next <ArrowRightIcon size={18} />
-                  </button>
+                  <div className="learn-find-actions">
+                    {!session.feedback.correct && (
+                      <button
+                        type="button"
+                        className="learn-find-reveal"
+                        disabled={Boolean(session.feedback.revealed)}
+                        onClick={() => { playAction(); learn.revealFindAnswer() }}
+                      >
+                        Reveal answer
+                      </button>
+                    )}
+                    <button ref={nextRef} type="button" className="learn-find-next" onClick={() => { playAction(); learn.advance() }}>
+                      Next <ArrowRightIcon size={16} />
+                    </button>
+                  </div>
                 )}
               </div>
               {questionTracker}
