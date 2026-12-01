@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { partById } from '../api/_lib/catalog.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from '../api/_lib/questionIntent.js'
 
 const skeletalContext = { system: 'skeletal', region: 'arm-and-hand', partId: null }
@@ -34,10 +35,15 @@ assert.match(biggestBone.answer, /femur.*longest, heaviest, and strongest bone/i
 assert.match(biggestBone.answer, /Leg & Foot/)
 assert.deepEqual(biggestBone.sources.map(({ type }) => type), ['document', 'website'])
 assert.equal(biggestBone.sources[0].url, 'https://openstax.org/books/biology-2e/pages/38-1-types-of-skeletal-systems')
+assert.equal(partById('skeletal', biggestBone.focus.partId).structure, 'Femur')
+assert.equal(partById('skeletal', biggestBone.focus.partId).side, 'right')
+assert.equal(biggestBone.sources[1].target.partId, biggestBone.focus.partId)
 
 const largestMuscle = answerPlannedQuestion(planQuestion('Where is the largest muscle?', skeletalContext, []))
 assert.match(largestMuscle.answer, /gluteus maximus.*biggest and strongest muscle/i)
 assert.deepEqual(largestMuscle.sources.map(({ type }) => type), ['document', 'website'])
+assert.equal(partById('muscular', largestMuscle.focus.partId).structure, 'Gluteus maximus muscle')
+assert.equal(partById('muscular', largestMuscle.focus.partId).side, 'right')
 
 const scopedBone = planQuestion('What is the biggest bone in the hand?', muscleContext, [])
 assert.deepEqual(scopedBone, {
@@ -49,6 +55,9 @@ assert.deepEqual(selectedRegion, { type: 'reply', answer: 'Add an anatomy refere
 const smallestBone = answerPlannedQuestion(planQuestion('Which is the smallest bone?', skeletalContext, []))
 assert.match(smallestBone.answer, /stapes/i)
 assert.match(smallestBone.answer, /Head & Neck/)
+assert.equal(partById('skeletal', smallestBone.focus.partId).structure, 'Stapes')
+assert.equal(partById('skeletal', smallestBone.focus.partId).side, 'right')
+assert.equal(smallestBone.sources[1].target.partId, smallestBone.focus.partId)
 const unsupported = planQuestion('Which is the smallest muscle?', skeletalContext, [])
 assert.equal(unsupported.type, 'rag')
 assert.equal(unsupported.comparisonTerm, 'smallest')

@@ -19,7 +19,7 @@ function nameIndex(chunks) {
   return indexes.get(chunks)
 }
 
-function namedTargets(question, system, chunks, preferredParts = []) {
+export function namedTargets(question, system, chunks, preferredParts = []) {
   const text = ` ${normalize(question)} `
   const occupied = []
   const targets = []

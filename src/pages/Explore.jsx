@@ -226,8 +226,14 @@ function ExploreContent() {
     }
   }
   const handleSignOut = async () => {
+    if (!await notes.flush()) {
+      setNotebookMinimized(false)
+      setNotebookOpen(true)
+      return
+    }
+    const result = await signOut()
+    if (result?.error) return
     chat.clear()
-    await signOut()
   }
 
   // Esc returns the camera to the whole body

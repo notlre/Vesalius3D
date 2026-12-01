@@ -24,7 +24,9 @@ const INWARD_OUTLINE_FRAGMENT_SHADER = `
     vec4 maskColor = texture2D(maskTexture, vUv);
     vec4 edgeValue = edgeValue1 + edgeValue2 * edgeGlow;
     float insideMask = 1.0 - maskColor.r;
-    float alpha = clamp(edgeStrength * insideMask * edgeValue.a, 0.0, 1.0);
+    float line = edgeStrength * insideMask * edgeValue1.a;
+    float glow = edgeGlow * edgeValue2.a * mix(0.45, 1.0, insideMask);
+    float alpha = clamp(line + glow, 0.0, 1.0);
     vec3 color = edgeValue.a > 0.0001 ? edgeValue.rgb / edgeValue.a : vec3(0.0);
     gl_FragColor = vec4(color, alpha);
   }
@@ -37,8 +39,9 @@ function OutlineRenderer({ objectsBySystem, system, color }) {
     const composer = new EffectComposer(gl)
     composer.addPass(new RenderPass(scene, camera))
     const outline = new OutlinePass(new Vector2(size.width, size.height), scene, camera)
-    outline.edgeStrength = 3.8
-    outline.edgeThickness = 1.7
+    outline.edgeStrength = 8.4
+    outline.edgeThickness = 6.3
+    outline.edgeGlow = 0.65
     outline.downSampleRatio = 1
     outline.pulsePeriod = 0
     outline.usePatternTexture = false

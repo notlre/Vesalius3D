@@ -1,6 +1,5 @@
 import { attachmentEdges, attachmentSourceChunks } from './attachmentEvidence.js'
 import { hasLocationIntent } from './anatomyTerms.js'
-import { partPair } from './catalog.js'
 import { formatCitations } from './citations.js'
 import { MEDICAL_REPLY, NOT_COVERED } from './prompt.js'
 import { groupTargets } from '../../src/utils/anatomyTargets.js'
@@ -156,10 +155,7 @@ function explicitNamedShow(question, subject) {
   if (!boundedExplicitShowRequest(question)) return null
   const parts = (subject.targets ?? []).filter(({ kind, partId }) => kind === 'part' && partId != null)
   if (!parts.length || parts.length > 12) return null
-  let chunks = [...new Map(parts.map((part) => [part.id, part])).values()]
-  if (chunks.length === 1 && subject.defaultedSidePartIds?.includes(chunks[0].id)) {
-    chunks = partPair(chunks[0].system, chunks[0].partId) ?? chunks
-  }
+  const chunks = [...new Map(parts.map((part) => [part.id, part])).values()]
   if (!chunks.length) return null
   const sentence = `Showing ${chunks.map((chunk, i) => `${chunk.title} [${i + 1}]`).join('; ')}.`
   const formatted = formatCitations(sentence, chunks.map((chunk) => ({ chunk })))
