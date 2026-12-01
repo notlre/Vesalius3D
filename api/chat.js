@@ -6,9 +6,9 @@ import { createProviderRequestId, embed, FALLBACK_TEXT_MODEL, gemini, ServiceErr
 import { loadKnowledge, retrieve } from './_lib/retrieve.js'
 import { makePrompt, NOT_COVERED, MEDICAL_REPLY, validateAnswer } from './_lib/prompt.js'
 import { geminiEvents } from './_lib/stream.js'
-import { buildChunks, partById, partPair } from './_lib/catalog.js'
+import { buildChunks } from './_lib/catalog.js'
 import { hasLocationIntent } from './_lib/anatomyTerms.js'
-import { resolveSubject } from './_lib/subject.js'
+import { namedTargets, resolveSubject } from './_lib/subject.js'
 import { answerPlannedQuestion, hasComparativeEvidence, planQuestion } from './_lib/questionIntent.js'
 import { addAttachmentEvidence, attachmentClarification, attachmentReply, directAttachmentResult, planAttachmentLookup } from './_lib/attachmentLookup.js'
 
@@ -213,51 +213,37 @@ export async function handleChat(request) {
             throw new ServiceError('The AI service returned an invalid answer. Please try again.', 503,
               { category: 'invalid_output', stage: 'generation', requestId, attempt: activeAttempt })
           }
-          // Viewer actions require an explicit location request, even if the model requests a focus.
-          if (!hasLocationIntent(question)) result.focus = null
-          else if (result.focus == null && subject.targets.length === 1
-            && result.answer !== NOT_COVERED && result.answer !== MEDICAL_REPLY) {
-            const targetChunk = matches.find(({ chunk }) => chunk.id === subject.targets[0].id)?.chunk
-            if (targetChunk && ['part', 'region'].includes(targetChunk.kind)) {
-              const target = { system: targetChunk.system, region: targetChunk.region ?? null, partId: targetChunk.partId ?? null }
-              if (!result.sources.some((s) => s.target?.system === target.system && s.target?.partId === target.partId && s.target?.region === target.region)) {
+          if (result.answer !== NOT_COVERED && result.answer !== MEDICAL_REPLY) {
+            const subjectParts = subject.targets.filter(({ kind }) => kind === 'part')
+            const preferredSystem = queryContext.system ?? subjectParts[0]?.system ?? null
+            const answerParts = namedTargets(result.answer, preferredSystem, catalogChunks, subjectParts).targets
+              .filter(({ kind }) => kind === 'part')
+            const resolvedParts = [...new Map([...subjectParts, ...answerParts].map((chunk) => [chunk.id, chunk])).values()].slice(0, 5)
+            for (const chunk of resolvedParts) {
+              const target = { system: chunk.system, region: chunk.region ?? null, partId: chunk.partId ?? null }
+              if (!result.sources.some((s) => s.target?.system === target.system && s.target?.partId === target.partId)) {
                 result.sources = [...result.sources, {
-                  ...targetChunk.source, number: result.sources.length + 1, type: 'website',
-                  title: targetChunk.source.title.replace(/^Vesalius3D · /, ''),
-                  ...(targetChunk.reference ? { reference: targetChunk.reference } : {}),
+                  ...chunk.source, number: result.sources.length + 1, type: 'website',
+                  title: chunk.source.title.replace(/^Vesalius3D · /, ''),
+                  ...(chunk.reference ? { reference: chunk.reference } : {}),
                   target,
                 }]
               }
-              result.focus = target
             }
+            if (result.focus?.partId == null) {
+              if (resolvedParts.length === 1) {
+                const only = resolvedParts[0]
+                result.focus = { system: only.system, region: only.region ?? null, partId: only.partId ?? null }
+              } else if (result.focus && !hasLocationIntent(question)) {
+                result.focus = null
+              }
+            }
+          } else {
+            result.focus = null
           }
           const relatedResult = attachmentPlan?.kind === 'attachment' && !attachmentPlan.pure
             ? addAttachmentEvidence(result, attachmentPlan) : result
           Object.assign(result, relatedResult)
-          if (result.focus?.partId != null) {
-            const focusSystem = result.focus.system
-            const focused = partById(focusSystem, result.focus.partId)
-            const pair = subject.defaultedSidePartIds?.includes(`${focusSystem}:part:${result.focus.partId}`)
-              ? partPair(focusSystem, result.focus.partId) : null
-            const counterpart = pair?.find((chunk) => chunk.partId !== result.focus.partId) ?? null
-            if (counterpart) {
-              if (!result.sources.some((s) => s.target?.system === counterpart.system && s.target?.partId === counterpart.partId)) {
-                result.sources = [...result.sources, {
-                  ...counterpart.source, number: result.sources.length + 1, type: 'website',
-                  title: counterpart.source.title.replace(/^Vesalius3D · /, ''),
-                  reference: counterpart.reference,
-                  target: { system: counterpart.system, region: counterpart.region, partId: counterpart.partId },
-                }]
-              }
-              result.focus = null
-              result.focusGroup = {
-                system: focusSystem, region: focused.region,
-                partIds: pair.map(({ partId }) => partId),
-              }
-            } else if (['left', 'right'].includes(focused.side) && !/\b(left|right)\b/i.test(result.answer)) {
-              result.answer += ` Showing ${focused.label}.`
-            }
-          }
           failureCategory = 'success'
           output.enqueue(encode({ type: 'result', value: result }))
         } catch (error) {

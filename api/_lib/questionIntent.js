@@ -1,4 +1,4 @@
-import { countPartsByRegion } from './catalog.js'
+import { buildChunks, countPartsByRegion } from './catalog.js'
 import { formatCitations } from './citations.js'
 import { canonicalizeAnatomyTerms, regionScopeTerms } from './anatomyTerms.js'
 
@@ -104,9 +104,17 @@ function documentSource(title, url, text) {
   return { id: url, kind: 'document', title, text, source: { title, url } }
 }
 
-function citedReply(answer, chunks) {
+function citedReply(answer, chunks, focusChunk = null) {
   const result = formatCitations(answer, chunks.map((chunk) => ({ chunk })))
-  return { answer: result.answer, sources: result.sources, focus: null }
+  const focus = focusChunk && focusChunk.kind !== 'document'
+    ? { system: focusChunk.system, region: focusChunk.region ?? null, partId: focusChunk.partId ?? null }
+    : null
+  return { answer: result.answer, sources: result.sources, focus }
+}
+
+function factPart(system, structure) {
+  const parts = buildChunks().filter((chunk) => chunk.kind === 'part' && chunk.system === system && chunk.structure === structure)
+  return parts.find(({ side }) => side === 'right') ?? parts[0] ?? null
 }
 
 function countReply(system) {
@@ -138,29 +146,38 @@ function scopedCountReply(system, regionId, scopeTerm) {
 
 function factReply(fact) {
   if (fact === 'largest-bone') {
+    const part = factPart('skeletal', 'Femur')
+    const target = part ?? regionSource('skeletal', 'leg-and-foot', 'Leg & Foot', 'The Vesalius3D skeletal catalog lists the femur in Leg & Foot.')
     return citedReply(
       'The femur is the body’s longest, heaviest, and strongest bone. [1] Vesalius3D lists it in Leg & Foot. [2]',
       [
         documentSource('OpenStax Biology 2e · Types of Skeletal Systems', 'https://openstax.org/books/biology-2e/pages/38-1-types-of-skeletal-systems', 'The femur is the longest, heaviest, and strongest bone in the body.'),
-        regionSource('skeletal', 'leg-and-foot', 'Leg & Foot', 'The Vesalius3D skeletal catalog lists the femur in Leg & Foot.'),
+        target,
       ],
+      part,
     )
   }
   if (fact === 'smallest-bone') {
+    const part = factPart('skeletal', 'Stapes')
+    const target = part ?? regionSource('skeletal', 'head-and-neck', 'Head & Neck', 'The Vesalius3D skeletal catalog lists the stapes in Head & Neck.')
     return citedReply(
       'The stapes (stirrup) in the middle ear is the smallest bone in the human body. [1] Vesalius3D lists it in Head & Neck. [2]',
       [
         documentSource('OpenStax · The Skull', 'https://openstax.org/books/anatomy-and-physiology-2e/pages/7-2-the-skull', 'The stapes is the smallest bone in the human body, located in the middle ear.'),
-        regionSource('skeletal', 'head-and-neck', 'Head & Neck', 'The Vesalius3D skeletal catalog lists the stapes in Head & Neck.'),
+        target,
       ],
+      part,
     )
   }
+  const part = factPart('muscular', 'Gluteus maximus muscle')
+  const target = part ?? regionSource('muscular', 'leg-and-foot', 'Leg & Foot', 'The Vesalius3D muscular catalog lists the gluteus maximus in Leg & Foot.')
   return citedReply(
     'The gluteus maximus is the body’s biggest and strongest muscle. [1] Vesalius3D lists it in Leg & Foot. [2]',
     [
       documentSource('Cleveland Clinic · Gluteal Muscles', 'https://my.clevelandclinic.org/health/body/gluteal-muscles-glutes', 'The gluteus maximus is the biggest and strongest muscle in the body.'),
-      regionSource('muscular', 'leg-and-foot', 'Leg & Foot', 'The Vesalius3D muscular catalog lists the gluteus maximus in Leg & Foot.'),
+      target,
     ],
+    part,
   )
 }
 

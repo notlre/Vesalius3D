@@ -12,9 +12,10 @@ Study skeletal and muscular systems, practice major structures, write linked not
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-r186-000000?style=flat-square&logo=threedotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Auth_%26_Postgres-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B%20%7C%2022.13%2B%20%7C%2024-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
 
-[Explore](#explore-and-learn) · [Setup](#getting-started) · [API](#notes-rest-api) · [Ask Vesalius](#ask-vesalius-services)
+[Explore](#explore-and-learn) · [Setup](#getting-started) · [Supabase](#supabase-auth-and-database) · [Ask Vesalius](#ask-vesalius-services) · [Commands](#commands-and-checks)
 
 </div>
 
@@ -28,7 +29,7 @@ The site includes five anatomical regions and models containing 216 bones and 46
 
 | Feature | What it does |
 |---|---|
-| **3D viewer** | Rotate, zoom, isolate regions, inspect parts, show labels, and adjust the take-apart view. |
+| **3D viewer** | Rotate, zoom, isolate regions, inspect parts with inward-glowing highlights (red for skeletal, gold for muscular), show labels, and adjust the take-apart view. |
 | **Learn** | Practice a region with typed **Name It** questions or **Find It** model selections. Major bilateral structures count as one learning item. |
 | **Per-region tracker** | Shows the best score by region, system, and mode. Skeletal and muscular progress are tracked separately. |
 | **Study notebook** | Create notes, autosave edits, and link anatomy references by typing `@`. On larger screens the window can be moved, resized, and minimized. |
@@ -95,7 +96,7 @@ Optional chat settings:
 2. Run [`supabase/schema.sql`](supabase/schema.sql) once in the Supabase SQL Editor. It creates `notes`, `note_references`, `learn_progress`, Row Level Security (RLS) policies, and the atomic `save_note` RPC.
 3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` and Vercel.
 
-The 3D viewer is publicly browsable without signing in. **Learn**, **My notes**, and **Ask Vesalius** require an authenticated Supabase session; notes and Learn scores sync per account via RLS, and `/api/chat` verifies the Supabase Bearer JWT server-side.
+The 3D viewer is publicly browsable without signing in. **Learn**, **My notes**, and **Ask Vesalius** require an authenticated Supabase session; notes and Learn scores sync per account via RLS, and `/api/chat` verifies the Supabase Bearer JWT server-side. Account creation stores a **Username** in Supabase `user_metadata` so the Study panel displays a username (or email prefix fallback for legacy accounts) instead of the user's email. Signing out flushes pending note edits first and clears the local session.
 
 ### Ask Vesalius services
 
@@ -103,10 +104,10 @@ Ask Vesalius uses Gemini (`gemini-embedding-001` for embeddings, `gemini-3.1-fla
 
 Type `@` in the chat input to attach up to five anatomy references from either system: whole models, regions, or parts. Attachments clear when sent and remain visible with the submitted question. Recent conversation turns (up to six messages) resolve follow-up pronouns such as *"What is its function?"* from earlier user messages; unanchored deictic phrases without a prior subject ask for a reference or structure name.
 
-Deterministic fast paths answer reviewed muscle–bone attachment lookups, explicit `show`/`locate` requests, region part counts, and canonical superlatives (`femur`, `stapes`, `gluteus maximus`) without calling Gemini. Explicit unnegated location requests (`where`, `show`, `display`, `highlight`, `locate`, `find`, `point`, `see`) focus the 3D viewer and highlight both left and right meshes (`focusGroup`) for unsided paired structures. Ordinary explanation questions do not move the viewer.
+Deterministic fast paths answer reviewed muscle–bone attachment lookups, explicit `show`/`locate` requests, region part counts, and canonical superlatives (`femur`, `stapes`, `gluteus maximus`) without calling Gemini. Curated superlatives and RAG answers automatically attach clickable 3D catalog part references under **Sources** and auto-focus the 3D viewer whenever a single structure is resolved (even on `"what is..."` questions). Unsided paired structures default to the right side while explicit `"left"` requests focus the left side; multi-part answers attach clickable chips without moving the camera.
 
 > [!NOTE]
-> Chat limits default to `20` requests/hour per IP, `200`/day (Pacific Time), `10`/minute, and `2` concurrent requests. Ask Vesalius is unavailable if Gemini or Upstash Redis is not configured.
+> Chat limits default to `20` requests/hour per user, `200`/day (Pacific Time), `10`/minute, and `2` concurrent requests. Ask Vesalius is unavailable if Gemini or Upstash Redis is not configured.
 
 ## Explore and Learn
 
@@ -185,9 +186,11 @@ docs/                Project design and planning documents
 public/              Static images and 3D models
 scripts/             Knowledge-base build, checks, and PDF extraction
 src/audio/           SoundCN playback engine and UI sound assets
-src/components/      Layout, viewer, Explore panels, chat, and notes UI
+src/components/      Layout, auth modal, viewer, Explore panels, chat, and notes UI
+src/context/         Supabase auth context provider and hook
 src/data/            Region text, part index, and definitions
 src/hooks/           Explore, Learn, chat, and Notes state
+src/lib/             Supabase client setup
 src/pages/           Route pages
 src/utils/           Anatomy, Learn, and browser-storage helpers
 tests/               Node and Playwright tests

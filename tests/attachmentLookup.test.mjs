@@ -147,8 +147,10 @@ assert.equal(planAttachmentLookup('Explain joint anatomy.', subject('Explain joi
 assert.equal(planAttachmentLookup('What do tendons do?', subject('What do tendons do?')), null)
 assert.equal(planAttachmentLookup('How do tendons attach muscles to bones?', subject('How do tendons attach muscles to bones?')), null)
 const showFemur = lookup('Show the femur')
-assert.equal(showFemur.focus, null)
-assert.equal(showFemur.focusGroup.partIds.length, 2)
+assert.equal(partById(showFemur.focus.system, showFemur.focus.partId).side, 'right')
+assert.equal(showFemur.focusGroup, undefined)
+const showLeftFemur = lookup('Show the left femur')
+assert.equal(partById(showLeftFemur.focus.system, showLeftFemur.focus.partId).side, 'left')
 assert.equal(lookup('What is the scapula?'), null)
 
 const regionLookup = lookup('Which muscles attach to bones in this region?', 'skeletal', [
