@@ -128,4 +128,8 @@ BEGIN
 END;
 $$;
 
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.notes TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.note_references TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.learn_progress TO authenticated;
 GRANT EXECUTE ON FUNCTION public.save_note(UUID, TEXT, TEXT, JSONB) TO authenticated;
