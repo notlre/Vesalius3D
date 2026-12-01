@@ -65,6 +65,7 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--ink);
+  animation: auth-swap 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auth-subtitle {
@@ -75,6 +76,7 @@
 }
 
 .auth-tabs {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.25rem;
@@ -84,7 +86,26 @@
   background: color-mix(in srgb, var(--bg) 75%, transparent);
 }
 
+.auth-tabs::before {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0.2rem;
+  width: calc(50% - 0.325rem);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 12%, var(--pan));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.auth-tabs[data-mode="signup"]::before {
+  transform: translateX(calc(100% + 0.25rem));
+}
+
 .auth-tab {
+  position: relative;
+  z-index: 1;
   min-height: 2.25rem;
   border: 0;
   border-radius: 8px;
@@ -92,11 +113,11 @@
   color: var(--mut);
   font-size: 0.8125rem;
   font-weight: 600;
-  transition: background-color 140ms ease, color 140ms ease;
+  cursor: pointer;
+  transition: color 200ms ease;
 }
 
 .auth-tab[aria-selected="true"] {
-  background: color-mix(in srgb, var(--ink) 12%, var(--pan));
   color: var(--ink);
 }
 
@@ -129,6 +150,52 @@
 .auth-form {
   display: grid;
   gap: 0.85rem;
+}
+
+.auth-field-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  margin-bottom: -0.85rem;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 260ms;
+}
+
+.auth-field-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  margin-bottom: 0;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease 40ms,
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-bottom 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.auth-field-collapse-inner {
+  overflow: hidden;
+  padding: 2px;
+  margin: -2px;
+}
+
+@keyframes auth-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .auth-field {
@@ -189,12 +256,4 @@
 .auth-submit:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .auth-close,
-  .auth-tab,
-  .auth-submit {
-    transition: none;
-  }
 }

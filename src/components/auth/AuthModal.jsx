@@ -15,9 +15,11 @@ export default function AuthModal() {
     configured,
   } = useAuth()
   const dialogRef = useRef(null)
+  const usernameRef = useRef(null)
   const emailRef = useRef(null)
   const returnFocusRef = useRef(null)
   const [mode, setMode] = useState('signin')
+  const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -30,12 +32,16 @@ export default function AuthModal() {
     if (!dialog) return
     if (authModalOpen && !dialog.open) {
       returnFocusRef.current = document.activeElement
-      setMode(authModalMode || 'signin')
+      const nextMode = authModalMode || 'signin'
+      setMode(nextMode)
       setError('')
       setNotice('')
       setPassword('')
       dialog.showModal()
-      requestAnimationFrame(() => emailRef.current?.focus({ preventScroll: true }))
+      requestAnimationFrame(() => {
+        const target = nextMode === 'signup' ? usernameRef.current : emailRef.current
+        target?.focus({ preventScroll: true })
+      })
     } else if (!authModalOpen && dialog.open) {
       dialog.close()
       if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus({ preventScroll: true })
@@ -46,7 +52,10 @@ export default function AuthModal() {
     setMode(next)
     setError('')
     setNotice('')
-    emailRef.current?.focus({ preventScroll: true })
+    requestAnimationFrame(() => {
+      const target = next === 'signup' ? usernameRef.current : emailRef.current
+      target?.focus({ preventScroll: true })
+    })
   }
 
   const handleSubmit = async (event) => {
@@ -55,8 +64,13 @@ export default function AuthModal() {
     setError('')
     setNotice('')
 
+    const cleanUsername = username.trim()
     const cleanEmail = email.trim()
-    if (!cleanEmail || !password) {
+    if (mode === 'signup' && (!cleanUsername || !cleanEmail || !password)) {
+      setError('Enter your username, email, and password.')
+      return
+    }
+    if (mode === 'signin' && (!cleanEmail || !password)) {
       setError('Enter your email and password.')
       return
     }
@@ -71,7 +85,7 @@ export default function AuthModal() {
         const result = await signIn(cleanEmail, password)
         if (result.error) setError(result.error)
       } else {
-        const result = await signUp(cleanEmail, password)
+        const result = await signUp(cleanEmail, password, cleanUsername)
         if (result.error) setError(result.error)
         else if (result.needsConfirmation) {
           setNotice('Check your email to confirm your account, then sign in.')
@@ -115,14 +129,14 @@ export default function AuthModal() {
           </button>
         </header>
 
-        <h2 id={`${id}-title`} className="auth-title">
+        <h2 key={mode} id={`${id}-title`} className="auth-title">
           {mode === 'signin' ? 'Sign in to study' : 'Create your account'}
         </h2>
         <p id={`${id}-reason`} className="auth-subtitle">
           {authModalReason || 'Sync your notes, track Learn scores, and ask Vesalius.'}
         </p>
 
-        <div className="auth-tabs" role="tablist" aria-label="Account action">
+        <div className="auth-tabs" data-mode={mode} role="tablist" aria-label="Account action">
           <button
             type="button"
             role="tab"
@@ -152,6 +166,31 @@ export default function AuthModal() {
         {notice && <p className="auth-notice" role="status">{notice}</p>}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
+          <div
+            className="auth-field-collapse"
+            data-open={mode === 'signup'}
+            aria-hidden={mode !== 'signup'}
+            inert={mode !== 'signup'}
+          >
+            <div className="auth-field-collapse-inner">
+              <div className="auth-field">
+                <label htmlFor={`${id}-username`}>Username</label>
+                <input
+                  ref={usernameRef}
+                  id={`${id}-username`}
+                  type="text"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  autoComplete="username"
+                  placeholder="Your username"
+                  maxLength={40}
+                  required={mode === 'signup'}
+                  disabled={submitting || !configured}
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="auth-field">
             <label htmlFor={`${id}-email`}>Email</label>
             <input
