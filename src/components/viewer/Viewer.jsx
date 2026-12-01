@@ -164,7 +164,7 @@ export default function Viewer({
       }>
         {/* OrbitControls sets touch-action inline on the Canvas event wrapper. */}
         <div
-          className={`pointer-events-auto absolute inset-0 z-0 [&>div]:touch-pan-y! viewer:[&>div]:touch-none! viewer:fixed motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${canvasReady ? 'opacity-100' : 'opacity-0'}`}
+          className={`pointer-events-auto absolute inset-0 z-0 [&>div]:touch-none! viewer:fixed motion-safe:transition-opacity motion-safe:duration-(--duration-model) motion-safe:ease-soft motion-reduce:transition-none ${canvasReady ? 'opacity-100' : 'opacity-0'}`}
           onPointerDownCapture={({ pointerId, clientX, clientY }) => {
             const input = gesture.current
             input.moved = input.pointers.size > 0

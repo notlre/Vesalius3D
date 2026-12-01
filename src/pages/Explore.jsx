@@ -270,7 +270,7 @@ function ExploreContent() {
       </div>
 
       <div className="explore-controls-and-panel grid grid-cols-[minmax(0,1fr)] app:col-span-2 app:grid-cols-2 viewer:contents">
-        <div className="explore-controls viewer:pointer-events-none viewer:z-10 viewer:col-start-1 viewer:row-start-3 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
+        <div className="explore-controls viewer:pointer-events-auto viewer:z-10 viewer:col-start-1 viewer:row-start-3 viewer:min-h-0 viewer:overflow-y-auto viewer:[&_button]:pointer-events-auto">
           <section className="explore-card" aria-labelledby="regions-heading">
             <div className="explore-card-header">
               <h2 id="regions-heading" className="explore-card-title">Regions</h2>
