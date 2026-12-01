@@ -54,7 +54,7 @@ test('typing @ searches anatomy references and keeps the sent reference on its q
   expect(await privacy.evaluate((element) => element.compareDocumentPosition(element.parentElement.querySelector('form')) & Node.DOCUMENT_POSITION_FOLLOWING)).toBeTruthy()
   await expect(page.locator('.chat-pending i')).toHaveCount(3)
   finishRequest()
-  await expect(page.getByText('The femur supports the thigh.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('log').getByText('The femur supports the thigh.', { exact: false })).toBeVisible()
   await expect(page.locator('.chat-pending i')).toHaveCount(0)
 })
 
@@ -118,7 +118,7 @@ test('a provider retry status stays transient and clears on result or stop', asy
   await expect(page.locator('.chat-retry-status')).toHaveText(retryStatus)
   await expect(page.locator('.chat-pending i')).toHaveCount(3)
   await page.evaluate(() => window.finishMockChat())
-  await expect(page.getByText('The mocked answer.', { exact: true })).toBeVisible()
+  await expect(page.getByRole('log').getByText('The mocked answer.', { exact: true })).toBeVisible()
   await expect(page.locator('.chat-retry-status')).toHaveCount(0)
 
   await input.fill('Second question')
@@ -217,7 +217,7 @@ test('malformed sources and related targets are discarded without rendering or n
   await page.getByRole('textbox', { name: 'Your question' }).fill('Show the supported attachments')
   await page.getByRole('button', { name: 'Send question' }).click()
 
-  await expect(page.getByText('Malformed evidence should not create viewer actions.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('log').getByText('Malformed evidence should not create viewer actions.', { exact: false })).toBeVisible()
   const sources = page.getByRole('list', { name: 'Answer sources' })
   await expect(sources.getByRole('listitem')).toHaveCount(1)
   await expect(sources).toContainText('Invalid viewer target')

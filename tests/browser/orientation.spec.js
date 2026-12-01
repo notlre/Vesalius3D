@@ -48,7 +48,7 @@ for (const device of devices) {
       }
 
       await page.goto('/explore?region=head-and-neck')
-      await expect(page.locator('.explore-viewer [role=status]')).toHaveCSS('opacity', '0', { timeout: 30000 })
+      await expect(page.locator('[data-viewer-root] [role=status]')).toHaveCSS('opacity', '0', { timeout: 30000 })
       await page.getByRole('button', { name: 'Frontal bone', exact: true }).click()
       await expect(page.locator('#selected-part-heading')).toHaveText('Frontal bone')
       await expect(page.locator('canvas')).toBeVisible()
@@ -64,19 +64,19 @@ for (const device of devices) {
       })).toBe(landscape.height >= 600)
       if (landscape.height < 600) {
         const controls = await page.locator('.explore-controls').boundingBox()
-        const viewer = await page.locator('.explore-viewer').boundingBox()
+        const viewer = await page.locator('[data-viewer-root]').boundingBox()
         expect(viewer.x).toBeGreaterThan(controls.x + controls.width)
       }
       if (landscape.height >= 600) {
         const controls = await page.locator('.explore-controls').boundingBox()
-        const viewer = await page.locator('.explore-viewer').boundingBox()
+        const viewer = await page.locator('[data-viewer-root]').boundingBox()
         const panel = await page.locator('[data-explore-panel]').boundingBox()
         expect(controls.x + controls.width).toBeLessThanOrEqual(viewer.x)
         expect(panel.x).toBeGreaterThan(viewer.x)
         expect(panel.y + panel.height).toBeLessThanOrEqual(landscape.height)
         expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(landscape.height + 1)
       }
-      await page.locator('.explore-viewer').scrollIntoViewIfNeeded()
+      await page.locator('[data-viewer-root]').scrollIntoViewIfNeeded()
       await capture('viewer-landscape')
       await page.getByRole('button', { name: 'Ask Vesalius' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()

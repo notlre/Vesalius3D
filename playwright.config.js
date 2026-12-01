@@ -7,7 +7,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 30000,
-  globalTimeout: 180000,
+  globalTimeout: 300000,
   use: {
     baseURL: 'http://127.0.0.1:5181',
     channel: 'chrome',

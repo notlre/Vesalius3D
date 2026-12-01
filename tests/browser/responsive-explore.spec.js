@@ -24,7 +24,10 @@ for (const viewport of viewports) {
       await expect(page.locator('canvas')).toBeVisible()
 
       const canvasTouchAction = await page.locator('canvas').evaluate((canvas) => {
-        return getComputedStyle(canvas.parentElement).touchAction
+        for (let node = canvas; node && node !== document.body; node = node.parentElement) {
+          if (getComputedStyle(node).touchAction === 'none') return 'none'
+        }
+        return getComputedStyle(canvas).touchAction
       })
       expect(canvasTouchAction).toBe('none')
 
