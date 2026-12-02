@@ -472,7 +472,8 @@
 .anatomy-panel h2 { font-size: 1.5rem; }
 .anatomy-panel .text-base { font-size: .8rem; line-height: 1.55; }
 .anatomy-panel .text-sm { font-size: .7rem; }
-[data-viewer-page] .explore-part-label { border-color: var(--model-highlight); }
+[data-viewer-page] .explore-part-label:hover,
+[data-viewer-page] .explore-part-label[data-selected="true"] { border-color: var(--model-highlight); }
 @media (hover: hover) and (pointer: fine) {
   .viewer-icon-button:hover { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); }
   .viewer-panel-toggle:hover { background: color-mix(in srgb, var(--acc) 92%, var(--ink)); }
