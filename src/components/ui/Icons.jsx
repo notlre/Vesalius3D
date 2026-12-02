@@ -42,6 +42,26 @@ export function LockIcon({ size = 15, className = '' }) {
   )
 }
 
+export function EyeIcon({ size = 17, className = '' }) {
+  return (
+    <svg {...base} strokeWidth={1.8} width={size} height={size} className={className}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+
+export function EyeOffIcon({ size = 17, className = '' }) {
+  return (
+    <svg {...base} strokeWidth={1.8} width={size} height={size} className={className}>
+      <path d="M10.7 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-3.3 4.3" />
+      <path d="M6.6 6.6A17.7 17.7 0 0 0 2 12s3.6 7 10 7a10.4 10.4 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      <path d="m2 2 20 20" />
+    </svg>
+  )
+}
+
 export function GithubIcon({ size = 18, className = '' }) {
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" className={className}>

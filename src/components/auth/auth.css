@@ -231,6 +231,51 @@
   border-color: var(--acc);
 }
 
+.auth-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-password-wrap input {
+  padding-right: 2.75rem;
+}
+
+.auth-password-wrap input::-ms-reveal,
+.auth-password-wrap input::-ms-clear {
+  display: none;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 0.25rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.auth-password-toggle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+
+.auth-password-toggle:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+.auth-password-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .auth-submit {
   margin-top: 0.25rem;
   min-height: 2.75rem;

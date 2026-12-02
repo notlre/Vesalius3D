@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../context/useAuth'
-import { CloseIcon } from '../ui/Icons'
+import { CloseIcon, EyeIcon, EyeOffIcon } from '../ui/Icons'
 import Wordmark from '../ui/Wordmark'
 import './auth.css'
 
@@ -22,6 +22,7 @@ export default function AuthModal() {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -37,12 +38,14 @@ export default function AuthModal() {
       setError('')
       setNotice('')
       setPassword('')
+      setShowPassword(false)
       dialog.showModal()
       requestAnimationFrame(() => {
         const target = nextMode === 'signup' ? usernameRef.current : emailRef.current
         target?.focus({ preventScroll: true })
       })
     } else if (!authModalOpen && dialog.open) {
+      setShowPassword(false)
       dialog.close()
       if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus({ preventScroll: true })
     }
@@ -50,6 +53,7 @@ export default function AuthModal() {
 
   const switchMode = (next) => {
     setMode(next)
+    setShowPassword(false)
     setError('')
     setNotice('')
     requestAnimationFrame(() => {
@@ -79,6 +83,7 @@ export default function AuthModal() {
       return
     }
 
+    setShowPassword(false)
     setSubmitting(true)
     try {
       if (mode === 'signin') {
@@ -208,17 +213,33 @@ export default function AuthModal() {
 
           <div className="auth-field">
             <label htmlFor={`${id}-password`}>Password</label>
-            <input
-              id={`${id}-password`}
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-              placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
-              minLength={mode === 'signup' ? 6 : undefined}
-              required
-              disabled={submitting || !configured}
-            />
+            <div className="auth-password-wrap">
+              <input
+                id={`${id}-password`}
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
+                minLength={mode === 'signup' ? 6 : undefined}
+                required
+                disabled={submitting || !configured}
+              />
+              <button
+                type="button"
+                className="auth-password-toggle"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                aria-controls={`${id}-password`}
+                disabled={submitting || !configured}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <EyeOffIcon size={17} /> : <EyeIcon size={17} />}
+              </button>
+            </div>
           </div>
 
           <button type="submit" className="auth-submit" disabled={submitting || !configured}>
