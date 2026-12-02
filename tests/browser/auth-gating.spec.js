@@ -119,3 +119,103 @@ test('landing header uses a single Sign in CTA and footers show only copyright t
   await expect(page).toHaveURL(/\/explore$/)
   await expect(page.locator('[data-viewer-page]')).toBeVisible()
 })
+
+test('sign out flushes pending note edits, aborts on save error, and ignores stale note loads', async ({ page }) => {
+  await mockSupabaseAuth(page, { signedIn: true })
+  const noteId = '00000000-0000-4000-8000-000000000099'
+  let failSave = true
+  let savedTitle = 'Initial note'
+  let saveCalls = 0
+  let releaseDelayedLoad = null
+  let delayNextNotesGet = false
+
+  await page.route('**/rest/v1/notes**', async (route) => {
+    const url = new URL(route.request().url())
+    if (delayNextNotesGet) {
+      delayNextNotesGet = false
+      await new Promise((resolve) => { releaseDelayedLoad = resolve })
+    }
+    if (url.searchParams.get('id')?.startsWith('eq.')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          id: noteId,
+          title: savedTitle,
+          body: 'Sternum notes',
+          created_at: '2026-01-01T00:00:00.000Z',
+          updated_at: '2026-01-01T00:00:00.000Z',
+          note_references: [],
+        }),
+      })
+    }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{
+        id: noteId,
+        title: savedTitle,
+        updated_at: '2026-01-01T00:00:00.000Z',
+        note_references: [{ count: 0 }],
+      }]),
+    })
+  })
+
+  await page.route('**/rest/v1/rpc/save_note**', async (route) => {
+    saveCalls += 1
+    const body = route.request().postDataJSON()
+    if (failSave) {
+      failSave = false
+      return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ message: 'Save failed.' }) })
+    }
+    savedTitle = body.p_title
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id: noteId,
+        title: savedTitle,
+        body: body.p_body,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:01:00.000Z',
+        references: [],
+      }),
+    })
+  })
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/explore?region=chest-and-upper-back')
+  await page.getByRole('button', { name: 'My notes' }).click()
+  const titleInput = page.locator('#my-notes-dialog').getByLabel('Note title')
+  await expect(titleInput).toHaveValue('Initial note')
+
+  // Edit and sign out immediately: failed flush must abort sign-out and surface the error.
+  await titleInput.fill('Unsaved edit')
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+  await expect(page.locator('#my-notes-dialog')).toContainText('Save failed.')
+  expect(saveCalls).toBe(1)
+
+  // Retry sign out: flush succeeds and persists the edit before signing out.
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  expect(savedTitle).toBe('Unsaved edit')
+  expect(saveCalls).toBe(2)
+
+  // Sign back in with a delayed notes load, sign out before it resolves, then resolve it:
+  // stale notes must not repopulate after sign-out.
+  delayNextNotesGet = true
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  const authDialog = page.locator('#vesalius-auth-dialog')
+  await authDialog.getByLabel('Email').fill('student@vesalius.test')
+  await authDialog.getByLabel('Password').fill('secret123')
+  await authDialog.getByRole('button', { name: 'Sign in' }).last().click()
+  await expect(authDialog).toBeHidden()
+  await page.getByRole('button', { name: 'My notes' }).click()
+  await expect.poll(() => Boolean(releaseDelayedLoad)).toBe(true)
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+  releaseDelayedLoad()
+  await page.waitForTimeout(100)
+  await expect(page.locator('.explore-study-count')).toHaveCount(0)
+})

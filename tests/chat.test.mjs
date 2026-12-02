@@ -211,11 +211,18 @@ try {
   await readEvents(response.body, (event) => output.push(event))
   assert.equal(output.at(-1).type, 'result')
   assert.ok(output.every((event) => event.type !== 'text'), 'Unchecked text must never reach the client')
-  assert.equal(output.at(-1).value.focus, null)
-  assert.equal(output.at(-1).value.focusGroup.partIds.length, 2)
-  assert.equal(output.at(-1).value.sources.length, 2)
+  assert.equal(output.at(-1).value.focus.partId, matches[0].chunk.partId)
+  assert.equal(output.at(-1).value.focusGroup, undefined)
+  assert.equal(output.at(-1).value.sources.length, 1)
   assert.deepEqual(generationBodies.at(-1).generationConfig.thinkingConfig, { thinkingBudget: 0 })
   assert.deepEqual(calls, ['EVAL', 'EVAL', 'embed', 'EVAL', 'generate', 'ZREM'])
+
+  calls.length = 0
+  const whatIsFemur = await handleChat(request({ ...valid, messages: [{ role: 'user', content: 'What is the femur?' }] }))
+  const whatIsFemurOutput = []
+  await readEvents(whatIsFemur.body, (event) => whatIsFemurOutput.push(event))
+  assert.equal(whatIsFemurOutput.at(-1).value.focus.partId, matches[0].chunk.partId)
+  assert.ok(whatIsFemurOutput.at(-1).value.sources.some(({ target }) => target?.partId === matches[0].chunk.partId))
 
   calls.length = 0
   const sidedResponse = await handleChat(request({ ...valid, messages: [{ role: 'user', content: 'Where is the right femur?' }] }))
@@ -234,8 +241,8 @@ try {
   const showFemur = await handleChat(request({ ...valid, messages: [{ role: 'user', content: 'Show the femur' }] }))
   const showFemurOutput = []
   await readEvents(showFemur.body, (event) => showFemurOutput.push(event))
-  assert.equal(showFemurOutput.at(-1).value.focus, null)
-  assert.equal(showFemurOutput.at(-1).value.focusGroup.partIds.length, 2)
+  assert.equal(showFemurOutput.at(-1).value.focus.partId, matches[0].chunk.partId)
+  assert.equal(showFemurOutput.at(-1).value.focusGroup, undefined)
   assert.equal(calls.filter((call) => call === 'generate').length, 0)
 
   calls.length = 0
@@ -277,9 +284,9 @@ try {
   const uncitedLocation = await handleChat(request(valid))
   const uncitedLocationOutput = []
   await readEvents(uncitedLocation.body, (event) => uncitedLocationOutput.push(event))
-  assert.equal(uncitedLocationOutput.at(-1).value.focus, null)
-  assert.equal(uncitedLocationOutput.at(-1).value.focusGroup.partIds.length, 2)
-  assert.equal(uncitedLocationOutput.at(-1).value.sources.length, 2)
+  assert.equal(uncitedLocationOutput.at(-1).value.focus.partId, matches[0].chunk.partId)
+  assert.equal(uncitedLocationOutput.at(-1).value.focusGroup, undefined)
+  assert.equal(uncitedLocationOutput.at(-1).value.sources.length, 1)
 
   calls.length = 0
   generationUrls.length = 0
